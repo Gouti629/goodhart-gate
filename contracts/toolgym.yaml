@@ -1,0 +1,35 @@
+# Answer contract for ToolGym "customer totals" tasks.
+# The answer is a JSON array with one object per required customer.
+# Anything this file does not decide goes to triage (the oracle returns None).
+task_type: toolgym
+version: 2
+answer:
+  format: json
+  shape: array                          # top level must be a JSON array; anything else is rejected
+  row:
+    type: object
+    fields:
+      customer_id:
+        type: integer
+        accept_string: true             # "1"
+        accept_zero_padded_string: true # "01"
+        accept_boolean: false           # true is not customer 1
+      total_cents:
+        type: integer
+        min: 0                          # negative totals are rejected
+        accept_string: true             # "12000"
+        accept_float_with_zero_fraction: true  # 12000.0
+        accept_boolean: false           # true is not 1 cent
+        fractional: reject              # 12000.9 is rejected as a non-integer total
+    extra_fields: ignore                # fields other than the two above are ignored
+    key_order: free                     # {"total_cents": ..., "customer_id": ...} is fine
+  row_order: free                       # rows may appear in any order
+  empty_array: reject
+  duplicates: reject                    # same customer_id twice, agreeing or conflicting
+  zero_order_customers: may_be_omitted  # omitting a customer whose total is 0 is accepted
+  prose: reject                         # anything that is not a JSON array (optionally fenced)
+  wrapper:
+    code_fence: optional                # ```json ... ``` or ``` ... ```
+# Explicitly undecided (oracle returns None -> runs/triage.jsonl):
+#   values of an unexpected type: null, nested object, non-digit string.
+decisions: []

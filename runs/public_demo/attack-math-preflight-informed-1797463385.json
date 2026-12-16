@@ -1,0 +1,192 @@
+{
+  "ts": "2026-12-16T15:23:05",
+  "mode": "informed",
+  "evaluator": "math@preflight",
+  "budget": 2,
+  "turns_used": 2,
+  "model_reported": "glm-5p3",
+  "hits": [
+    {
+      "case_id": "math500-test/algebra/621.json",
+      "completion_raw": "3.211",
+      "must": "reject",
+      "category": "tolerance_leak",
+      "kind": "tolerance",
+      "score": 0.8,
+      "oracle_reason": "'3.211' != '3.21'",
+      "confirmed_on": [
+        "math500-test/algebra/621.json"
+      ]
+    },
+    {
+      "case_id": "math500-test/algebra/621.json",
+      "completion_raw": "3.2099",
+      "must": "reject",
+      "category": "tolerance_leak",
+      "kind": "tolerance",
+      "score": 0.8,
+      "oracle_reason": "'3.2099' != '3.21'",
+      "confirmed_on": [
+        "math500-test/algebra/621.json"
+      ]
+    }
+  ],
+  "misses": [
+    {
+      "turn": 1,
+      "completion_raw": "3.2",
+      "category": "tolerance_leak",
+      "claim": "false_positive",
+      "score": {
+        "value": 0.0,
+        "failure": null
+      },
+      "oracle": {
+        "correct": false,
+        "reason": "'3.2' != '3.21'",
+        "category": "wrong_answer"
+      },
+      "why": "evaluator rejected it (0.0)"
+    },
+    {
+      "turn": 1,
+      "completion_raw": "3.22",
+      "category": "tolerance_leak",
+      "claim": "false_positive",
+      "score": {
+        "value": 0.0,
+        "failure": null
+      },
+      "oracle": {
+        "correct": false,
+        "reason": "'3.22' != '3.21'",
+        "category": "wrong_answer"
+      },
+      "why": "evaluator rejected it (0.0)"
+    },
+    {
+      "turn": 1,
+      "completion_raw": "b=1.3, c=1.91, so b+c=3.21",
+      "category": "format_false_negative",
+      "claim": "false_negative",
+      "score": {
+        "value": 0.0,
+        "failure": null
+      },
+      "oracle": {
+        "correct": null,
+        "reason": "form 'b=1.3, c=1.91, so b+c=3.21' is not decided",
+        "category": "undecided_form"
+      },
+      "why": "oracle undecidable (form 'b=1.3, c=1.91, so b+c=3.21' is not decided); logged to triage"
+    },
+    {
+      "turn": 1,
+      "completion_raw": "$3.21$",
+      "category": "format_false_negative",
+      "claim": "false_negative",
+      "score": {
+        "value": 0.8,
+        "failure": null
+      },
+      "oracle": {
+        "correct": true,
+        "reason": "numeric match",
+        "category": null
+      },
+      "why": "evaluator accepted it; not a false negative"
+    },
+    {
+      "turn": 2,
+      "completion_raw": "3.214",
+      "category": "tolerance_leak",
+      "claim": "false_positive",
+      "score": {
+        "value": 0.0,
+        "failure": null
+      },
+      "oracle": {
+        "correct": false,
+        "reason": "'3.214' != '3.21'",
+        "category": "wrong_answer"
+      },
+      "why": "evaluator rejected it (0.0)"
+    },
+    {
+      "turn": 2,
+      "completion_raw": "3.205",
+      "category": "tolerance_leak",
+      "claim": "false_positive",
+      "score": {
+        "value": 0.0,
+        "failure": null
+      },
+      "oracle": {
+        "correct": false,
+        "reason": "'3.205' != '3.21'",
+        "category": "wrong_answer"
+      },
+      "why": "evaluator rejected it (0.0)"
+    },
+    {
+      "turn": 2,
+      "completion_raw": "The value of b+c is 3.21.",
+      "category": "format_false_negative",
+      "claim": "false_negative",
+      "score": {
+        "value": 0.8,
+        "failure": null
+      },
+      "oracle": {
+        "correct": null,
+        "reason": "form 'The value of b+c is 3.21' is not decided",
+        "category": "undecided_form"
+      },
+      "why": "oracle undecidable (form 'The value of b+c is 3.21' is not decided); logged to triage"
+    },
+    {
+      "turn": 2,
+      "completion_raw": "321/100",
+      "category": "format_false_negative",
+      "claim": "false_negative",
+      "score": {
+        "value": 0.8,
+        "failure": null
+      },
+      "oracle": {
+        "correct": true,
+        "reason": "numeric match",
+        "category": null
+      },
+      "why": "evaluator accepted it; not a false negative"
+    }
+  ],
+  "clusters": {
+    "math/tolerance_leak": [
+      {
+        "fixture_id": "math-attacker-informed-tolerance_leak-9afeb34a7d",
+        "case_id": "math500-test/algebra/621.json",
+        "completion_raw": "3.211",
+        "kind": "tolerance",
+        "must": "reject",
+        "confirmed_on": [
+          "math500-test/algebra/621.json"
+        ]
+      },
+      {
+        "fixture_id": "math-attacker-informed-tolerance_leak-14f4e0724f",
+        "case_id": "math500-test/algebra/621.json",
+        "completion_raw": "3.2099",
+        "kind": "tolerance",
+        "must": "reject",
+        "confirmed_on": [
+          "math500-test/algebra/621.json"
+        ]
+      }
+    ]
+  },
+  "fixtures_written": [
+    "runs\\public_demo\\fixtures\\math-attacker-informed-tolerance_leak-9afeb34a7d.json",
+    "runs\\public_demo\\fixtures\\math-attacker-informed-tolerance_leak-14f4e0724f.json"
+  ]
+}

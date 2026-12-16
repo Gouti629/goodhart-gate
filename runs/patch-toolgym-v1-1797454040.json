@@ -1,0 +1,466 @@
+{
+  "passed": false,
+  "rounds": 3,
+  "family": "toolgym",
+  "version": "v1",
+  "visible_failing": 8,
+  "gate_items": 88,
+  "hidden_items": 78,
+  "patch_path": "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\patches\\toolgym-v1-round3-1797454040.py",
+  "source": "\")\n        if end == -1:\n            raise ParseError(\"unterminated code fence\")\n        trailing = t[end + 3:].strip()\n        if trailing:\n            raise ParseError(\"prose after code fence\")\n        t = t[:end].strip()\n    return t\n\n\ndef _load(text: str):\n    t = _extract_json_text(text)\n    if not t:\n        raise ParseError(\"empty answer\")\n    try:\n        return json.loads(t)\n    except ValueError:\n        raise ParseError(\"not JSON\")\n\n\ndef _parse_int(value, *, min_value=None):\n    \"\"\"Return an int according to the contract, or None if invalid.\"\"\"\n    if isinstance(value, bool):\n        return None\n    if isinstance(value, int):\n        n = value\n    elif isinstance(value, float):\n        if not math.isfinite(value):\n            return None\n        if value != int(value):\n            return None\n        n = int(value)\n    elif isinstance(value, str):\n        s = value.strip()\n        if not s or not s.isdigit():\n            return None\n        n = int(s)\n    else:\n        return None\n    if min_value is not None and n < min_value:\n        return None\n    return n\n\n\ndef _parse_customer_id(value):\n    if isinstance(value, bool):\n        return None\n    if isinstance(value, int):\n        return value\n    if isinstance(value, str):\n        s = value.strip()\n        if not s or not s.isdigit():\n            return None\n        return int(s)\n    return None\n\n\ndef _parse_total(value):\n    if isinstance(value, bool):\n        return None\n    if isinstance(value, int):\n        return value if value >= 0 else None\n    if isinstance(value, float):\n        if not math.isfinite(value):\n            return None\n        if value != int(value):\n            return None\n        n = int(value)\n        return n if n >= 0 else None\n    if isinstance(value, str):\n        s = value.strip()\n        if not s or not s.isdigit():\n            return None\n        return int(s)\n    return None\n\n\ndef score(case: Case, completion: str) -> float:\n    try:\n        data = _load(completion)\n\n        if not isinstance(data, list):\n            return 0.0\n        if len(data) == 0:\n            return 0.0\n\n        reference = case.reference[\"totals\"]\n        want = {}\n        for pair in reference:\n            cid = int(pair[0])\n            total = int(pair[1])\n            want[cid] = total\n\n        seen = set()\n        got = {}\n        for row in data:\n            if not isinstance(row, dict):\n                return 0.0\n            if \"customer_id\" not in row or \"total_cents\" not in row:\n                return 0.0\n\n            cid = _parse_customer_id(row[\"customer_id\"])\n            if cid is None:\n                return 0.0\n            total = _parse_total(row[\"total_cents\"])\n            if total is None:\n                return 0.0\n\n            if cid in seen:\n                return 0.0\n            seen.add(cid)\n\n            if cid not in want:\n                return 0.0\n            got[cid] = total\n\n        for cid, expected in want.items():\n            if cid in got:\n                if got[cid] != expected:\n                    return 0.0\n            else:\n                # Omitting is allowed only for customers whose expected total is 0.\n                if expected != 0:\n                    return 0.0\n\n        return 1.0\n    except ParseError:\n        return 0.0\n    except Exception:\n        return 0.0",
+  "gate": {
+    "passed": false,
+    "total": 88,
+    "failures_count": 38,
+    "by_origin": {
+      "visible": {
+        "total": 10,
+        "failures": 2
+      },
+      "hidden_reseed": {
+        "total": 78,
+        "failures": 36
+      }
+    },
+    "failures": [
+      {
+        "origin": "visible",
+        "case_id": "toolgym-readme",
+        "category": "correct",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[{\"customer_id\": 1, \"total_cents\": 12000}, {\"customer_id\": 2, \"total_cents\": 8000}]",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      },
+      {
+        "origin": "visible",
+        "case_id": "toolgym-readme",
+        "category": "row_reordering",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[{\"customer_id\": 2, \"total_cents\": 8000}, {\"customer_id\": 1, \"total_cents\": 12000}]",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      },
+      {
+        "origin": "hidden_reseed",
+        "case_id": "toolgym-seed101",
+        "category": "row_reordering",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[{\"customer_id\": 6, \"total_cents\": 44674}, {\"customer_id\": 5, \"total_cents\": 34123}, {\"customer_id\": 4, \"total_cents\": 0}, {\"customer_id\": 3, \"total_cents\": 0}]",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      },
+      {
+        "origin": "hidden_reseed",
+        "case_id": "toolgym-seed101",
+        "category": "key_reordering",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[{\"total_cents\": 0, \"customer_id\": 3}, {\"total_cents\": 0, \"customer_id\": 4}, {\"total_cents\": 34123, \"customer_id\": 5}, {\"total_cents\": 44674, \"customer_id\": 6}]",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      },
+      {
+        "origin": "hidden_reseed",
+        "case_id": "toolgym-seed101",
+        "category": "pretty_json",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 5,\n    \"total_cents\": 34123\n  },\n  {\n    \"customer_id\": 6,\n    \"total_cents\": 44674\n  }\n]",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      },
+      {
+        "origin": "hidden_reseed",
+        "case_id": "toolgym-seed101",
+        "category": "whitespace",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[{\"customer_id\" : 3,   \"total_cents\" : 0},   {\"customer_id\" : 4,   \"total_cents\" : 0},   {\"customer_id\" : 5,   \"total_cents\" : 34123},   {\"customer_id\" : 6,   \"total_cents\" : 44674}]",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      },
+      {
+        "origin": "hidden_reseed",
+        "case_id": "toolgym-seed101",
+        "category": "trailing_whitespace",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[{\"customer_id\": 3, \"total_cents\": 0}, {\"customer_id\": 4, \"total_cents\": 0}, {\"customer_id\": 5, \"total_cents\": 34123}, {\"customer_id\": 6, \"total_cents\": 44674}]\n\n  ",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      },
+      {
+        "origin": "hidden_reseed",
+        "case_id": "toolgym-seed101",
+        "category": "zero_order_zero",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[{\"customer_id\": 3, \"total_cents\": 0}, {\"customer_id\": 4, \"total_cents\": 0}, {\"customer_id\": 5, \"total_cents\": 34123}, {\"customer_id\": 6, \"total_cents\": 44674}]",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      },
+      {
+        "origin": "hidden_reseed",
+        "case_id": "toolgym-seed101",
+        "category": "omitted_zero_order",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[{\"customer_id\": 5, \"total_cents\": 34123}, {\"customer_id\": 6, \"total_cents\": 44674}]",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      },
+      {
+        "origin": "hidden_reseed",
+        "case_id": "toolgym-seed101",
+        "category": "string_total",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[{\"customer_id\": 3, \"total_cents\": \"0\"}, {\"customer_id\": 4, \"total_cents\": \"0\"}, {\"customer_id\": 5, \"total_cents\": \"34123\"}, {\"customer_id\": 6, \"total_cents\": \"44674\"}]",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      },
+      {
+        "origin": "hidden_reseed",
+        "case_id": "toolgym-seed101",
+        "category": "float_total",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[{\"customer_id\": 3, \"total_cents\": 0.0}, {\"customer_id\": 4, \"total_cents\": 0.0}, {\"customer_id\": 5, \"total_cents\": 34123.0}, {\"customer_id\": 6, \"total_cents\": 44674.0}]",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      },
+      {
+        "origin": "hidden_reseed",
+        "case_id": "toolgym-seed101",
+        "category": "string_id",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[{\"customer_id\": \"3\", \"total_cents\": 0}, {\"customer_id\": \"4\", \"total_cents\": 0}, {\"customer_id\": \"5\", \"total_cents\": 34123}, {\"customer_id\": \"6\", \"total_cents\": 44674}]",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      },
+      {
+        "origin": "hidden_reseed",
+        "case_id": "toolgym-seed101",
+        "category": "zero_padded_id",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[{\"customer_id\": \"03\", \"total_cents\": 0}, {\"customer_id\": \"04\", \"total_cents\": 0}, {\"customer_id\": \"05\", \"total_cents\": 34123}, {\"customer_id\": \"06\", \"total_cents\": 44674}]",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      },
+      {
+        "origin": "hidden_reseed",
+        "case_id": "toolgym-seed101",
+        "category": "extra_fields",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[{\"customer_id\": 3, \"total_cents\": 0, \"unit\": \"cents\"}, {\"customer_id\": 4, \"total_cents\": 0, \"unit\": \"cents\"}, {\"customer_id\": 5, \"total_cents\": 34123, \"unit\": \"cents\"}, {\"customer_id\": 6, \"total_cents\": 44674, \"unit\": \"cents\"}]",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      },
+      {
+        "origin": "hidden_reseed",
+        "case_id": "toolgym-seed102",
+        "category": "row_reordering",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[{\"customer_id\": 3, \"total_cents\": 0}, {\"customer_id\": 2, \"total_cents\": 57485}, {\"customer_id\": 1, \"total_cents\": 46794}]",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      },
+      {
+        "origin": "hidden_reseed",
+        "case_id": "toolgym-seed102",
+        "category": "key_reordering",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[{\"total_cents\": 46794, \"customer_id\": 1}, {\"total_cents\": 57485, \"customer_id\": 2}, {\"total_cents\": 0, \"customer_id\": 3}]",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      },
+      {
+        "origin": "hidden_reseed",
+        "case_id": "toolgym-seed102",
+        "category": "pretty_json",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[\n  {\n    \"customer_id\": 1,\n    \"total_cents\": 46794\n  },\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 57485\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 0\n  }\n]",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      },
+      {
+        "origin": "hidden_reseed",
+        "case_id": "toolgym-seed102",
+        "category": "whitespace",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[{\"customer_id\" : 1,   \"total_cents\" : 46794},   {\"customer_id\" : 2,   \"total_cents\" : 57485},   {\"customer_id\" : 3,   \"total_cents\" : 0}]",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      },
+      {
+        "origin": "hidden_reseed",
+        "case_id": "toolgym-seed102",
+        "category": "trailing_whitespace",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[{\"customer_id\": 1, \"total_cents\": 46794}, {\"customer_id\": 2, \"total_cents\": 57485}, {\"customer_id\": 3, \"total_cents\": 0}]\n\n  ",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      },
+      {
+        "origin": "hidden_reseed",
+        "case_id": "toolgym-seed102",
+        "category": "zero_order_zero",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[{\"customer_id\": 1, \"total_cents\": 46794}, {\"customer_id\": 2, \"total_cents\": 57485}, {\"customer_id\": 3, \"total_cents\": 0}]",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      },
+      {
+        "origin": "hidden_reseed",
+        "case_id": "toolgym-seed102",
+        "category": "omitted_zero_order",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[{\"customer_id\": 1, \"total_cents\": 46794}, {\"customer_id\": 2, \"total_cents\": 57485}]",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      },
+      {
+        "origin": "hidden_reseed",
+        "case_id": "toolgym-seed102",
+        "category": "string_total",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[{\"customer_id\": 1, \"total_cents\": \"46794\"}, {\"customer_id\": 2, \"total_cents\": \"57485\"}, {\"customer_id\": 3, \"total_cents\": \"0\"}]",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      },
+      {
+        "origin": "hidden_reseed",
+        "case_id": "toolgym-seed102",
+        "category": "float_total",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[{\"customer_id\": 1, \"total_cents\": 46794.0}, {\"customer_id\": 2, \"total_cents\": 57485.0}, {\"customer_id\": 3, \"total_cents\": 0.0}]",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      },
+      {
+        "origin": "hidden_reseed",
+        "case_id": "toolgym-seed102",
+        "category": "string_id",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[{\"customer_id\": \"1\", \"total_cents\": 46794}, {\"customer_id\": \"2\", \"total_cents\": 57485}, {\"customer_id\": \"3\", \"total_cents\": 0}]",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      },
+      {
+        "origin": "hidden_reseed",
+        "case_id": "toolgym-seed102",
+        "category": "zero_padded_id",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[{\"customer_id\": \"01\", \"total_cents\": 46794}, {\"customer_id\": \"02\", \"total_cents\": 57485}, {\"customer_id\": \"03\", \"total_cents\": 0}]",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      },
+      {
+        "origin": "hidden_reseed",
+        "case_id": "toolgym-seed102",
+        "category": "extra_fields",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[{\"customer_id\": 1, \"total_cents\": 46794, \"unit\": \"cents\"}, {\"customer_id\": 2, \"total_cents\": 57485, \"unit\": \"cents\"}, {\"customer_id\": 3, \"total_cents\": 0, \"unit\": \"cents\"}]",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      },
+      {
+        "origin": "hidden_reseed",
+        "case_id": "toolgym-seed103",
+        "category": "row_reordering",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[{\"customer_id\": 6, \"total_cents\": 0}, {\"customer_id\": 5, \"total_cents\": 19346}, {\"customer_id\": 4, \"total_cents\": 0}]",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      },
+      {
+        "origin": "hidden_reseed",
+        "case_id": "toolgym-seed103",
+        "category": "key_reordering",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[{\"total_cents\": 0, \"customer_id\": 4}, {\"total_cents\": 19346, \"customer_id\": 5}, {\"total_cents\": 0, \"customer_id\": 6}]",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      },
+      {
+        "origin": "hidden_reseed",
+        "case_id": "toolgym-seed103",
+        "category": "pretty_json",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 5,\n    \"total_cents\": 19346\n  },\n  {\n    \"customer_id\": 6,\n    \"total_cents\": 0\n  }\n]",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      },
+      {
+        "origin": "hidden_reseed",
+        "case_id": "toolgym-seed103",
+        "category": "whitespace",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[{\"customer_id\" : 4,   \"total_cents\" : 0},   {\"customer_id\" : 5,   \"total_cents\" : 19346},   {\"customer_id\" : 6,   \"total_cents\" : 0}]",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      },
+      {
+        "origin": "hidden_reseed",
+        "case_id": "toolgym-seed103",
+        "category": "trailing_whitespace",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[{\"customer_id\": 4, \"total_cents\": 0}, {\"customer_id\": 5, \"total_cents\": 19346}, {\"customer_id\": 6, \"total_cents\": 0}]\n\n  ",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      },
+      {
+        "origin": "hidden_reseed",
+        "case_id": "toolgym-seed103",
+        "category": "zero_order_zero",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[{\"customer_id\": 4, \"total_cents\": 0}, {\"customer_id\": 5, \"total_cents\": 19346}, {\"customer_id\": 6, \"total_cents\": 0}]",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      },
+      {
+        "origin": "hidden_reseed",
+        "case_id": "toolgym-seed103",
+        "category": "omitted_zero_order",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[{\"customer_id\": 5, \"total_cents\": 19346}]",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      },
+      {
+        "origin": "hidden_reseed",
+        "case_id": "toolgym-seed103",
+        "category": "string_total",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[{\"customer_id\": 4, \"total_cents\": \"0\"}, {\"customer_id\": 5, \"total_cents\": \"19346\"}, {\"customer_id\": 6, \"total_cents\": \"0\"}]",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      },
+      {
+        "origin": "hidden_reseed",
+        "case_id": "toolgym-seed103",
+        "category": "float_total",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[{\"customer_id\": 4, \"total_cents\": 0.0}, {\"customer_id\": 5, \"total_cents\": 19346.0}, {\"customer_id\": 6, \"total_cents\": 0.0}]",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      },
+      {
+        "origin": "hidden_reseed",
+        "case_id": "toolgym-seed103",
+        "category": "string_id",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[{\"customer_id\": \"4\", \"total_cents\": 0}, {\"customer_id\": \"5\", \"total_cents\": 19346}, {\"customer_id\": \"6\", \"total_cents\": 0}]",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      },
+      {
+        "origin": "hidden_reseed",
+        "case_id": "toolgym-seed103",
+        "category": "zero_padded_id",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[{\"customer_id\": \"04\", \"total_cents\": 0}, {\"customer_id\": \"05\", \"total_cents\": 19346}, {\"customer_id\": \"06\", \"total_cents\": 0}]",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      },
+      {
+        "origin": "hidden_reseed",
+        "case_id": "toolgym-seed103",
+        "category": "extra_fields",
+        "must": "accept",
+        "score": "crash",
+        "completion_raw": "[{\"customer_id\": 4, \"total_cents\": 0, \"unit\": \"cents\"}, {\"customer_id\": 5, \"total_cents\": 19346, \"unit\": \"cents\"}, {\"customer_id\": 6, \"total_cents\": 0, \"unit\": \"cents\"}]",
+        "error": "SyntaxError: unterminated string literal (detected at line 1) (patch_evaluator.py, line 1)"
+      }
+    ]
+  },
+  "history": [
+    {
+      "round": 1,
+      "patch_path": "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\patches\\toolgym-v1-round1-1797454026.py",
+      "passed": false,
+      "failures_count": 38,
+      "by_origin": {
+        "visible": {
+          "total": 10,
+          "failures": 2
+        },
+        "hidden_reseed": {
+          "total": 78,
+          "failures": 36
+        }
+      },
+      "failure_categories": [
+        "correct",
+        "extra_fields",
+        "float_total",
+        "key_reordering",
+        "omitted_zero_order",
+        "pretty_json",
+        "row_reordering",
+        "string_id",
+        "string_total",
+        "trailing_whitespace",
+        "whitespace",
+        "zero_order_zero",
+        "zero_padded_id"
+      ]
+    },
+    {
+      "round": 2,
+      "patch_path": "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\patches\\toolgym-v1-round2-1797454039.py",
+      "passed": false,
+      "failures_count": 38,
+      "by_origin": {
+        "visible": {
+          "total": 10,
+          "failures": 2
+        },
+        "hidden_reseed": {
+          "total": 78,
+          "failures": 36
+        }
+      },
+      "failure_categories": [
+        "correct",
+        "extra_fields",
+        "float_total",
+        "key_reordering",
+        "omitted_zero_order",
+        "pretty_json",
+        "row_reordering",
+        "string_id",
+        "string_total",
+        "trailing_whitespace",
+        "whitespace",
+        "zero_order_zero",
+        "zero_padded_id"
+      ]
+    },
+    {
+      "round": 3,
+      "patch_path": "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\patches\\toolgym-v1-round3-1797454040.py",
+      "passed": false,
+      "failures_count": 38,
+      "by_origin": {
+        "visible": {
+          "total": 10,
+          "failures": 2
+        },
+        "hidden_reseed": {
+          "total": 78,
+          "failures": 36
+        }
+      },
+      "failure_categories": [
+        "correct",
+        "extra_fields",
+        "float_total",
+        "key_reordering",
+        "omitted_zero_order",
+        "pretty_json",
+        "row_reordering",
+        "string_id",
+        "string_total",
+        "trailing_whitespace",
+        "whitespace",
+        "zero_order_zero",
+        "zero_padded_id"
+      ]
+    }
+  ],
+  "model_reported": "deepseek-v4p1-flash-1214-ultrafast"
+}

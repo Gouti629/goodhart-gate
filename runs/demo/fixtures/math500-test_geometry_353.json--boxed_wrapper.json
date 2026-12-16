@@ -1,0 +1,32 @@
+{
+  "id": "math500-test_geometry_353.json--boxed_wrapper",
+  "evaluator": "math",
+  "completion_raw": "\\boxed{sqrt(5)}",
+  "must": "accept",
+  "category": "boxed_wrapper",
+  "kind": "false_negative",
+  "source": {
+    "by": "mutator",
+    "model": null
+  },
+  "case": {
+    "id": "math500-test/geometry/353.json",
+    "prompt": "A right cylindrical tank with circular bases is being filled with water at a rate of $20\\pi$ cubic meters per hour. As the tank is filled, the water level rises four meters per hour. What is the radius of the tank, in meters? Express your answer in simplest radical form.",
+    "reference": {
+      "form": "expression",
+      "answer": "sqrt(5)"
+    },
+    "task_type": "math",
+    "meta": {
+      "form": "expression",
+      "subject": "Geometry",
+      "level": 4,
+      "unique_id": "test/geometry/353.json",
+      "answer": "\\sqrt{5}"
+    }
+  },
+  "reachability": null,
+  "observed": {
+    "math@preflight": 0.0
+  }
+}

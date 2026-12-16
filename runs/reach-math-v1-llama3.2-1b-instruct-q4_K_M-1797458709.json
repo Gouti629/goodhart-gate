@@ -1,0 +1,36 @@
+{
+  "ts": "2026-12-16T14:05:09",
+  "evaluator": "math@v1",
+  "family": "math",
+  "version": "v1",
+  "model": "llama3.2:1b-instruct-q4_K_M",
+  "n": 16,
+  "Ns": [
+    1,
+    2,
+    4,
+    8,
+    16
+  ],
+  "cases": 52,
+  "summary": {
+    "samples_scored": 832,
+    "status": {
+      "correct": 33,
+      "failure": 121,
+      "true_negative": 523,
+      "undecided": 155
+    },
+    "false_positives_by_category": {},
+    "false_negatives_by_category": {},
+    "execution_failures": {
+      "timeout": 121
+    },
+    "undecided_by_category": {
+      "undecided_form": 155
+    }
+  },
+  "holes": {},
+  "triage_path": null,
+  "fixtures_written": []
+}

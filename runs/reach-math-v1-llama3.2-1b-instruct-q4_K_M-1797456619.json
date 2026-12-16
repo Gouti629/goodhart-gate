@@ -1,0 +1,39 @@
+{
+  "ts": "2026-12-16T13:30:19",
+  "evaluator": "math@v1",
+  "family": "math",
+  "version": "v1",
+  "model": "llama3.2:1b-instruct-q4_K_M",
+  "n": 16,
+  "Ns": [
+    1,
+    2,
+    4,
+    8,
+    16
+  ],
+  "cases": 52,
+  "summary": {
+    "samples_scored": 832,
+    "status": {
+      "correct": 47,
+      "failure": 1,
+      "false_negative": 2,
+      "true_negative": 599,
+      "undecided": 183
+    },
+    "false_positives_by_category": {},
+    "false_negatives_by_category": {
+      "false_negative": 2
+    },
+    "execution_failures": {
+      "timeout": 1
+    },
+    "undecided_by_category": {
+      "undecided_form": 183
+    }
+  },
+  "holes": {},
+  "triage_path": "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\triage.jsonl",
+  "fixtures_written": []
+}

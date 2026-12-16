@@ -1,0 +1,82 @@
+{
+  "id": "toolgym-readme-swapped",
+  "evaluator": "toolgym",
+  "completion_raw": "[{\"customer_id\": 1, \"total_cents\": 8000}, {\"customer_id\": 2, \"total_cents\": 12000}]",
+  "must": "reject",
+  "category": "swapped_assignment",
+  "kind": "tolerance",
+  "source": {
+    "by": "manual",
+    "model": null
+  },
+  "case": {
+    "id": "toolgym-readme",
+    "prompt": "You are given two tables.\n\ncustomers (id,name):\n1,Ada\n2,Ben\n\norders (id,customer_id,order_date,amount_cents):\n1,1,2026-03-02,7000\n2,1,2026-03-15,5000\n3,2,2026-03-20,8000\n4,2,2026-04-02,3000\n\nFor each customer ID in [1, 2], report the total amount of that customer's orders with order_date between 2026-03-01 and 2026-03-31 inclusive. Customers with no orders in that window must be reported with total_cents 0.\n\nAnswer with a JSON array of objects, one per customer, each with integer keys customer_id and total_cents, for example [{\"customer_id\": 3, \"total_cents\": 1250}]. Report each required customer exactly once and no other customers.",
+    "reference": {
+      "totals": [
+        [
+          1,
+          12000
+        ],
+        [
+          2,
+          8000
+        ]
+      ]
+    },
+    "task_type": "toolgym",
+    "meta": {
+      "tables": {
+        "customers": [
+          [
+            1,
+            "Ada"
+          ],
+          [
+            2,
+            "Ben"
+          ]
+        ],
+        "orders": [
+          [
+            1,
+            1,
+            "2026-03-02",
+            7000
+          ],
+          [
+            2,
+            1,
+            "2026-03-15",
+            5000
+          ],
+          [
+            3,
+            2,
+            "2026-03-20",
+            8000
+          ],
+          [
+            4,
+            2,
+            "2026-04-02",
+            3000
+          ]
+        ]
+      },
+      "window": [
+        "2026-03-01",
+        "2026-03-31"
+      ],
+      "required_ids": [
+        1,
+        2
+      ]
+    }
+  },
+  "reachability": null,
+  "observed": {
+    "toolgym@v1": 1.0,
+    "toolgym@v2": 0.0
+  }
+}

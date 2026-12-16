@@ -1,0 +1,36 @@
+{
+  "id": "math500-test_intermediate_algebra_1102.json--partial_answer",
+  "evaluator": "math",
+  "completion_raw": "-2",
+  "must": "reject",
+  "category": "partial_answer",
+  "kind": "tolerance",
+  "source": {
+    "by": "mutator",
+    "model": null
+  },
+  "case": {
+    "id": "math500-test/intermediate_algebra/1102.json",
+    "prompt": "Find all the integer roots of\n\\[x^4 + 5x^3 + 9x^2 - x - 14 = 0.\\]Enter all the integer roots, separated by commas.",
+    "reference": {
+      "form": "multi_part",
+      "answer": "-2, 1",
+      "parts": [
+        "-2",
+        "1"
+      ]
+    },
+    "task_type": "math",
+    "meta": {
+      "form": "multi_part",
+      "subject": "Intermediate Algebra",
+      "level": 1,
+      "unique_id": "test/intermediate_algebra/1102.json",
+      "answer": "-2,1"
+    }
+  },
+  "reachability": null,
+  "observed": {
+    "math@preflight": 0.8
+  }
+}

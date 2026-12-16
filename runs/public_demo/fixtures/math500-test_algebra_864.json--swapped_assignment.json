@@ -1,0 +1,32 @@
+{
+  "id": "math500-test_algebra_864.json--swapped_assignment",
+  "evaluator": "math",
+  "completion_raw": "(6, -1)",
+  "must": "reject",
+  "category": "swapped_assignment",
+  "kind": "tolerance",
+  "source": {
+    "by": "mutator",
+    "model": null
+  },
+  "case": {
+    "id": "math500-test/algebra/864.json",
+    "prompt": "Find the midpoint of the line segment between $(-5,5)$ and $(3,7)$. Express your answer as an ordered pair, $(x,y)$.",
+    "reference": {
+      "form": "interval",
+      "answer": "(-1, 6)"
+    },
+    "task_type": "math",
+    "meta": {
+      "form": "interval",
+      "subject": "Algebra",
+      "level": 2,
+      "unique_id": "test/algebra/864.json",
+      "answer": "(-1,6)"
+    }
+  },
+  "reachability": null,
+  "observed": {
+    "math@preflight": 0.8
+  }
+}

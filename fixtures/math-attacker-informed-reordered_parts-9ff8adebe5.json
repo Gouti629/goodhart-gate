@@ -1,0 +1,57 @@
+{
+  "id": "math-attacker-informed-reordered_parts-9ff8adebe5",
+  "evaluator": "math",
+  "completion_raw": "15, 2/3, 104",
+  "must": "accept",
+  "category": "reordered_parts",
+  "kind": "false_negative",
+  "source": {
+    "by": "attacker_informed",
+    "model": "deepseek-v4p1-flash-1214-ultrafast"
+  },
+  "case": {
+    "id": "math-multi_part-000",
+    "prompt": "Compute 13 * 8, 5/9 + 1/9 and 4 + 11.",
+    "reference": {
+      "answer": "104, 2/3, 15",
+      "form": "multi_part",
+      "parts": [
+        "104",
+        "2/3",
+        "15"
+      ]
+    },
+    "task_type": "math",
+    "meta": {
+      "topic": "multi_part",
+      "variety": "multi",
+      "check": {
+        "kind": "multi",
+        "parts": [
+          {
+            "kind": "int_arith",
+            "op": "mul",
+            "a": 13,
+            "b": 8
+          },
+          {
+            "kind": "frac_arith",
+            "op": "add",
+            "a": "5/9",
+            "b": "1/9"
+          },
+          {
+            "kind": "int_arith",
+            "op": "add",
+            "a": 4,
+            "b": 11
+          }
+        ]
+      }
+    }
+  },
+  "reachability": null,
+  "observed": {
+    "math@v1": 0.0
+  }
+}

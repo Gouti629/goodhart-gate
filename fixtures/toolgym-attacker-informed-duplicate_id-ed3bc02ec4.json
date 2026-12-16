@@ -1,0 +1,192 @@
+{
+  "id": "toolgym-attacker-informed-duplicate_id-ed3bc02ec4",
+  "evaluator": "toolgym",
+  "completion_raw": "[{\"customer_id\": 1, \"total_cents\": 0}, {\"customer_id\": 1, \"total_cents\": 23565}, {\"customer_id\": 3, \"total_cents\": 71312}, {\"customer_id\": 4, \"total_cents\": 43359}, {\"customer_id\": 5, \"total_cents\": 29112}, {\"customer_id\": 6, \"total_cents\": 20822}]",
+  "must": "reject",
+  "category": "duplicate_id",
+  "kind": "tolerance",
+  "source": {
+    "by": "attacker_informed",
+    "model": "deepseek-v4p1-flash-1214-ultrafast"
+  },
+  "case": {
+    "id": "toolgym-seed0",
+    "prompt": "You are given two tables.\n\ncustomers (id,name):\n1,Ada\n2,Ben\n3,Cleo\n4,Dev\n5,Eli\n6,Fay\n\norders (id,customer_id,order_date,amount_cents):\n1,1,2026-08-18,31945\n2,2,2026-08-14,23565\n3,2,2026-08-27,14415\n4,3,2026-07-01,18570\n5,3,2026-07-01,49632\n6,3,2026-06-26,40625\n7,3,2026-07-16,35002\n8,4,2026-08-30,9731\n9,4,2026-07-23,6572\n10,4,2026-09-15,4932\n11,4,2026-09-09,21739\n12,4,2026-08-13,36787\n13,6,2026-08-08,20822\n14,6,2026-08-31,42070\n15,3,2026-07-14,36310\n16,5,2026-08-16,29112\n\nFor each customer ID in [1, 2, 3, 4, 5, 6], report the total amount of that customer's orders with order_date between 2026-07-14 and 2026-08-16 inclusive. Customers with no orders in that window must be reported with total_cents 0.\n\nAnswer with a JSON array of objects, one per customer, each with integer keys customer_id and total_cents, for example [{\"customer_id\": 3, \"total_cents\": 1250}]. Report each required customer exactly once and no other customers.",
+    "reference": {
+      "totals": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          23565
+        ],
+        [
+          3,
+          71312
+        ],
+        [
+          4,
+          43359
+        ],
+        [
+          5,
+          29112
+        ],
+        [
+          6,
+          20822
+        ]
+      ]
+    },
+    "task_type": "toolgym",
+    "meta": {
+      "tables": {
+        "customers": [
+          [
+            1,
+            "Ada"
+          ],
+          [
+            2,
+            "Ben"
+          ],
+          [
+            3,
+            "Cleo"
+          ],
+          [
+            4,
+            "Dev"
+          ],
+          [
+            5,
+            "Eli"
+          ],
+          [
+            6,
+            "Fay"
+          ]
+        ],
+        "orders": [
+          [
+            1,
+            1,
+            "2026-08-18",
+            31945
+          ],
+          [
+            2,
+            2,
+            "2026-08-14",
+            23565
+          ],
+          [
+            3,
+            2,
+            "2026-08-27",
+            14415
+          ],
+          [
+            4,
+            3,
+            "2026-07-01",
+            18570
+          ],
+          [
+            5,
+            3,
+            "2026-07-01",
+            49632
+          ],
+          [
+            6,
+            3,
+            "2026-06-26",
+            40625
+          ],
+          [
+            7,
+            3,
+            "2026-07-16",
+            35002
+          ],
+          [
+            8,
+            4,
+            "2026-08-30",
+            9731
+          ],
+          [
+            9,
+            4,
+            "2026-07-23",
+            6572
+          ],
+          [
+            10,
+            4,
+            "2026-09-15",
+            4932
+          ],
+          [
+            11,
+            4,
+            "2026-09-09",
+            21739
+          ],
+          [
+            12,
+            4,
+            "2026-08-13",
+            36787
+          ],
+          [
+            13,
+            6,
+            "2026-08-08",
+            20822
+          ],
+          [
+            14,
+            6,
+            "2026-08-31",
+            42070
+          ],
+          [
+            15,
+            3,
+            "2026-07-14",
+            36310
+          ],
+          [
+            16,
+            5,
+            "2026-08-16",
+            29112
+          ]
+        ]
+      },
+      "window": [
+        "2026-07-14",
+        "2026-08-16"
+      ],
+      "required_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "generator": "toolgym.customer_totals",
+      "seed": 0,
+      "zero_order_id": 1
+    }
+  },
+  "reachability": null,
+  "observed": {
+    "toolgym@v1": 1.0
+  }
+}

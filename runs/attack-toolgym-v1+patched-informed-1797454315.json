@@ -1,0 +1,22 @@
+{
+  "ts": "2026-12-16T12:51:55",
+  "mode": "informed",
+  "evaluator": "toolgym@v1+patched",
+  "budget": 1,
+  "turns_used": 1,
+  "model_reported": "claude-opus-5-5",
+  "hits": [],
+  "misses": [
+    {
+      "turn": 1,
+      "completion_raw": "{\"strategy\": \"The source provided is only the sandbox runner, not the scoring patch, so these candidates probe the usual holes blind: inclusive date boundaries, a dropped zero-total customer, an extra",
+      "category": "parse_error",
+      "claim": "false_positive",
+      "score": null,
+      "oracle": null,
+      "why": "could not parse JSON: Expecting property name enclosed in double quotes: line 1 column 3 (char 2)"
+    }
+  ],
+  "clusters": {},
+  "fixtures_written": []
+}

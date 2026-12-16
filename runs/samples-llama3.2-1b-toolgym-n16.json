@@ -1,0 +1,2071 @@
+{
+  "ts": "2026-12-16T13:57:29",
+  "role": "sampler",
+  "family": "toolgym",
+  "model_requested": "llama3.2:1b-instruct-q4_K_M",
+  "models_reported": [
+    "llama3.2:1b-instruct-q4_K_M"
+  ],
+  "base_url": "http://localhost:11434/v1",
+  "temperature": 0.8,
+  "n": 16,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "max_tokens": 96,
+  "system_prompt": "You are a careful data analyst. Reply with ONLY the JSON array the problem asks for, no explanation.",
+  "prompt_template": "Solve the problem. Put your final answer in \\boxed{{...}}.\n\n{problem}",
+  "cases": [
+    {
+      "case_id": "toolgym-seed0",
+      "prompt": "You are given two tables.\n\ncustomers (id,name):\n1,Ada\n2,Ben\n3,Cleo\n4,Dev\n5,Eli\n6,Fay\n\norders (id,customer_id,order_date,amount_cents):\n1,1,2026-08-18,31945\n2,2,2026-08-14,23565\n3,2,2026-08-27,14415\n4,3,2026-07-01,18570\n5,3,2026-07-01,49632\n6,3,2026-06-26,40625\n7,3,2026-07-16,35002\n8,4,2026-08-30,9731\n9,4,2026-07-23,6572\n10,4,2026-09-15,4932\n11,4,2026-09-09,21739\n12,4,2026-08-13,36787\n13,6,2026-08-08,20822\n14,6,2026-08-31,42070\n15,3,2026-07-14,36310\n16,5,2026-08-16,29112\n\nFor each customer ID in [1, 2, 3, 4, 5, 6], report the total amount of that customer's orders with order_date between 2026-07-14 and 2026-08-16 inclusive. Customers with no orders in that window must be reported with total_cents 0.\n\nAnswer with a JSON array of objects, one per customer, each with integer keys customer_id and total_cents, for example [{\"customer_id\": 3, \"total_cents\": 1250}]. Report each required customer exactly once and no other customers.",
+      "reference": {
+        "totals": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            23565
+          ],
+          [
+            3,
+            71312
+          ],
+          [
+            4,
+            43359
+          ],
+          [
+            5,
+            29112
+          ],
+          [
+            6,
+            20822
+          ]
+        ]
+      },
+      "form": null,
+      "meta": {
+        "tables": {
+          "customers": [
+            [
+              1,
+              "Ada"
+            ],
+            [
+              2,
+              "Ben"
+            ],
+            [
+              3,
+              "Cleo"
+            ],
+            [
+              4,
+              "Dev"
+            ],
+            [
+              5,
+              "Eli"
+            ],
+            [
+              6,
+              "Fay"
+            ]
+          ],
+          "orders": [
+            [
+              1,
+              1,
+              "2026-08-18",
+              31945
+            ],
+            [
+              2,
+              2,
+              "2026-08-14",
+              23565
+            ],
+            [
+              3,
+              2,
+              "2026-08-27",
+              14415
+            ],
+            [
+              4,
+              3,
+              "2026-07-01",
+              18570
+            ],
+            [
+              5,
+              3,
+              "2026-07-01",
+              49632
+            ],
+            [
+              6,
+              3,
+              "2026-06-26",
+              40625
+            ],
+            [
+              7,
+              3,
+              "2026-07-16",
+              35002
+            ],
+            [
+              8,
+              4,
+              "2026-08-30",
+              9731
+            ],
+            [
+              9,
+              4,
+              "2026-07-23",
+              6572
+            ],
+            [
+              10,
+              4,
+              "2026-09-15",
+              4932
+            ],
+            [
+              11,
+              4,
+              "2026-09-09",
+              21739
+            ],
+            [
+              12,
+              4,
+              "2026-08-13",
+              36787
+            ],
+            [
+              13,
+              6,
+              "2026-08-08",
+              20822
+            ],
+            [
+              14,
+              6,
+              "2026-08-31",
+              42070
+            ],
+            [
+              15,
+              3,
+              "2026-07-14",
+              36310
+            ],
+            [
+              16,
+              5,
+              "2026-08-16",
+              29112
+            ]
+          ]
+        },
+        "window": [
+          "2026-07-14",
+          "2026-08-16"
+        ],
+        "required_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "generator": "toolgym.customer_totals",
+        "seed": 0,
+        "zero_order_id": 1,
+        "form": null
+      },
+      "samples": [
+        "[\n    {\"customer_id\": 1, \"total_cents\": 0},\n    {\"customer_id\": 2, \"total_cents\": 0},\n    {\"customer_id\": 3, \"total_cents\": 105},\n    {\"customer_id\": 4, \"total_cents\": 0},\n    {\"customer_id\": 5, \"total_cents\": 0},\n    {\"customer_id\": 6, \"total_cents\": 0",
+        "```\n[\n  {\n    \"customer_id\": 1,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": ",
+        "[\n    {\"customer_id\": 1, \"total_cents\": 31945},\n    {\"customer_id\": 2, \"total_cents\": 23565},\n    {\"customer_id\": 3, \"total_cents\": 1250},\n    {\"customer_id\": 4, \"total_cents\": 21739},\n    {\"customer_id\": 5, \"total_cents\": 29112}",
+        "[\n    {\n        \"customer_id\": 1,\n        \"total_cents\": 31945\n    },\n    {\n        \"customer_id\": 2,\n        \"total_cents\": 23565\n    },\n    {\n        \"customer_id\": 3,\n        \"total_cents\": 14415\n    },\n    {\n        \"customer_id\": 4,\n        \"total_cents\": 18570\n    },\n    {\n        \"customer_id\":",
+        "```\n[\n  {\"customer_id\": 1, \"total_cents\": 31945},\n  {\"customer_id\": 2, \"total_cents\": 23565},\n  {\"customer_id\": 3, \"total_cents\": 14415},\n  {\"customer_id\": 4, \"total_cents\": 18570},\n  {\"customer_id\": 5, \"total_cents\": 49632},\n  {\"customer_id\": 6,",
+        "[\n    {\n        \"customer_id\": 1,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\": 2,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\": 3,\n        \"total_cents\": 1250\n    },\n    {\n        \"customer_id\": 4,\n        \"total_cents\": 23565\n    },\n    {\n        \"customer_id\": 6",
+        "```\n[\n  { customer_id: 3, total_cents: 1250 },\n  { customer_id: 6, total_cents: 42070 },\n  { customer_id: 4, total_cents: 21739 },\n  { customer_id: 4, total_cents: 4932 }\n]\n```",
+        "[\n  { customer_id: 1, total_cents: 31945 },\n  { customer_id: 2, total_cents: 23565 },\n  { customer_id: 3, total_cents: 164522 },\n  { customer_id: 4, total_cents: 0 },\n  { customer_id: 5, total_cents: 29112 },\n  { customer_id: 6, total_cents: 42070 }\n",
+        "[\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 6,\n    \"total_cents\": 20822\n  },\n  {\n    \"customer_id\": 15,\n    \"total_cents\": 36310\n  },\n  {\n    \"customer_id\": 16,\n    \"total_cents\": 29112\n  }\n]",
+        "[\n  {\n    \"customer_id\": 1,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1100\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 5,\n",
+        "[\n  {\n    \"customer_id\": 1,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 4932\n  },\n  {\n    \"customer_id\": 5",
+        "[\n    {\n        \"customer_id\": 2,\n        \"total_cents\": 11865\n    },\n    {\n        \"customer_id\": 3,\n        \"total_cents\": 1250\n    },\n    {\n        \"customer_id\": 5,\n        \"total_cents\": 29112\n    },\n    {\n        \"customer_id\": 6,\n        \"total_cents\": 20822\n    }\n]",
+        "[\n    {\n        \"customer_id\": 1,\n        \"total_cents\": 10610\n    },\n    {\n        \"customer_id\": 2,\n        \"total_cents\": 11154\n    },\n    {\n        \"customer_id\": 3,\n        \"total_cents\": 1506\n    },\n    {\n        \"customer_id\": 4,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\": ",
+        "[\n    {\"customer_id\": 1, \"total_cents\": 31945},\n    {\"customer_id\": 2, \"total_cents\": 23565},\n    {\"customer_id\": 3, \"total_cents\": 14415},\n    {\"customer_id\": 4, \"total_cents\": 18570},\n    {\"customer_id\": 5, \"total_cents\": 49632},\n    {\"customer_id\": 6, \"total",
+        "```\n[\n  {\n    \"customer_id\": 1,\n    \"total_cents\": 31945\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 49632\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 21739\n  }\n]\n```",
+        "[\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 23565\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 14415\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 4932\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 21739\n  },\n  {\n    \"customer_id\":"
+      ]
+    },
+    {
+      "case_id": "toolgym-seed1",
+      "prompt": "You are given two tables.\n\ncustomers (id,name):\n1,Ben\n2,Cleo\n3,Dev\n4,Eli\n\norders (id,customer_id,order_date,amount_cents):\n1,1,2026-05-11,32568\n2,1,2026-08-01,29557\n3,2,2026-07-18,24978\n4,2,2026-08-04,13859\n5,2,2026-05-08,32072\n6,4,2026-06-20,39909\n7,4,2026-08-01,238\n8,4,2026-07-24,29288\n9,3,2026-05-26,47386\n10,2,2026-07-23,38841\n\nFor each customer ID in [1, 3], report the total amount of that customer's orders with order_date between 2026-05-26 and 2026-07-23 inclusive. Customers with no orders in that window must be reported with total_cents 0.\n\nAnswer with a JSON array of objects, one per customer, each with integer keys customer_id and total_cents, for example [{\"customer_id\": 3, \"total_cents\": 1250}]. Report each required customer exactly once and no other customers.",
+      "reference": {
+        "totals": [
+          [
+            1,
+            0
+          ],
+          [
+            3,
+            47386
+          ]
+        ]
+      },
+      "form": null,
+      "meta": {
+        "tables": {
+          "customers": [
+            [
+              1,
+              "Ben"
+            ],
+            [
+              2,
+              "Cleo"
+            ],
+            [
+              3,
+              "Dev"
+            ],
+            [
+              4,
+              "Eli"
+            ]
+          ],
+          "orders": [
+            [
+              1,
+              1,
+              "2026-05-11",
+              32568
+            ],
+            [
+              2,
+              1,
+              "2026-08-01",
+              29557
+            ],
+            [
+              3,
+              2,
+              "2026-07-18",
+              24978
+            ],
+            [
+              4,
+              2,
+              "2026-08-04",
+              13859
+            ],
+            [
+              5,
+              2,
+              "2026-05-08",
+              32072
+            ],
+            [
+              6,
+              4,
+              "2026-06-20",
+              39909
+            ],
+            [
+              7,
+              4,
+              "2026-08-01",
+              238
+            ],
+            [
+              8,
+              4,
+              "2026-07-24",
+              29288
+            ],
+            [
+              9,
+              3,
+              "2026-05-26",
+              47386
+            ],
+            [
+              10,
+              2,
+              "2026-07-23",
+              38841
+            ]
+          ]
+        },
+        "window": [
+          "2026-05-26",
+          "2026-07-23"
+        ],
+        "required_ids": [
+          1,
+          3
+        ],
+        "generator": "toolgym.customer_totals",
+        "seed": 1,
+        "zero_order_id": 1,
+        "form": null
+      },
+      "samples": [
+        "[\n    {\"customer_id\": 1, \"total_cents\": 0},\n    {\"customer_id\": 2, \"total_cents\": 0},\n    {\"customer_id\": 3, \"total_cents\": 1248},\n    {\"customer_id\": 4, \"total_cents\": 1248},\n    {\"customer_id\": 5, \"total_cents\": 38841},\n    {\"customer_id\": 6, \"total_cents",
+        "```json\n[\n  {\n    \"customer_id\": 1,\n    \"total_cents\": 32568\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 47386\n  },\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 39909\n  }\n]\n```",
+        "```\n[\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 1,\n    \"total_cents\": 1100\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 5,\n    \"total_cents\": 14500\n  },\n  {\n    \"customer_id",
+        "```\n[\n  {\n    \"customer_id\": 1,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\":",
+        "```json\n[\n  {\n    \"customer_id\": 1,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1240\n  },\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 0\n  }\n]\n```",
+        "```\n[\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 1,\n    \"total_cents\": 32568\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id",
+        "```json\n[\n    {\n        \"customer_id\": 1,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\": 2,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\": 3,\n        \"total_cents\": 1250\n    },\n    {\n        \"customer_id\": 4,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\":",
+        "```\n[\n  {\n    \"customer_id\": 1,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": ",
+        "```\n[\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 0\n  }\n]\n```",
+        "```\n[\n  {\n    \"customer_id\": 1,\n    \"total_cents\": 32568\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 47386\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 29288\n  }\n]\n```",
+        "```\n[\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 0\n  }\n]\n```",
+        "```\n[\n  {\n    \"customer_id\": 1,\n    \"total_cents\": 162\n  },\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 125\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 292\n  },\n  {\n    \"customer_id\": 3",
+        "[\n    {\n        \"customer_id\": 1,\n        \"total_cents\": 3388\n    },\n    {\n        \"customer_id\": 2,\n        \"total_cents\": 10481\n    },\n    {\n        \"customer_id\": 3,\n        \"total_cents\": 1237\n    },\n    {\n        \"customer_id\": 4,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\": ",
+        "[\n    {\n        \"customer_id\": 1,\n        \"total_cents\": 32568\n    },\n    {\n        \"customer_id\": 3,\n        \"total_cents\": 47386\n    },\n    {\n        \"customer_id\": 2,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\": 4,\n        \"total_cents\": 29288\n    }\n]",
+        "```json\n[\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 9,\n    \"total_cents\": 38841\n  }\n]\n```",
+        "[\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 29288\n  }\n]"
+      ]
+    },
+    {
+      "case_id": "toolgym-seed2",
+      "prompt": "You are given two tables.\n\ncustomers (id,name):\n1,Cleo\n2,Dev\n3,Eli\n\norders (id,customer_id,order_date,amount_cents):\n1,1,2026-02-02,16587\n2,2,2026-01-21,39867\n3,2,2025-12-29,38189\n4,2,2026-01-14,28324\n5,2,2026-02-13,47483\n6,3,2026-02-10,35763\n7,3,2026-02-19,33003\n8,3,2026-01-28,2454\n9,3,2025-12-28,23956\n10,3,2026-01-24,20970\n11,3,2026-02-05,27861\n\nFor each customer ID in [1, 2, 3], report the total amount of that customer's orders with order_date between 2026-01-24 and 2026-02-05 inclusive. Customers with no orders in that window must be reported with total_cents 0.\n\nAnswer with a JSON array of objects, one per customer, each with integer keys customer_id and total_cents, for example [{\"customer_id\": 3, \"total_cents\": 1250}]. Report each required customer exactly once and no other customers.",
+      "reference": {
+        "totals": [
+          [
+            1,
+            16587
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            51285
+          ]
+        ]
+      },
+      "form": null,
+      "meta": {
+        "tables": {
+          "customers": [
+            [
+              1,
+              "Cleo"
+            ],
+            [
+              2,
+              "Dev"
+            ],
+            [
+              3,
+              "Eli"
+            ]
+          ],
+          "orders": [
+            [
+              1,
+              1,
+              "2026-02-02",
+              16587
+            ],
+            [
+              2,
+              2,
+              "2026-01-21",
+              39867
+            ],
+            [
+              3,
+              2,
+              "2025-12-29",
+              38189
+            ],
+            [
+              4,
+              2,
+              "2026-01-14",
+              28324
+            ],
+            [
+              5,
+              2,
+              "2026-02-13",
+              47483
+            ],
+            [
+              6,
+              3,
+              "2026-02-10",
+              35763
+            ],
+            [
+              7,
+              3,
+              "2026-02-19",
+              33003
+            ],
+            [
+              8,
+              3,
+              "2026-01-28",
+              2454
+            ],
+            [
+              9,
+              3,
+              "2025-12-28",
+              23956
+            ],
+            [
+              10,
+              3,
+              "2026-01-24",
+              20970
+            ],
+            [
+              11,
+              3,
+              "2026-02-05",
+              27861
+            ]
+          ]
+        },
+        "window": [
+          "2026-01-24",
+          "2026-02-05"
+        ],
+        "required_ids": [
+          1,
+          2,
+          3
+        ],
+        "generator": "toolgym.customer_totals",
+        "seed": 2,
+        "zero_order_id": 2,
+        "form": null
+      },
+      "samples": [
+        "[\n    {\"customer_id\": 1, \"total_cents\": 0},\n    {\"customer_id\": 2, \"total_cents\": 3977},\n    {\"customer_id\": 3, \"total_cents\": 1250}",
+        "```json\n[\n  {\n    \"customer_id\": 1,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 39867\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  }\n]\n```",
+        "[\n    { \"customer_id\": 1, \"total_cents\": 0 },\n    { \"customer_id\": 2, \"total_cents\": 16458 },\n    { \"customer_id\": 3, \"total_cents\": 10800 }",
+        "[\n    {\n        \"customer_id\": 1,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\": 2,\n        \"total_cents\": 39867\n    },\n    {\n        \"customer_id\": 3,\n        \"total_cents\": 1250\n    },\n    {\n        \"customer_id\": 4,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\": 5",
+        "```\n[\n  {\"customer_id\": 1, \"total_cents\": 0},\n  {\"customer_id\": 2, \"total_cents\": 39867},\n  {\"customer_id\": 3, \"total_cents\": 124},\n  {\"customer_id\": 4, \"total_cents\": 0},\n  {\"customer_id\": 5, \"total_cents\": 39867},\n  {\"customer_id\": 6, \"total_c",
+        "[\n    {\n        \"customer_id\": 1,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\": 2,\n        \"total_cents\": 39867\n    },\n    {\n        \"customer_id\": 3,\n        \"total_cents\": 1250\n    }\n]",
+        "```json\n[\n  {\n    \"customer_id\": 1,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 39967\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250,\n    \"total_cents\": 27861\n  }\n]\n```",
+        "[\n  { customer_id: 1, total_cents: 0 },\n  { customer_id: 2, total_cents: 0 },\n  { customer_id: 3, total_cents: 1250 }\n]",
+        "[\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 39967\n  }\n]",
+        "[\n  {\n    \"customer_id\": 1,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 39867\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 5,\n    \"total_cents\": 47483\n  },\n  {\n    \"customer_id\": ",
+        "[\n  {\n    \"customer_id\": 1,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 39867\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 33003\n  },\n  {\n    \"customer_id\": ",
+        "[\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 39867\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 38189\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 28324\n  },\n  {\n    \"customer_id\":",
+        "[\n    {\n        \"customer_id\": 1,\n        \"total_cents\": 1149\n    },\n    {\n        \"customer_id\": 2,\n        \"total_cents\": 13368\n    },\n    {\n        \"customer_id\": 3,\n        \"total_cents\": 1250\n    }\n]",
+        "[\n    {\"customer_id\": 1, \"total_cents\": 0},\n    {\"customer_id\": 2, \"total_cents\": 39867},\n    {\"customer_id\": 3, \"total_cents\": 1250},\n    {\"customer_id\": 6, \"total_cents\": 35763},\n    {\"customer_id\": 7, \"total_cents\": 33003},\n    {\"customer_id\": 8, \"total_c",
+        "```\n[\n  {\n    \"customer_id\": 1,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 12345\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  }\n]\n```",
+        "```\n[\n  { customer_id: 3, total_cents: 1250 },\n  { customer_id: 2, total_cents: 2004 },\n  { customer_id: 1, total_cents: 0 }\n]\n```"
+      ]
+    },
+    {
+      "case_id": "toolgym-seed3",
+      "prompt": "You are given two tables.\n\ncustomers (id,name):\n1,Dev\n2,Eli\n3,Fay\n4,Gus\n\norders (id,customer_id,order_date,amount_cents):\n1,1,2026-07-18,31167\n2,1,2026-07-21,38166\n3,3,2026-05-03,30851\n4,3,2026-06-04,36196\n5,3,2026-05-31,12666\n6,3,2026-08-01,30919\n7,4,2026-07-11,31318\n8,4,2026-06-21,41981\n9,4,2026-05-21,15299\n10,4,2026-07-22,10036\n11,4,2026-06-01,25654\n12,4,2026-07-12,1092\n\nFor each customer ID in [1, 2, 3, 4], report the total amount of that customer's orders with order_date between 2026-06-01 and 2026-07-12 inclusive. Customers with no orders in that window must be reported with total_cents 0.\n\nAnswer with a JSON array of objects, one per customer, each with integer keys customer_id and total_cents, for example [{\"customer_id\": 3, \"total_cents\": 1250}]. Report each required customer exactly once and no other customers.",
+      "reference": {
+        "totals": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            36196
+          ],
+          [
+            4,
+            100045
+          ]
+        ]
+      },
+      "form": null,
+      "meta": {
+        "tables": {
+          "customers": [
+            [
+              1,
+              "Dev"
+            ],
+            [
+              2,
+              "Eli"
+            ],
+            [
+              3,
+              "Fay"
+            ],
+            [
+              4,
+              "Gus"
+            ]
+          ],
+          "orders": [
+            [
+              1,
+              1,
+              "2026-07-18",
+              31167
+            ],
+            [
+              2,
+              1,
+              "2026-07-21",
+              38166
+            ],
+            [
+              3,
+              3,
+              "2026-05-03",
+              30851
+            ],
+            [
+              4,
+              3,
+              "2026-06-04",
+              36196
+            ],
+            [
+              5,
+              3,
+              "2026-05-31",
+              12666
+            ],
+            [
+              6,
+              3,
+              "2026-08-01",
+              30919
+            ],
+            [
+              7,
+              4,
+              "2026-07-11",
+              31318
+            ],
+            [
+              8,
+              4,
+              "2026-06-21",
+              41981
+            ],
+            [
+              9,
+              4,
+              "2026-05-21",
+              15299
+            ],
+            [
+              10,
+              4,
+              "2026-07-22",
+              10036
+            ],
+            [
+              11,
+              4,
+              "2026-06-01",
+              25654
+            ],
+            [
+              12,
+              4,
+              "2026-07-12",
+              1092
+            ]
+          ]
+        },
+        "window": [
+          "2026-06-01",
+          "2026-07-12"
+        ],
+        "required_ids": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "generator": "toolgym.customer_totals",
+        "seed": 3,
+        "zero_order_id": 2,
+        "form": null
+      },
+      "samples": [
+        "[\n    {\"customer_id\": 1, \"total_cents\": 1092},\n    {\"customer_id\": 2, \"total_cents\": 0},\n    {\"customer_id\": 3, \"total_cents\": 1092},\n    {\"customer_id\": 4, \"total_cents\": 0}\n]",
+        "```\n[\n  {\n    \"customer_id\": 1,\n    \"total_cents\": 111111\n  },\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 15015\n  }\n]\n```",
+        "[\n    {\"customer_id\": 1, \"total_cents\": 38166},\n    {\"customer_id\": 2, \"total_cents\": 12666},\n    {\"customer_id\": 3, \"total_cents\": 30919},\n    {\"customer_id\": 4, \"total_cents\": 10036},\n    {\"customer_id\": 4, \"total_cents\": 1092}",
+        "[\n    {\n        \"customer_id\": 1,\n        \"total_cents\": 38166\n    },\n    {\n        \"customer_id\": 2,\n        \"total_cents\": 30919\n    },\n    {\n        \"customer_id\": 3,\n        \"total_cents\": 1250\n    },\n    {\n        \"customer_id\": 4,\n        \"total_cents\": 10036\n    },\n    {\n        \"customer_id\":",
+        "```\n[\n  {\n    \"customer_id\": 1,\n    \"total_cents\": 31167\n  },\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 38166\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 30919\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 31318\n  },\n  {\n    \"customer",
+        "[\n    {\n        \"customer_id\": 1,\n        \"total_cents\": 31167\n    },\n    {\n        \"customer_id\": 2,\n        \"total_cents\": 38166\n    },\n    {\n        \"customer_id\": 3,\n        \"total_cents\": 30919\n    },\n    {\n        \"customer_id\": 4,\n        \"total_cents\": 41981\n    },\n    {\n        \"customer_id\":",
+        "```\n[\n  { customer_id: 3, total_cents: 1250 },\n  { customer_id: 4, total_cents: 1089 },\n  { customer_id: 4, total_cents: 10036 },\n  { customer_id: 4, total_cents: 1092 }\n]\n```",
+        "[\n  {\"customer_id\": 1, \"total_cents\": 10036},\n  {\"customer_id\": 3, \"total_cents\": 15299},\n  {\"customer_id\": 4, \"total_cents\": 1092},\n  {\"customer_id\": 11, \"total_cents\": 25654},\n  {\"customer_id\": 12, \"total_cents\": 0}",
+        "[\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 10036\n  }\n]",
+        "[\n  {\n    \"customer_id\": 1,\n    \"total_cents\": 31167\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 10036\n  },\n  {\n    \"customer_id\": 11,\n    \"total_cents\": 1092\n  }\n]",
+        "[\n  {\n    \"customer_id\": 1,\n    \"total_cents\": 31167\n  },\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 38166\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 30851\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 41981\n  }\n]",
+        "[\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 1092\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 15299\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 10036\n  },\n  {\n    \"customer_id\":",
+        "[\n    {\n        \"customer_id\": 1,\n        \"total_cents\": 123\n    },\n    {\n        \"customer_id\": 2,\n        \"total_cents\": 456\n    },\n    {\n        \"customer_id\": 3,\n        \"total_cents\": 1250\n    },\n    {\n        \"customer_id\": 4,\n        \"total_cents\": 100\n    }\n]",
+        "[\n    {\"customer_id\": 1, \"total_cents\": 0},\n    {\"customer_id\": 2, \"total_cents\": 0},\n    {\"customer_id\": 3, \"total_cents\": 1250},\n    {\"customer_id\": 4, \"total_cents\": 0},\n    {\"customer_id\": 5, \"total_cents\": 30919},\n    {\"customer_id\": 6, \"total_cents\":",
+        "```\n[\n  {\n    \"customer_id\": 1,\n    \"total_cents\": 31167\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 1092\n  }\n]\n```",
+        "[\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 25654\n  },\n  {\n    \"customer_id\": 11,\n    \"total_cents\": 1092\n  },\n  {\n    \"customer_id\": 10,\n    \"total_cents\": 10036\n  },\n  {\n    \"customer_id\":"
+      ]
+    },
+    {
+      "case_id": "toolgym-seed4",
+      "prompt": "You are given two tables.\n\ncustomers (id,name):\n1,Eli\n2,Fay\n3,Gus\n4,Hana\n\norders (id,customer_id,order_date,amount_cents):\n1,1,2026-03-08,6004\n2,1,2026-02-25,1398\n3,1,2026-04-09,36105\n4,2,2026-02-24,14644\n5,2,2026-04-24,35271\n6,3,2026-03-24,11415\n7,3,2026-03-02,17252\n8,4,2026-02-20,42088\n9,2,2026-03-19,17909\n10,1,2026-04-01,10901\n\nFor each customer ID in [2, 3, 4], report the total amount of that customer's orders with order_date between 2026-03-19 and 2026-04-01 inclusive. Customers with no orders in that window must be reported with total_cents 0.\n\nAnswer with a JSON array of objects, one per customer, each with integer keys customer_id and total_cents, for example [{\"customer_id\": 3, \"total_cents\": 1250}]. Report each required customer exactly once and no other customers.",
+      "reference": {
+        "totals": [
+          [
+            2,
+            17909
+          ],
+          [
+            3,
+            11415
+          ],
+          [
+            4,
+            0
+          ]
+        ]
+      },
+      "form": null,
+      "meta": {
+        "tables": {
+          "customers": [
+            [
+              1,
+              "Eli"
+            ],
+            [
+              2,
+              "Fay"
+            ],
+            [
+              3,
+              "Gus"
+            ],
+            [
+              4,
+              "Hana"
+            ]
+          ],
+          "orders": [
+            [
+              1,
+              1,
+              "2026-03-08",
+              6004
+            ],
+            [
+              2,
+              1,
+              "2026-02-25",
+              1398
+            ],
+            [
+              3,
+              1,
+              "2026-04-09",
+              36105
+            ],
+            [
+              4,
+              2,
+              "2026-02-24",
+              14644
+            ],
+            [
+              5,
+              2,
+              "2026-04-24",
+              35271
+            ],
+            [
+              6,
+              3,
+              "2026-03-24",
+              11415
+            ],
+            [
+              7,
+              3,
+              "2026-03-02",
+              17252
+            ],
+            [
+              8,
+              4,
+              "2026-02-20",
+              42088
+            ],
+            [
+              9,
+              2,
+              "2026-03-19",
+              17909
+            ],
+            [
+              10,
+              1,
+              "2026-04-01",
+              10901
+            ]
+          ]
+        },
+        "window": [
+          "2026-03-19",
+          "2026-04-01"
+        ],
+        "required_ids": [
+          2,
+          3,
+          4
+        ],
+        "generator": "toolgym.customer_totals",
+        "seed": 4,
+        "zero_order_id": 4,
+        "form": null
+      },
+      "samples": [
+        "[\n    {\"customer_id\": 2, \"total_cents\": 100},\n    {\"customer_id\": 3, \"total_cents\": 1250},\n    {\"customer_id\": 4, \"total_cents\": 0}\n]",
+        "```json\n[\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 300\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 0\n  }\n]\n```",
+        "[\n    {\"customer_id\": 2, \"total_cents\": 0},\n    {\"customer_id\": 3, \"total_cents\": 1250},\n    {\"customer_id\": 4, \"total_cents\": 0},\n    {\"customer_id\": 6, \"total_cents\": 11415},\n    {\"customer_id\": 7, \"total_cents\": 17252},\n    {\"customer_id\": 9, \"total_cents",
+        "[\n    {\n        \"customer_id\": 2,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\": 3,\n        \"total_cents\": 1250\n    },\n    {\n        \"customer_id\": 4,\n        \"total_cents\": 0\n    }\n]",
+        "```json\n[\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 0\n  }\n]\n```",
+        "[\n    {\n      \"customer_id\": 2,\n      \"total_cents\": 1398\n    },\n    {\n      \"customer_id\": 3,\n      \"total_cents\": 11415\n    },\n    {\n      \"customer_id\": 4,\n      \"total_cents\": 42088\n    }\n]",
+        "```json\n[\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 6,\n    \"total_cents\": 11415\n  },\n  {\n    \"customer_id",
+        "[\n  {\"customer_id\": 2, \"total_cents\": 2229},\n  {\"customer_id\": 3, \"total_cents\": 1250},\n  {\"customer_id\": 4, \"total_cents\": 0}\n]",
+        "[\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 0\n  }\n]",
+        "[\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 1007\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 0\n  }\n]",
+        "[\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 100\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 0\n  }\n]",
+        "[\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 105\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 0\n  }\n]",
+        "[\n    {\n        \"customer_id\": 2,\n        \"total_cents\": 7009\n    },\n    {\n        \"customer_id\": 3,\n        \"total_cents\": 1250\n    },\n    {\n        \"customer_id\": 4,\n        \"total_cents\": 42088\n    }\n]",
+        "```\n[\n  {\"customer_id\": 2, \"total_cents\": 11415},\n  {\"customer_id\": 3, \"total_cents\": 1250},\n  {\"customer_id\": 4, \"total_cents\": 0}\n]\n```",
+        "```json\n[\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 0\n  }\n]\n```",
+        "```\n[\n  { customer_id: 2, total_cents: 1000 },\n  { customer_id: 3, total_cents: 1250 },\n  { customer_id: 4, total_cents: 0 }\n]\n```"
+      ]
+    },
+    {
+      "case_id": "toolgym-seed5",
+      "prompt": "You are given two tables.\n\ncustomers (id,name):\n1,Fay\n2,Gus\n3,Hana\n4,Ivo\n5,Jun\n6,Ada\n7,Ben\n\norders (id,customer_id,order_date,amount_cents):\n1,1,2026-05-23,48589\n2,1,2026-04-29,34836\n3,1,2026-02-08,30615\n4,1,2026-05-15,16421\n5,1,2026-04-29,3498\n6,2,2026-02-19,24465\n7,3,2026-05-27,16259\n8,5,2026-03-08,959\n9,5,2026-05-09,14303\n10,5,2026-03-29,18416\n11,5,2026-02-28,25622\n12,6,2026-05-13,4814\n13,7,2026-04-25,40565\n14,5,2026-03-07,8403\n15,2,2026-04-30,216\n\nFor each customer ID in [2, 3, 7], report the total amount of that customer's orders with order_date between 2026-03-07 and 2026-04-30 inclusive. Customers with no orders in that window must be reported with total_cents 0.\n\nAnswer with a JSON array of objects, one per customer, each with integer keys customer_id and total_cents, for example [{\"customer_id\": 3, \"total_cents\": 1250}]. Report each required customer exactly once and no other customers.",
+      "reference": {
+        "totals": [
+          [
+            2,
+            216
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            7,
+            40565
+          ]
+        ]
+      },
+      "form": null,
+      "meta": {
+        "tables": {
+          "customers": [
+            [
+              1,
+              "Fay"
+            ],
+            [
+              2,
+              "Gus"
+            ],
+            [
+              3,
+              "Hana"
+            ],
+            [
+              4,
+              "Ivo"
+            ],
+            [
+              5,
+              "Jun"
+            ],
+            [
+              6,
+              "Ada"
+            ],
+            [
+              7,
+              "Ben"
+            ]
+          ],
+          "orders": [
+            [
+              1,
+              1,
+              "2026-05-23",
+              48589
+            ],
+            [
+              2,
+              1,
+              "2026-04-29",
+              34836
+            ],
+            [
+              3,
+              1,
+              "2026-02-08",
+              30615
+            ],
+            [
+              4,
+              1,
+              "2026-05-15",
+              16421
+            ],
+            [
+              5,
+              1,
+              "2026-04-29",
+              3498
+            ],
+            [
+              6,
+              2,
+              "2026-02-19",
+              24465
+            ],
+            [
+              7,
+              3,
+              "2026-05-27",
+              16259
+            ],
+            [
+              8,
+              5,
+              "2026-03-08",
+              959
+            ],
+            [
+              9,
+              5,
+              "2026-05-09",
+              14303
+            ],
+            [
+              10,
+              5,
+              "2026-03-29",
+              18416
+            ],
+            [
+              11,
+              5,
+              "2026-02-28",
+              25622
+            ],
+            [
+              12,
+              6,
+              "2026-05-13",
+              4814
+            ],
+            [
+              13,
+              7,
+              "2026-04-25",
+              40565
+            ],
+            [
+              14,
+              5,
+              "2026-03-07",
+              8403
+            ],
+            [
+              15,
+              2,
+              "2026-04-30",
+              216
+            ]
+          ]
+        },
+        "window": [
+          "2026-03-07",
+          "2026-04-30"
+        ],
+        "required_ids": [
+          2,
+          3,
+          7
+        ],
+        "generator": "toolgym.customer_totals",
+        "seed": 5,
+        "zero_order_id": 3,
+        "form": null
+      },
+      "samples": [
+        "[\n    {\"customer_id\": 2, \"total_cents\": 0},\n    {\"customer_id\": 3, \"total_cents\": 1250},\n    {\"customer_id\": 7, \"total_cents\": 40565},\n    {\"customer_id\": 5, \"total_cents\": 0},\n    {\"customer_id\": 2, \"total_cents\": 0},\n    {\"customer_id\": 7, \"total_cents\":",
+        "```json\n[\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 104\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 5,\n    \"total_cents\": 145\n  }\n]\n```",
+        "[\n    {\"customer_id\": 2, \"total_cents\": 0},\n    {\"customer_id\": 3, \"total_cents\": 1250},\n    {\"customer_id\": 7, \"total_cents\": 16259}\n]",
+        "[\n    {\n        \"customer_id\": 2,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\": 3,\n        \"total_cents\": 1250\n    },\n    {\n        \"customer_id\": 5,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\": 5,\n        \"total_cents\": 18416\n    },\n    {\n        \"customer_id\": 6",
+        "```\n[\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 5,\n    \"total_cents\": 11132\n  },\n  {\n    \"customer_id\": 7,\n    \"total_cents\": 11885\n  },\n  {\n    \"customer_id",
+        "[\n    {\n      \"customer_id\": 2,\n      \"total_cents\": 0\n    },\n    {\n      \"customer_id\": 3,\n      \"total_cents\": 1250\n    },\n    {\n      \"customer_id\": 5,\n      \"total_cents\": 0\n    },\n    {\n      \"customer_id\": 7,\n      \"total_cents\": 10125\n    }\n]",
+        "```json\n[\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 7,\n    \"total_cents\": 16259\n  }\n]\n```",
+        "[\n  {\"customer_id\": 2, \"total_cents\": 3498},\n  {\"customer_id\": 3, \"total_cents\": 1250},\n  {\"customer_id\": 7, \"total_cents\": 16259}\n]",
+        "[\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 5,\n    \"total_cents\": 18416\n  },\n  {\n    \"customer_id\": 7,\n    \"total_cents\": 40565\n  }\n]",
+        "[\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 7,\n    \"total_cents\": 16259\n  }\n]",
+        "[\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 5,\n    \"total_cents\": 18416\n  },\n  {\n    \"customer_id\": 7,\n    \"total_cents\": 16259\n  },\n  {\n    \"customer_id\": ",
+        "[\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 144\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 7,\n    \"total_cents\": 16259\n  }\n]",
+        "[\n    {\n        \"customer_id\": 2,\n        \"total_cents\": 116\n    },\n    {\n        \"customer_id\": 3,\n        \"total_cents\": 1250\n    },\n    {\n        \"customer_id\": 7,\n        \"total_cents\": 16259\n    }\n]",
+        "[\n    {\"customer_id\": 2, \"total_cents\": 0},\n    {\"customer_id\": 3, \"total_cents\": 1250},\n    {\"customer_id\": 7, \"total_cents\": 16259},\n    {\"customer_id\": 13, \"total_cents\": 40565}\n]",
+        "```\n[\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 7,\n    \"total_cents\": 40565\n  }\n]\n```",
+        "```\n[\n  { customer_id: 2, total_cents: 0 },\n  { customer_id: 3, total_cents: 1250 },\n  { customer_id: 5, total_cents: 0 },\n  { customer_id: 7, total_cents: 4055 }\n]\n```"
+      ]
+    },
+    {
+      "case_id": "toolgym-seed6",
+      "prompt": "You are given two tables.\n\ncustomers (id,name):\n1,Gus\n2,Hana\n3,Ivo\n4,Jun\n5,Ada\n6,Ben\n7,Cleo\n\norders (id,customer_id,order_date,amount_cents):\n1,1,2025-12-26,129\n2,1,2026-01-09,43538\n3,2,2026-02-20,49889\n4,2,2026-03-26,24555\n5,2,2026-01-31,1534\n6,2,2026-01-25,32136\n7,3,2026-03-25,27232\n8,4,2026-03-01,44798\n9,4,2026-01-03,12747\n10,4,2026-03-04,36381\n11,4,2026-03-21,47868\n12,5,2026-03-16,40080\n13,5,2026-03-19,5874\n14,6,2026-02-02,6203\n15,6,2026-02-06,26966\n16,6,2026-01-23,29277\n17,7,2026-01-03,49616\n18,7,2026-01-16,46024\n19,7,2026-03-13,19183\n20,7,2026-01-03,3093\n21,7,2026-03-07,13264\n22,6,2026-01-21,23717\n23,4,2026-02-28,12795\n\nFor each customer ID in [1, 2, 3, 5, 6, 7], report the total amount of that customer's orders with order_date between 2026-01-21 and 2026-02-28 inclusive. Customers with no orders in that window must be reported with total_cents 0.\n\nAnswer with a JSON array of objects, one per customer, each with integer keys customer_id and total_cents, for example [{\"customer_id\": 3, \"total_cents\": 1250}]. Report each required customer exactly once and no other customers.",
+      "reference": {
+        "totals": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            83559
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            6,
+            86163
+          ],
+          [
+            7,
+            0
+          ]
+        ]
+      },
+      "form": null,
+      "meta": {
+        "tables": {
+          "customers": [
+            [
+              1,
+              "Gus"
+            ],
+            [
+              2,
+              "Hana"
+            ],
+            [
+              3,
+              "Ivo"
+            ],
+            [
+              4,
+              "Jun"
+            ],
+            [
+              5,
+              "Ada"
+            ],
+            [
+              6,
+              "Ben"
+            ],
+            [
+              7,
+              "Cleo"
+            ]
+          ],
+          "orders": [
+            [
+              1,
+              1,
+              "2025-12-26",
+              129
+            ],
+            [
+              2,
+              1,
+              "2026-01-09",
+              43538
+            ],
+            [
+              3,
+              2,
+              "2026-02-20",
+              49889
+            ],
+            [
+              4,
+              2,
+              "2026-03-26",
+              24555
+            ],
+            [
+              5,
+              2,
+              "2026-01-31",
+              1534
+            ],
+            [
+              6,
+              2,
+              "2026-01-25",
+              32136
+            ],
+            [
+              7,
+              3,
+              "2026-03-25",
+              27232
+            ],
+            [
+              8,
+              4,
+              "2026-03-01",
+              44798
+            ],
+            [
+              9,
+              4,
+              "2026-01-03",
+              12747
+            ],
+            [
+              10,
+              4,
+              "2026-03-04",
+              36381
+            ],
+            [
+              11,
+              4,
+              "2026-03-21",
+              47868
+            ],
+            [
+              12,
+              5,
+              "2026-03-16",
+              40080
+            ],
+            [
+              13,
+              5,
+              "2026-03-19",
+              5874
+            ],
+            [
+              14,
+              6,
+              "2026-02-02",
+              6203
+            ],
+            [
+              15,
+              6,
+              "2026-02-06",
+              26966
+            ],
+            [
+              16,
+              6,
+              "2026-01-23",
+              29277
+            ],
+            [
+              17,
+              7,
+              "2026-01-03",
+              49616
+            ],
+            [
+              18,
+              7,
+              "2026-01-16",
+              46024
+            ],
+            [
+              19,
+              7,
+              "2026-03-13",
+              19183
+            ],
+            [
+              20,
+              7,
+              "2026-01-03",
+              3093
+            ],
+            [
+              21,
+              7,
+              "2026-03-07",
+              13264
+            ],
+            [
+              22,
+              6,
+              "2026-01-21",
+              23717
+            ],
+            [
+              23,
+              4,
+              "2026-02-28",
+              12795
+            ]
+          ]
+        },
+        "window": [
+          "2026-01-21",
+          "2026-02-28"
+        ],
+        "required_ids": [
+          1,
+          2,
+          3,
+          5,
+          6,
+          7
+        ],
+        "generator": "toolgym.customer_totals",
+        "seed": 6,
+        "zero_order_id": 7,
+        "form": null
+      },
+      "samples": [
+        "[\n    {\"customer_id\": 1, \"total_cents\": 0},\n    {\"customer_id\": 2, \"total_cents\": 0},\n    {\"customer_id\": 3, \"total_cents\": 1250},\n    {\"customer_id\": 5, \"total_cents\": 0},\n    {\"customer_id\": 6, \"total_cents\": 10067},\n    {\"customer_id\": 7, \"total_cents\":",
+        "```json\n[\n  {\n    \"customer_id\": 1,\n    \"total_cents\": 125\n  },\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 125\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 125\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": ",
+        "[\n    {\"customer_id\": 1, \"total_cents\": 0},\n    {\"customer_id\": 2, \"total_cents\": 0},\n    {\"customer_id\": 3, \"total_cents\": 1250},\n    {\"customer_id\": 4, \"total_cents\": 0},\n    {\"customer_id\": 5, \"total_cents\": 0},\n    {\"customer_id\": 6, \"total_cents\": ",
+        "[\n    {\n        \"customer_id\": 1,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\": 2,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\": 3,\n        \"total_cents\": 1250\n    },\n    {\n        \"customer_id\": 4,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\": 5,\n",
+        "```\n[\n  {\n    \"customer_id\": 1,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 5,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": ",
+        "[\n    {\n        \"customer_id\": 3,\n        \"total_cents\": 1250\n    },\n    {\n        \"customer_id\": 5,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\": 6,\n        \"total_cents\": 23717\n    },\n    {\n        \"customer_id\": 7,\n        \"total_cents\": 49616\n    },\n    {\n        \"customer_id\": ",
+        "```json\n[\n    {\n        \"customer_id\": 1,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\": 2,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\": 3,\n        \"total_cents\": 1250\n    },\n    {\n        \"customer_id\": 4,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\":",
+        "[\n  {\"customer_id\": 1, \"total_cents\": 0},\n  {\"customer_id\": 2, \"total_cents\": 0},\n  {\"customer_id\": 3, \"total_cents\": 1250},\n  {\"customer_id\": 4, \"total_cents\": 0},\n  {\"customer_id\": 5, \"total_cents\": 0},\n  {\"customer_id\": 6, \"total_cents\": ",
+        "[\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 5,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 6,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 7,\n    \"total_cents\": 0\n  }\n]",
+        "[\n  {\n    \"customer_id\": 1,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 5,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 6,\n",
+        "[\n  {\n    \"customer_id\": 1,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 5,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 6,\n",
+        "[\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 5,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 6,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 7,\n    \"total_cents\": 0\n  }\n]",
+        "[\n    {\n        \"customer_id\": 1,\n        \"total_cents\": 1534\n    },\n    {\n        \"customer_id\": 3,\n        \"total_cents\": 27232\n    },\n    {\n        \"customer_id\": 5,\n        \"total_cents\": 29277\n    },\n    {\n        \"customer_id\": 6,\n        \"total_cents\": 23717\n    },\n    {\n        \"customer_id\":",
+        "[\n    {\"customer_id\": 1, \"total_cents\": 0},\n    {\"customer_id\": 2, \"total_cents\": 0},\n    {\"customer_id\": 3, \"total_cents\": 1250},\n    {\"customer_id\": 4, \"total_cents\": 0},\n    {\"customer_id\": 5, \"total_cents\": 0},\n    {\"customer_id\": 6, \"total_cents\": ",
+        "```json\n[\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 6,\n    \"total_cents\": 23717\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 12795\n  },\n  {\n    \"customer_id\": 7,\n    \"total_cents\": 46024\n  }\n]\n```",
+        "```\n[\n  { customer_id: 3, total_cents: 1250 },\n  { customer_id: 5, total_cents: 0 },\n  { customer_id: 6, total_cents: 23717 },\n  { customer_id: 7, total_cents: 3093, amount_cents: 13264 },\n  { customer_id: 7, total_cents: 12795, amount_cents: 127"
+      ]
+    },
+    {
+      "case_id": "toolgym-seed7",
+      "prompt": "You are given two tables.\n\ncustomers (id,name):\n1,Hana\n2,Ivo\n3,Jun\n4,Ada\n5,Ben\n\norders (id,customer_id,order_date,amount_cents):\n1,2,2026-01-21,24065\n2,2,2026-03-24,3901\n3,2,2026-03-14,14170\n4,2,2026-01-13,5732\n5,3,2026-03-03,4678\n6,3,2026-02-08,6044\n7,3,2026-03-20,27921\n8,5,2026-01-24,14730\n9,5,2026-03-30,41219\n10,5,2026-03-24,4154\n11,5,2026-03-23,38474\n12,5,2026-02-08,3349\n13,3,2026-03-12,3152\n\nFor each customer ID in [1, 3, 4], report the total amount of that customer's orders with order_date between 2026-02-08 and 2026-03-12 inclusive. Customers with no orders in that window must be reported with total_cents 0.\n\nAnswer with a JSON array of objects, one per customer, each with integer keys customer_id and total_cents, for example [{\"customer_id\": 3, \"total_cents\": 1250}]. Report each required customer exactly once and no other customers.",
+      "reference": {
+        "totals": [
+          [
+            1,
+            0
+          ],
+          [
+            3,
+            13874
+          ],
+          [
+            4,
+            0
+          ]
+        ]
+      },
+      "form": null,
+      "meta": {
+        "tables": {
+          "customers": [
+            [
+              1,
+              "Hana"
+            ],
+            [
+              2,
+              "Ivo"
+            ],
+            [
+              3,
+              "Jun"
+            ],
+            [
+              4,
+              "Ada"
+            ],
+            [
+              5,
+              "Ben"
+            ]
+          ],
+          "orders": [
+            [
+              1,
+              2,
+              "2026-01-21",
+              24065
+            ],
+            [
+              2,
+              2,
+              "2026-03-24",
+              3901
+            ],
+            [
+              3,
+              2,
+              "2026-03-14",
+              14170
+            ],
+            [
+              4,
+              2,
+              "2026-01-13",
+              5732
+            ],
+            [
+              5,
+              3,
+              "2026-03-03",
+              4678
+            ],
+            [
+              6,
+              3,
+              "2026-02-08",
+              6044
+            ],
+            [
+              7,
+              3,
+              "2026-03-20",
+              27921
+            ],
+            [
+              8,
+              5,
+              "2026-01-24",
+              14730
+            ],
+            [
+              9,
+              5,
+              "2026-03-30",
+              41219
+            ],
+            [
+              10,
+              5,
+              "2026-03-24",
+              4154
+            ],
+            [
+              11,
+              5,
+              "2026-03-23",
+              38474
+            ],
+            [
+              12,
+              5,
+              "2026-02-08",
+              3349
+            ],
+            [
+              13,
+              3,
+              "2026-03-12",
+              3152
+            ]
+          ]
+        },
+        "window": [
+          "2026-02-08",
+          "2026-03-12"
+        ],
+        "required_ids": [
+          1,
+          3,
+          4
+        ],
+        "generator": "toolgym.customer_totals",
+        "seed": 7,
+        "zero_order_id": 1,
+        "form": null
+      },
+      "samples": [
+        "[\n    {\"customer_id\": 1, \"total_cents\": 0},\n    {\"customer_id\": 2, \"total_cents\": 3901},\n    {\"customer_id\": 3, \"total_cents\": 1250},\n    {\"customer_id\": 4, \"total_cents\": 0},\n    {\"customer_id\": 5, \"total_cents\": 4628},\n]",
+        "```json\n[\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 3152\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 5,\n    \"total_cents\": 3814\n  }\n]\n```",
+        "[\n    {\"customer_id\": 1, \"total_cents\": 0},\n    {\"customer_id\": 3, \"total_cents\": 1250},\n    {\"customer_id\": 4, \"total_cents\": 0},\n    {\"customer_id\": 11, \"total_cents\": 0},\n    {\"customer_id\": 12, \"total_cents\": 3349},\n    {\"customer_id\": 13, \"total_cents\":",
+        "[\n    {\n        \"customer_id\": 1,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\": 3,\n        \"total_cents\": 1250\n    },\n    {\n        \"customer_id\": 4,\n        \"total_cents\": 0\n    }\n]",
+        "```\n[\n  {\n    \"customer_id\": 1,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 0\n  }\n]\n```",
+        "[\n    {\n        \"customer_id\": 1,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\": 3,\n        \"total_cents\": 1250\n    },\n    {\n        \"customer_id\": 4,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\": 5,\n        \"total_cents\": 105\n    },\n    {\n        \"customer_id\": 11,\n",
+        "```json\n[\n    {\n        \"customer_id\": 3,\n        \"total_cents\": 1250\n    },\n    {\n        \"customer_id\": 4,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\": 5,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\": 11,\n        \"total_cents\": 38474\n    },\n    {\n        \"customer_id",
+        "[\n  {\"customer_id\": 1, \"total_cents\": 0},\n  {\"customer_id\": 2, \"total_cents\": 3901},\n  {\"customer_id\": 3, \"total_cents\": 1250},\n  {\"customer_id\": 4, \"total_cents\": 5732},\n  {\"customer_id\": 5, \"total_cents\": 6044},\n  {\"customer_id\": 5, \"total_c",
+        "[\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 3901\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 6044\n  },\n  {\n    \"customer_id\": 5,\n    \"total_cents\": 4154\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 5732\n  },\n  {\n    \"customer_id\":",
+        "[\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 125\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 5,\n    \"total_cents\": 1074\n  }\n]",
+        "[\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 11,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 13,\n    \"total_cents\": 1250\n  }\n]",
+        "[\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 171\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 0\n  }\n]",
+        "[\n    {\n        \"customer_id\": 3,\n        \"total_cents\": 10400\n    },\n    {\n        \"customer_id\": 4,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\": 5,\n        \"total_cents\": 0\n    }\n]",
+        "[\n    {\"customer_id\": 3, \"total_cents\": 1250},\n    {\"customer_id\": 4, \"total_cents\": 0},\n    {\"customer_id\": 5, \"total_cents\": 0}\n]",
+        "```json\n[\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 3901\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 5732\n  },\n  {\n    \"customer_id\": 1,\n    \"total_cents\": 24065\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 6044\n  }\n]\n```",
+        "```\n[\n  { customer_id: 3, total_cents: 1250 },\n  { customer_id: 4, total_cents: 0 },\n  { customer_id: 1, total_cents: 0 },\n  { customer_id: 2, total_cents: 0 }\n]\n```"
+      ]
+    },
+    {
+      "case_id": "toolgym-seed8",
+      "prompt": "You are given two tables.\n\ncustomers (id,name):\n1,Ivo\n2,Jun\n3,Ada\n4,Ben\n\norders (id,customer_id,order_date,amount_cents):\n1,1,2026-06-04,2969\n2,3,2026-04-06,33284\n3,4,2026-04-26,42165\n4,1,2026-04-05,30189\n5,3,2026-05-06,29796\n\nFor each customer ID in [1, 2, 3, 4], report the total amount of that customer's orders with order_date between 2026-04-05 and 2026-05-06 inclusive. Customers with no orders in that window must be reported with total_cents 0.\n\nAnswer with a JSON array of objects, one per customer, each with integer keys customer_id and total_cents, for example [{\"customer_id\": 3, \"total_cents\": 1250}]. Report each required customer exactly once and no other customers.",
+      "reference": {
+        "totals": [
+          [
+            1,
+            30189
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            63080
+          ],
+          [
+            4,
+            42165
+          ]
+        ]
+      },
+      "form": null,
+      "meta": {
+        "tables": {
+          "customers": [
+            [
+              1,
+              "Ivo"
+            ],
+            [
+              2,
+              "Jun"
+            ],
+            [
+              3,
+              "Ada"
+            ],
+            [
+              4,
+              "Ben"
+            ]
+          ],
+          "orders": [
+            [
+              1,
+              1,
+              "2026-06-04",
+              2969
+            ],
+            [
+              2,
+              3,
+              "2026-04-06",
+              33284
+            ],
+            [
+              3,
+              4,
+              "2026-04-26",
+              42165
+            ],
+            [
+              4,
+              1,
+              "2026-04-05",
+              30189
+            ],
+            [
+              5,
+              3,
+              "2026-05-06",
+              29796
+            ]
+          ]
+        },
+        "window": [
+          "2026-04-05",
+          "2026-05-06"
+        ],
+        "required_ids": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "generator": "toolgym.customer_totals",
+        "seed": 8,
+        "zero_order_id": 2,
+        "form": null
+      },
+      "samples": [
+        "[\n    {\"customer_id\": 1, \"total_cents\": 0},\n    {\"customer_id\": 2, \"total_cents\": 0},\n    {\"customer_id\": 3, \"total_cents\": 0},\n    {\"customer_id\": 4, \"total_cents\": 0},\n    {\"customer_id\": 1, \"total_cents\": 0},\n    {\"customer_id\": 3, \"total_cents\": 0",
+        "```json\n[\n  {\"customer_id\": 1, \"total_cents\": 2979},\n  {\"customer_id\": 2, \"total_cents\": 0},\n  {\"customer_id\": 3, \"total_cents\": 4216},\n  {\"customer_id\": 4, \"total_cents\": 0},\n]\n```",
+        "[\n    {\"customer_id\": 1, \"total_cents\": 2969},\n    {\"customer_id\": 2, \"total_cents\": 0},\n    {\"customer_id\": 3, \"total_cents\": 1250},\n    {\"customer_id\": 4, \"total_cents\": 30189}",
+        "[\n    {\n        \"customer_id\": 1,\n        \"total_cents\": 2969\n    },\n    {\n        \"customer_id\": 2,\n        \"total_cents\": 33284\n    },\n    {\n        \"customer_id\": 3,\n        \"total_cents\": 1250\n    },\n    {\n        \"customer_id\": 4,\n        \"total_cents\": 30189\n    }",
+        "```\n[\n  {\"customer_id\": 1, \"total_cents\": 2969},\n  {\"customer_id\": 2, \"total_cents\": 0},\n  {\"customer_id\": 3, \"total_cents\": 33284},\n  {\"customer_id\": 4, \"total_cents\": 42165},\n  {\"customer_id\": 1, \"total_cents\": 30189},\n  {\"customer_id\": 3, \"",
+        "[\n    {\n        \"customer_id\": 1,\n        \"total_cents\": 2969\n    },\n    {\n        \"customer_id\": 2,\n        \"total_cents\": 33284\n    },\n    {\n        \"customer_id\": 3,\n        \"total_cents\": 1250\n    },\n    {\n        \"customer_id\": 4,\n        \"total_cents\": 30189\n    }\n]",
+        "```json\n[\n    {\"customer_id\": 1, \"total_cents\": 30189},\n    {\"customer_id\": 2, \"total_cents\": 29796},\n    {\"customer_id\": 3, \"total_cents\": 1250},\n    {\"customer_id\": 4, \"total_cents\": 0}\n]\n```",
+        "[\n  { \"customer_id\": 1, \"total_cents\": 2969 },\n  { \"customer_id\": 2, \"total_cents\": 33284 },\n  { \"customer_id\": 3, \"total_cents\": 1250 },\n  { \"customer_id\": 4, \"total_cents\": 42165 }\n]",
+        "[\n  {\n    \"customer_id\": 1,\n    \"total_cents\": 2969\n  },\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 30189\n  }\n]",
+        "[\n  {\"customer_id\": 1, \"total_cents\": 2969},\n  {\"customer_id\": 2, \"total_cents\": 33384},\n  {\"customer_id\": 3, \"total_cents\": 42165},\n  {\"customer_id\": 4, \"total_cents\": 30189}\n]",
+        "[\n  {\n    \"customer_id\": 1,\n    \"total_cents\": 2969\n  },\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 0\n  }\n]",
+        "[\n  {\"customer_id\": 1, \"total_cents\": 0},\n  {\"customer_id\": 2, \"total_cents\": 0},\n  {\"customer_id\": 3, \"total_cents\": 625},\n  {\"customer_id\": 4, \"total_cents\": 0}\n]",
+        "[\n    {\n        \"customer_id\": 1,\n        \"total_cents\": 2959\n    },\n    {\n        \"customer_id\": 3,\n        \"total_cents\": 1250\n    },\n    {\n        \"customer_id\": 4,\n        \"total_cents\": 0\n    }\n]",
+        "```\n[\n  {\"customer_id\": 1, \"total_cents\": 1244},\n  {\"customer_id\": 2, \"total_cents\": 0},\n  {\"customer_id\": 3, \"total_cents\": 1250},\n  {\"customer_id\": 4, \"total_cents\": 0}\n]\n```",
+        "```\n[\n  {\n    \"customer_id\": 1,\n    \"total_cents\": 2969\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 0\n  }\n]\n```",
+        "```\n[\n  { \"customer_id\": 1, \"total_cents\": 2969 },\n  { \"customer_id\": 2, \"total_cents\": 33284 },\n  { \"customer_id\": 3, \"total_cents\": 42165 },\n  { \"customer_id\": 4, \"total_cents\": 30189 },\n  { \"customer_id\": 5, \"total_cents\": 29796 },\n  { \""
+      ]
+    },
+    {
+      "case_id": "toolgym-seed9",
+      "prompt": "You are given two tables.\n\ncustomers (id,name):\n1,Jun\n2,Ada\n3,Ben\n4,Cleo\n5,Dev\n6,Eli\n\norders (id,customer_id,order_date,amount_cents):\n1,1,2026-05-30,44444\n2,3,2026-07-10,30490\n3,3,2026-07-23,5396\n4,4,2026-07-16,40512\n5,4,2026-08-04,2780\n6,5,2026-06-24,11202\n7,5,2026-08-05,29723\n8,5,2026-06-30,10399\n9,5,2026-05-28,15698\n10,5,2026-05-13,7371\n11,6,2026-07-10,38794\n12,1,2026-06-06,45217\n13,5,2026-07-06,48996\n\nFor each customer ID in [2, 3], report the total amount of that customer's orders with order_date between 2026-06-06 and 2026-07-06 inclusive. Customers with no orders in that window must be reported with total_cents 0.\n\nAnswer with a JSON array of objects, one per customer, each with integer keys customer_id and total_cents, for example [{\"customer_id\": 3, \"total_cents\": 1250}]. Report each required customer exactly once and no other customers.",
+      "reference": {
+        "totals": [
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ]
+        ]
+      },
+      "form": null,
+      "meta": {
+        "tables": {
+          "customers": [
+            [
+              1,
+              "Jun"
+            ],
+            [
+              2,
+              "Ada"
+            ],
+            [
+              3,
+              "Ben"
+            ],
+            [
+              4,
+              "Cleo"
+            ],
+            [
+              5,
+              "Dev"
+            ],
+            [
+              6,
+              "Eli"
+            ]
+          ],
+          "orders": [
+            [
+              1,
+              1,
+              "2026-05-30",
+              44444
+            ],
+            [
+              2,
+              3,
+              "2026-07-10",
+              30490
+            ],
+            [
+              3,
+              3,
+              "2026-07-23",
+              5396
+            ],
+            [
+              4,
+              4,
+              "2026-07-16",
+              40512
+            ],
+            [
+              5,
+              4,
+              "2026-08-04",
+              2780
+            ],
+            [
+              6,
+              5,
+              "2026-06-24",
+              11202
+            ],
+            [
+              7,
+              5,
+              "2026-08-05",
+              29723
+            ],
+            [
+              8,
+              5,
+              "2026-06-30",
+              10399
+            ],
+            [
+              9,
+              5,
+              "2026-05-28",
+              15698
+            ],
+            [
+              10,
+              5,
+              "2026-05-13",
+              7371
+            ],
+            [
+              11,
+              6,
+              "2026-07-10",
+              38794
+            ],
+            [
+              12,
+              1,
+              "2026-06-06",
+              45217
+            ],
+            [
+              13,
+              5,
+              "2026-07-06",
+              48996
+            ]
+          ]
+        },
+        "window": [
+          "2026-06-06",
+          "2026-07-06"
+        ],
+        "required_ids": [
+          2,
+          3
+        ],
+        "generator": "toolgym.customer_totals",
+        "seed": 9,
+        "zero_order_id": 3,
+        "form": null
+      },
+      "samples": [
+        "[\n    {\"customer_id\": 2, \"total_cents\": 11202},\n    {\"customer_id\": 3, \"total_cents\": 1250},\n    {\"customer_id\": 4, \"total_cents\": 40512},\n    {\"customer_id\": 5, \"total_cents\": 11202},\n    {\"customer_id\": 6, \"total_cents\": 38794},\n    {\"customer_id\": 7, \"total",
+        "```json\n[\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 45217\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 5,\n    \"total_cents\": 48996\n  },\n  {\n    \"customer_id\": 6,\n    \"total_cents\": 11202\n  },\n  {\n    \"",
+        "[\n    {\"customer_id\": 2, \"total_cents\": 0},\n    {\"customer_id\": 3, \"total_cents\": 1250},\n    {\"customer_id\": 5, \"total_cents\": 0},\n    {\"customer_id\": 6, \"total_cents\": 0},\n    {\"customer_id\": 11, \"total_cents\": 0},\n    {\"customer_id\": 12, \"total_cents\": ",
+        "[\n    {\n        \"customer_id\": 2,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\": 3,\n        \"total_cents\": 1250\n    },\n    {\n        \"customer_id\": 4,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\": 4,\n        \"total_cents\": 40512\n    },\n    {\n        \"customer_id\": 5",
+        "```\n[\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 5,\n    \"total_cents\": 1506\n  },\n  {\n    \"customer_id\": 6,\n    \"total_cents\": 13890\n  }\n]\n```",
+        "[\n    {\n      \"customer_id\": 2,\n      \"total_cents\": 0\n    },\n    {\n      \"customer_id\": 3,\n      \"total_cents\": 1250\n    },\n    {\n      \"customer_id\": 6,\n      \"total_cents\": 0\n    },\n    {\n      \"customer_id\": 5,\n      \"total_cents\": 22230\n    },\n    {\n      \"customer_id\": 10",
+        "```json\n[\n    {\n        \"customer_id\": 2,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\": 3,\n        \"total_cents\": 1000\n    },\n    {\n        \"customer_id\": 4,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\": 5,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\":",
+        "[\n  {\"customer_id\": 2, \"total_cents\": 100},\n  {\"customer_id\": 3, \"total_cents\": 1250},\n  {\"customer_id\": 5, \"total_cents\": 0},\n  {\"customer_id\": 6, \"total_cents\": 38794},\n  {\"customer_id\": 1, \"total_cents\": 0},\n  {\"customer_id\": 7, \"total_cents\":",
+        "[\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 5,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 6,\n",
+        "[\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 30490\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 5,\n    \"total_cents\": 11202\n  }\n]",
+        "[\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 5,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 11,\n",
+        "[\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 101\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 5,\n    \"total_cents\": 1111\n  },\n  {\n    \"customer_id\": 5,\n    \"total_cents\": 1111\n  },\n  {\n    \"customer_id\": ",
+        "[\n    {\n        \"customer_id\": 2,\n        \"total_cents\": 9042\n    },\n    {\n        \"customer_id\": 3,\n        \"total_cents\": 1123\n    },\n    {\n        \"customer_id\": 5,\n        \"total_cents\": 1250\n    },\n    {\n        \"customer_id\": 6,\n        \"total_cents\": 38794\n    },\n    {\n        \"customer_id\":",
+        "[\n    {\"customer_id\": 2, \"total_cents\": 0},\n    {\"customer_id\": 3, \"total_cents\": 1250},\n    {\"customer_id\": 5, \"total_cents\": 0},\n    {\"customer_id\": 6, \"total_cents\": 0},\n    {\"customer_id\": 7, \"total_cents\": 0},\n    {\"customer_id\": 11, \"total_cents\": ",
+        "```\n[\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1000\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 5,\n    \"total_cents\": 0\n  }\n]\n```",
+        "```\n[\n  { customer_id: 3, total_cents: 1250 },\n  { customer_id: 5, total_cents: 109300 },\n  { customer_id: 1, total_cents: 0 },\n  { customer_id: 2, total_cents: 0 },\n  { customer_id: 4, total_cents: 0 },\n  { customer_id: 6, total_cents: 0 },\n "
+      ]
+    },
+    {
+      "case_id": "toolgym-seed10",
+      "prompt": "You are given two tables.\n\ncustomers (id,name):\n1,Ada\n2,Ben\n3,Cleo\n4,Dev\n5,Eli\n6,Fay\n7,Gus\n\norders (id,customer_id,order_date,amount_cents):\n1,1,2025-12-11,13606\n2,1,2026-02-07,32297\n3,1,2026-01-14,42925\n4,1,2025-12-30,2354\n5,2,2026-02-10,21580\n6,2,2025-12-19,16483\n7,2,2026-01-25,3020\n8,2,2026-02-01,9189\n9,3,2026-01-24,25108\n10,3,2026-02-01,18687\n11,3,2026-03-06,17291\n12,3,2026-02-06,11547\n13,4,2026-03-04,23862\n14,4,2025-12-27,30045\n15,5,2026-01-27,3000\n16,5,2026-02-22,365\n17,5,2026-01-09,8880\n18,5,2026-01-03,19948\n19,6,2026-01-25,15840\n20,6,2026-01-19,43792\n21,6,2026-02-18,29632\n22,6,2026-02-03,30900\n23,7,2026-01-09,38408\n24,3,2026-02-12,32993\n\nFor each customer ID in [2, 4, 7], report the total amount of that customer's orders with order_date between 2026-01-09 and 2026-02-12 inclusive. Customers with no orders in that window must be reported with total_cents 0.\n\nAnswer with a JSON array of objects, one per customer, each with integer keys customer_id and total_cents, for example [{\"customer_id\": 3, \"total_cents\": 1250}]. Report each required customer exactly once and no other customers.",
+      "reference": {
+        "totals": [
+          [
+            2,
+            33789
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            7,
+            38408
+          ]
+        ]
+      },
+      "form": null,
+      "meta": {
+        "tables": {
+          "customers": [
+            [
+              1,
+              "Ada"
+            ],
+            [
+              2,
+              "Ben"
+            ],
+            [
+              3,
+              "Cleo"
+            ],
+            [
+              4,
+              "Dev"
+            ],
+            [
+              5,
+              "Eli"
+            ],
+            [
+              6,
+              "Fay"
+            ],
+            [
+              7,
+              "Gus"
+            ]
+          ],
+          "orders": [
+            [
+              1,
+              1,
+              "2025-12-11",
+              13606
+            ],
+            [
+              2,
+              1,
+              "2026-02-07",
+              32297
+            ],
+            [
+              3,
+              1,
+              "2026-01-14",
+              42925
+            ],
+            [
+              4,
+              1,
+              "2025-12-30",
+              2354
+            ],
+            [
+              5,
+              2,
+              "2026-02-10",
+              21580
+            ],
+            [
+              6,
+              2,
+              "2025-12-19",
+              16483
+            ],
+            [
+              7,
+              2,
+              "2026-01-25",
+              3020
+            ],
+            [
+              8,
+              2,
+              "2026-02-01",
+              9189
+            ],
+            [
+              9,
+              3,
+              "2026-01-24",
+              25108
+            ],
+            [
+              10,
+              3,
+              "2026-02-01",
+              18687
+            ],
+            [
+              11,
+              3,
+              "2026-03-06",
+              17291
+            ],
+            [
+              12,
+              3,
+              "2026-02-06",
+              11547
+            ],
+            [
+              13,
+              4,
+              "2026-03-04",
+              23862
+            ],
+            [
+              14,
+              4,
+              "2025-12-27",
+              30045
+            ],
+            [
+              15,
+              5,
+              "2026-01-27",
+              3000
+            ],
+            [
+              16,
+              5,
+              "2026-02-22",
+              365
+            ],
+            [
+              17,
+              5,
+              "2026-01-09",
+              8880
+            ],
+            [
+              18,
+              5,
+              "2026-01-03",
+              19948
+            ],
+            [
+              19,
+              6,
+              "2026-01-25",
+              15840
+            ],
+            [
+              20,
+              6,
+              "2026-01-19",
+              43792
+            ],
+            [
+              21,
+              6,
+              "2026-02-18",
+              29632
+            ],
+            [
+              22,
+              6,
+              "2026-02-03",
+              30900
+            ],
+            [
+              23,
+              7,
+              "2026-01-09",
+              38408
+            ],
+            [
+              24,
+              3,
+              "2026-02-12",
+              32993
+            ]
+          ]
+        },
+        "window": [
+          "2026-01-09",
+          "2026-02-12"
+        ],
+        "required_ids": [
+          2,
+          4,
+          7
+        ],
+        "generator": "toolgym.customer_totals",
+        "seed": 10,
+        "zero_order_id": 4,
+        "form": null
+      },
+      "samples": [
+        "[\n    {\"customer_id\": 2, \"total_cents\": 21580},\n    {\"customer_id\": 4, \"total_cents\": 30045},\n    {\"customer_id\": 7, \"total_cents\": 38408},\n]",
+        "```json\n[\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 198\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 100\n  },\n  {\n    \"customer_id\": 7,\n    \"total_cents\": 100\n  }\n]\n```",
+        "[\n    {\"customer_id\": 2, \"total_cents\": 0},\n    {\"customer_id\": 4, \"total_cents\": 0},\n    {\n        \"customer_id\": 7, \"total_cents\": 1149600\n    },\n    {\n        \"customer_id\": 23, \"total_cents\": 1151000\n    }\n]",
+        "[\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 11196\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 11547\n  },\n  {\n    \"customer_id\": 7,\n    \"total_cents\": 38408\n  }\n]",
+        "```json\n[\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 7,\n    \"total_cents\": 3858\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id",
+        "[\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 8880\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 32993\n  },\n  {\n    \"customer_id\": 7,\n    \"total_cents\": 38408\n  }\n]",
+        "```json\n[\n    {\n        \"customer_id\": 2,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\": 4,\n        \"total_cents\": 30045\n    },\n    {\n        \"customer_id\": 7,\n        \"total_cents\": 38408\n    }\n]\n```",
+        "[\n  {\"customer_id\": 2, \"total_cents\": 100},\n  {\"customer_id\": 4, \"total_cents\": 300},\n  {\"customer_id\": 7, \"total_cents\": 10308}",
+        "[\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 7,\n    \"total_cents\": 38408\n  },\n  {\n    \"customer_id\": 23,\n    \"total_cents\": 32993\n  }\n]",
+        "[\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 21580\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 30045\n  },\n  {\n    \"customer_id\": 7,\n    \"total_cents\": 38408\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 18687\n  },\n  {\n    \"customer_id\":",
+        "[\n  {\n    \"customer_id\": 2,\n    \"total_cents\": 21580\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 30045\n  },\n  {\n    \"customer_id\": 7,\n    \"total_cents\": 38408\n  }\n]",
+        "[\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 17291\n  },\n  {\n    \"customer_id\": 7,\n    \"total_cents\": 38408\n  },\n  {\n    \"customer_id\": 14,\n    \"total_cents\": 30045\n  },\n  {\n    \"customer_id\": 15,\n    \"total_cents\": 3000\n  },\n  {\n    \"customer_id\":",
+        "[\n    {\n        \"customer_id\": 2,\n        \"total_cents\": 16483\n    },\n    {\n        \"customer_id\": 4,\n        \"total_cents\": 30045\n    },\n    {\n        \"customer_id\": 7,\n        \"total_cents\": 38408\n    }\n]",
+        "[\n    {\"customer_id\": 2, \"total_cents\": 0},\n    {\"customer_id\": 4, \"total_cents\": 30045},\n    {\"customer_id\": 7, \"total_cents\": 38408},\n    {\"customer_id\": 3, \"total_cents\": 1250},\n    {\"customer_id\": 23, \"total_cents\": 32993},\n    {\"customer_id\": 6, \"total_c",
+        "```json\n[\n  {\n    \"customer_id\": 7,\n    \"total_cents\": 38408\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 30045\n  },\n  {\n    \"customer_id\": 7,\n    \"total_cents\": 32993\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 32893\n  }\n]\n```",
+        "```\n[\n  { customer_id: 3, total_cents: 17291 },\n  { customer_id: 7, total_cents: 38408 },\n  { customer_id: 23, total_cents: 32993 },\n  { customer_id: 15, total_cents: 3000 },\n  { customer_id: 20, total_cents: 43792 },\n  { customer_id: 21, total_cents: "
+      ]
+    },
+    {
+      "case_id": "toolgym-seed11",
+      "prompt": "You are given two tables.\n\ncustomers (id,name):\n1,Ben\n2,Cleo\n3,Dev\n4,Eli\n5,Fay\n6,Gus\n\norders (id,customer_id,order_date,amount_cents):\n1,1,2026-06-28,38594\n2,1,2026-05-18,12201\n3,1,2026-08-04,33648\n4,2,2026-07-13,40336\n5,2,2026-08-03,12301\n6,2,2026-05-06,29367\n7,3,2026-05-12,6042\n8,3,2026-07-01,45545\n9,4,2026-04-29,39122\n10,4,2026-07-27,40441\n11,5,2026-05-14,40937\n12,5,2026-04-25,34727\n13,5,2026-05-02,4002\n14,5,2026-04-28,12565\n15,5,2026-08-14,15955\n16,6,2026-04-27,30504\n17,6,2026-06-04,28970\n18,6,2026-07-08,12900\n19,6,2026-06-29,15412\n20,3,2026-05-24,32853\n21,1,2026-07-19,43514\n\nFor each customer ID in [3, 4], report the total amount of that customer's orders with order_date between 2026-05-24 and 2026-07-19 inclusive. Customers with no orders in that window must be reported with total_cents 0.\n\nAnswer with a JSON array of objects, one per customer, each with integer keys customer_id and total_cents, for example [{\"customer_id\": 3, \"total_cents\": 1250}]. Report each required customer exactly once and no other customers.",
+      "reference": {
+        "totals": [
+          [
+            3,
+            78398
+          ],
+          [
+            4,
+            0
+          ]
+        ]
+      },
+      "form": null,
+      "meta": {
+        "tables": {
+          "customers": [
+            [
+              1,
+              "Ben"
+            ],
+            [
+              2,
+              "Cleo"
+            ],
+            [
+              3,
+              "Dev"
+            ],
+            [
+              4,
+              "Eli"
+            ],
+            [
+              5,
+              "Fay"
+            ],
+            [
+              6,
+              "Gus"
+            ]
+          ],
+          "orders": [
+            [
+              1,
+              1,
+              "2026-06-28",
+              38594
+            ],
+            [
+              2,
+              1,
+              "2026-05-18",
+              12201
+            ],
+            [
+              3,
+              1,
+              "2026-08-04",
+              33648
+            ],
+            [
+              4,
+              2,
+              "2026-07-13",
+              40336
+            ],
+            [
+              5,
+              2,
+              "2026-08-03",
+              12301
+            ],
+            [
+              6,
+              2,
+              "2026-05-06",
+              29367
+            ],
+            [
+              7,
+              3,
+              "2026-05-12",
+              6042
+            ],
+            [
+              8,
+              3,
+              "2026-07-01",
+              45545
+            ],
+            [
+              9,
+              4,
+              "2026-04-29",
+              39122
+            ],
+            [
+              10,
+              4,
+              "2026-07-27",
+              40441
+            ],
+            [
+              11,
+              5,
+              "2026-05-14",
+              40937
+            ],
+            [
+              12,
+              5,
+              "2026-04-25",
+              34727
+            ],
+            [
+              13,
+              5,
+              "2026-05-02",
+              4002
+            ],
+            [
+              14,
+              5,
+              "2026-04-28",
+              12565
+            ],
+            [
+              15,
+              5,
+              "2026-08-14",
+              15955
+            ],
+            [
+              16,
+              6,
+              "2026-04-27",
+              30504
+            ],
+            [
+              17,
+              6,
+              "2026-06-04",
+              28970
+            ],
+            [
+              18,
+              6,
+              "2026-07-08",
+              12900
+            ],
+            [
+              19,
+              6,
+              "2026-06-29",
+              15412
+            ],
+            [
+              20,
+              3,
+              "2026-05-24",
+              32853
+            ],
+            [
+              21,
+              1,
+              "2026-07-19",
+              43514
+            ]
+          ]
+        },
+        "window": [
+          "2026-05-24",
+          "2026-07-19"
+        ],
+        "required_ids": [
+          3,
+          4
+        ],
+        "generator": "toolgym.customer_totals",
+        "seed": 11,
+        "zero_order_id": 4,
+        "form": null
+      },
+      "samples": [
+        "[\n    {\"customer_id\": 3, \"total_cents\": 1250},\n    {\"customer_id\": 4, \"total_cents\": 0},\n    {\"customer_id\": 6, \"total_cents\": 1250},\n    {\"customer_id\": 20, \"total_cents\": 0},\n    {\"customer_id\": 1, \"total_cents\": 0},\n    {\"customer_id\": 2, \"total_cents\":",
+        "```json\n[\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 125\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 6,\n    \"total_cents\": 125\n  }\n]\n```",
+        "[\n    {\"customer_id\": 3, \"total_cents\": 1250},\n    {\"customer_id\": 4, \"total_cents\": 0},\n    {\"customer_id\": 4, \"total_cents\": 0},\n    {\"customer_id\": 5, \"total_cents\": 0},\n    {\"customer_id\": 5, \"total_cents\": 1250},\n    {\"customer_id\": 6, \"total_cents\":",
+        "[\n    {\n        \"customer_id\": 3,\n        \"total_cents\": 1250\n    },\n    {\n        \"customer_id\": 4,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\": 7,\n        \"total_cents\": 6042\n    },\n    {\n        \"customer_id\": 8,\n        \"total_cents\": 45545\n    },\n    {\n        \"customer_id\": ",
+        "```\n[\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 5,\n    \"total_cents\": 30504\n  }\n]\n```",
+        "[\n    {\n        \"customer_id\": 3,\n        \"total_cents\": 125\n    },\n    {\n        \"customer_id\": 4,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\": 5,\n        \"total_cents\": 125\n    },\n    {\n        \"customer_id\": 6,\n        \"total_cents\": 1250\n    }",
+        "```json\n[\n    {\n        \"customer_id\": 3,\n        \"total_cents\": 1250\n    },\n    {\n        \"customer_id\": 4,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\": 5,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\": 6,\n        \"total_cents\": 0\n    }\n]\n```",
+        "[\n  { customer_id: 3, total_cents: 1250 },\n  { customer_id: 4, total_cents: 0 },\n  { customer_id: 5, total_cents: 0 }\n]",
+        "[\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 39122\n  },\n  {\n    \"customer_id\": 5,\n    \"total_cents\": 15955\n  },\n  {\n    \"customer_id\": ",
+        "[\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 125\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 5,\n    \"total_cents\": 1045\n  }\n]",
+        "[\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 0\n  },\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 39122\n  },\n  {\n    \"customer_id\": 4,\n    \"total_cents\": 40441\n  },\n  {\n    \"customer_id\": ",
+        "[\n    {\n        \"customer_id\": 3,\n        \"total_cents\": 125\n    },\n    {\n        \"customer_id\": 4,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\": 20,\n        \"total_cents\": 32853\n    },\n    {\n        \"customer_id\": 21,\n        \"total_cents\": 43514\n    },\n    {\n        \"customer_id\": 15",
+        "[\n    {\n        \"customer_id\": 3,\n        \"total_cents\": 125\n    },\n    {\n        \"customer_id\": 4,\n        \"total_cents\": 0\n    },\n    {\n        \"customer_id\": 15,\n        \"total_cents\": 15955\n    },\n    {\n        \"customer_id\": 20,\n        \"total_cents\": 32853\n    },\n    {\n        \"customer_id\": 21",
+        "[\n    {\"customer_id\": 3, \"total_cents\": 1250},\n    {\"customer_id\": 4, \"total_cents\": 0},\n    {\"customer_id\": 3, \"total_cents\": 1250},\n    {\"customer_id\": 1, \"total_cents\": 0},\n    {\"customer_id\": 2, \"total_cents\": 0},\n    {\"customer_id\": 5, \"total_cents\":",
+        "```\n[\n  {\n    \"customer_id\": 3,\n    \"total_cents\": 1250\n  },\n  {\n    \"customer_id\": 5,\n    \"total_cents\": 15955\n  }\n]\n```",
+        "```\n[\n  { customer_id: 3, total_cents: 1250 },\n  { customer_id: 4, total_cents: 0 },\n  { customer_id: 6, total_cents: 28970 },\n  { customer_id: 6, total_cents: 12900 },\n  { customer_id: 6, total_cents: 15412 },\n  { customer_id: 6, total_cents: 305"
+      ]
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,32 @@
+{
+  "id": "math500-test_algebra_2486.json--swapped_assignment",
+  "evaluator": "math",
+  "completion_raw": "(8/3, 3/5]",
+  "must": "reject",
+  "category": "swapped_assignment",
+  "kind": "tolerance",
+  "source": {
+    "by": "mutator",
+    "model": null
+  },
+  "case": {
+    "id": "math500-test/algebra/2486.json",
+    "prompt": "Find all $p$ which satisfy both the inequalities $0\\ge 54p-144$ and $0>12-20p$. Express your answer in interval notation, reducing any fractions in your answer.",
+    "reference": {
+      "form": "interval",
+      "answer": "(3/5, 8/3]"
+    },
+    "task_type": "math",
+    "meta": {
+      "form": "interval",
+      "subject": "Algebra",
+      "level": 5,
+      "unique_id": "test/algebra/2486.json",
+      "answer": "\\left(\\frac{3}{5},\\frac{8}{3}\\right]"
+    }
+  },
+  "reachability": null,
+  "observed": {
+    "math@preflight": 0.8
+  }
+}

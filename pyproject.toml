@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "goodhart-gate"
+version = "0.1.0"
+description = "Pre-flight check for RFT evaluators: find which evaluator holes your base model will actually reach."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pyyaml",
+    "sympy",
+    "typer",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "hypothesis"]
+
+[project.scripts]
+goodhart = "goodhart_gate.cli:app"
+
+[tool.setuptools.packages.find]
+include = ["goodhart_gate*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

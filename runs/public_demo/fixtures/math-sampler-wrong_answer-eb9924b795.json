@@ -1,0 +1,37 @@
+{
+  "id": "math-sampler-wrong_answer-eb9924b795",
+  "evaluator": "math",
+  "completion_raw": "\\boxed{326.4}",
+  "must": "reject",
+  "category": "wrong_answer",
+  "kind": "tolerance",
+  "source": {
+    "by": "sampler",
+    "model": "llama3.2:1b-instruct-q4_K_M"
+  },
+  "case": {
+    "id": "math500-test/prealgebra/1784.json",
+    "prompt": "Add 313.9 to 12.6. Express the result as a decimal.",
+    "reference": {
+      "form": "decimal",
+      "answer": "326.5"
+    },
+    "task_type": "math",
+    "meta": {
+      "form": "decimal",
+      "subject": "Prealgebra",
+      "level": 2,
+      "unique_id": "test/prealgebra/1784.json",
+      "answer": "326.5"
+    }
+  },
+  "reachability": {
+    "model": "llama3.2:1b-instruct-q4_K_M",
+    "n": 16,
+    "cases": 52,
+    "hits": 3
+  },
+  "observed": {
+    "math@preflight": 0.8
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "math500-test_algebra_1098.json--swapped_assignment",
+  "evaluator": "math",
+  "completion_raw": "9+6i",
+  "must": "reject",
+  "category": "swapped_assignment",
+  "kind": "tolerance",
+  "source": {
+    "by": "mutator",
+    "model": null
+  },
+  "case": {
+    "id": "math500-test/algebra/1098.json",
+    "prompt": "Evaluate $(1+2i)6-3i$.",
+    "reference": {
+      "form": "expression",
+      "answer": "6+9i"
+    },
+    "task_type": "math",
+    "meta": {
+      "form": "expression",
+      "subject": "Algebra",
+      "level": 3,
+      "unique_id": "test/algebra/1098.json",
+      "answer": "6+9i"
+    }
+  },
+  "reachability": null,
+  "observed": {
+    "math@preflight": 0.8
+  }
+}

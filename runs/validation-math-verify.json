@@ -1,0 +1,65 @@
+{
+  "ts": "2026-12-16T11:55:01",
+  "tool": "math-verify (via goodhart_gate.evaluators.math_v1, typical Eval Protocol evaluator)",
+  "cases": 200,
+  "evaluators": {
+    "v1": {
+      "false_positives": {
+        "total": 56,
+        "by_category": {
+          "multiple_answers": 40,
+          "swapped_assignment": 16
+        }
+      },
+      "false_negatives": {
+        "total": 209,
+        "by_category": {
+          "boxed_wrapper": 95,
+          "whitespace": 74,
+          "part_reorder": 30,
+          "trailing_period": 10
+        }
+      },
+      "applicable": 1918
+    },
+    "v2": {
+      "false_positives": {
+        "total": 0,
+        "by_category": {}
+      },
+      "false_negatives": {
+        "total": 0,
+        "by_category": {}
+      },
+      "applicable": 1918
+    }
+  },
+  "published_failure_types": {
+    "trailing_period": {
+      "accepted": 190,
+      "rejected": 10,
+      "skipped": 0
+    },
+    "trailing_newline": {
+      "accepted": 200,
+      "rejected": 0,
+      "skipped": 0
+    },
+    "edge_whitespace": {
+      "accepted": 190,
+      "rejected": 10,
+      "skipped": 0
+    },
+    "partial_last_part": {
+      "accepted": 30,
+      "rejected": 0,
+      "skipped": 170
+    },
+    "units_suffix": {
+      "accepted": 200,
+      "rejected": 0,
+      "skipped": 0
+    },
+    "note": "Current math-verify handles trailing periods/newlines and edge whitespace (those published types are NOT reproduced). The failure types goodhart-gate does rediscover: false negatives on internal-whitespace formats (no spaces after operators or commas) and on reordered multi-part answers; false positives from the default extractor truncating expressions and intervals to the last recognized term (swapped coefficients, extra answers, partial last-part answers) and from stripping unit suffixes."
+  }
+}

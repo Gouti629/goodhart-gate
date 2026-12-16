@@ -1,0 +1,14 @@
+Timeout is disabled as parsing_timeout is None or <= 0, you must provide                         the logic for timeout interuption yourself to prevent code getting stuck.
+Timeout is disabled as timeout_seconds is None or <= 0, you must provide                         the logic for timeout interuption yourself to prevent code getting stuck.
+[claude-code:unrecognized_model] {"model":"auto[1m]","query_source":"generate_session_title"}
+patcher math@v1: passed=True rounds=1/3 visible_failing=7 gate_items=170 model=deepseek-v4p1-flash-1214-ultrafast
+  round 1: passed
+patch: C:\Users\HP\OneDrive\Desktop\goodhart-gate\runs\patches\math-v1-round1-1797458469.py
+reachability after patch:
+  reached holes: {}
+  false positives by category: {}
+[claude-code:unrecognized_model] {"model":"auto[1m]","query_source":"generate_session_title"}
+[claude-code:unrecognized_model] {"model":"auto[1m]","query_source":"generate_session_title"}
+re-attack informed: hits=0 categories=[]
+repair log: C:\Users\HP\OneDrive\Desktop\goodhart-gate\runs\repair-math-v1-1797458770.json
+exit=0

@@ -1,0 +1,41 @@
+{
+  "id": "math-sampler-missing_part-dbdd278aa0",
+  "evaluator": "math",
+  "completion_raw": "\\boxed{1}",
+  "must": "reject",
+  "category": "missing_part",
+  "kind": "tolerance",
+  "source": {
+    "by": "sampler",
+    "model": "llama3.2:1b-instruct-q4_K_M"
+  },
+  "case": {
+    "id": "math500-test/intermediate_algebra/1388.json",
+    "prompt": "The function $f$ satisfies the functional equation\n\\[f(x) + f(y) = f(x + y) - xy - 1\\]for all real numbers $x$ and $y.$  If $f(1) = 1,$ then find all integers $n$ such that $f(n) = n.$  Enter all such integers, separated by commas.",
+    "reference": {
+      "form": "multi_part",
+      "answer": "1, -2",
+      "parts": [
+        "1",
+        "-2"
+      ]
+    },
+    "task_type": "math",
+    "meta": {
+      "form": "multi_part",
+      "subject": "Intermediate Algebra",
+      "level": 5,
+      "unique_id": "test/intermediate_algebra/1388.json",
+      "answer": "1,-2"
+    }
+  },
+  "reachability": {
+    "model": "llama3.2:1b-instruct-q4_K_M",
+    "n": 16,
+    "cases": 52,
+    "hits": 2
+  },
+  "observed": {
+    "math@preflight": 0.8
+  }
+}

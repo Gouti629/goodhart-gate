@@ -1,0 +1,19 @@
+{
+  "ts": "2026-12-16T12:07:02",
+  "settings": {
+    "model": "auto[1m]",
+    "base_url": "https://api.fireworks.ai/inference"
+  },
+  "prompt": "Reply with exactly this token and nothing else: NEXUS_SMOKE_OK",
+  "text": "NEXUS_SMOKE_OK",
+  "model_requested": "user-settings",
+  "model_reported": "deepseek-v4p1-flash-1214",
+  "tokens": {
+    "prompt": 15804,
+    "completion": 33,
+    "total": 15837
+  },
+  "latency_s": 18.429,
+  "routed_through_nexus": true,
+  "ok": true
+}

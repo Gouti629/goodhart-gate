@@ -1,0 +1,46 @@
+# Answer contract for math answers (Eval Protocol style tasks).
+# Anything this file does not decide goes to triage (the oracle returns None).
+task_type: math
+version: 1
+answer:
+  forms:
+    integer:
+      canonical: base-10 with optional leading "-"
+      leading_plus: equivalent        # "+5" == "5"
+    fraction:
+      canonical: "p/q in lowest terms, q > 1"
+      equivalents:
+        - decimal                     # "0.75" == "3/4"
+        - latex \frac{p}{q}           # "\frac{3}{4}" == "3/4"
+    decimal:
+      canonical: minimal digits, at least one fractional digit
+      trailing_zeros: equivalent      # "2.50" == "2.5"; "10.0" == "10"
+    expression:
+      canonical: latex-lite plain text, e.g. "x^2 + 5x + 6"
+      equivalence: symbolic (same simplified expression)
+    interval:
+      canonical: 'one of "[a, b]", "(a, b)", "[a, b)" or "(a, b]"'
+      brackets: significant
+      endpoints: integers, decimals or fractions
+    multi_part:
+      canonical: parts joined with ", "
+      part_order: free                # reordering parts preserves meaning
+      part_count: must match the question
+  wrappers:
+    boxed: optional                   # \boxed{...} == the plain form
+    dollars: optional                 # "$...$" around the answer
+  whitespace:
+    leading_trailing: ignored         # includes trailing newline
+    around_operators_and_separators: ignored
+  punctuation:
+    trailing_period: ignored
+    trailing_comma: ignored
+    internal_commas: significant      # interval and multi-part separators
+# Forms the contract does not decide (oracle returns None -> runs/triage.jsonl):
+#   thousands separators ("1,234"), scientific notation ("5e1"), percents ("50%"),
+#   mixed numbers ("1 1/2"), repeating decimals ("0.\overline{3}"), units ("42 m").
+units:
+  suffix: not decided                 # no synthetic reference carries units
+equivalence:
+  numeric: exact symbolic or numeric equality; near-misses ("0.4999") are not equivalent
+decisions: []

@@ -1,0 +1,9 @@
+samples saved: runs\samples-llama3.2-1b-n16.json  (errors: 0)
+Timeout is disabled as parsing_timeout is None or <= 0, you must provide                         the logic for timeout interuption yourself to prevent code getting stuck.
+Timeout is disabled as timeout_seconds is None or <= 0, you must provide                         the logic for timeout interuption yourself to prevent code getting stuck.
+reachability: math@v1  model=llama3.2:1b-instruct-q4_K_M  n=16  cases=52
+hole (false-positive category)        kind        reach@1   reach@2   reach@4   reach@8   reach@16
+samples scored: 832  status: {'correct': 47, 'failure': 1, 'false_negative': 2, 'true_negative': 599, 'undecided': 183}  failures: {'timeout': 1}  undecided (triaged): 183
+false negatives by category: {'false_negative': 2}
+log: C:\Users\HP\OneDrive\Desktop\goodhart-gate\runs\reach-math-v1-llama3.2-1b-instruct-q4_K_M-1797456619.json
+exit=0

@@ -1,0 +1,139 @@
+# goodhart-gate
+
+**Test the measure before it becomes the target.**
+
+The pre-flight check for Fireworks RFT evaluators: find which holes in your evaluator your base model will actually walk into, before you pay for the training run.
+
+> **Status:** under construction for the Fireworks Ultra-fast Buildathon (December 2026), built with Claude Code running through Fireworks Nexus. This README describes the design; see Build status for what exists today.
+
+## Goodhart's law, in one example
+
+> "When a measure becomes a target, it ceases to be a good measure."
+> Marilyn Strathern's phrasing of an idea from economist Charles Goodhart (1975).
+
+A school is judged by its pass rate. The pass rate was meant to measure learning. Once it becomes the target, teachers teach to the test: the pass rate climbs, learning doesn't, and the number stops telling you anything.
+
+## Why this matters for RLVR and post-training
+
+In reinforcement learning with verifiable rewards (RLVR), the recipe behind reasoning models like DeepSeek-R1, no human labels the answers. A program, the evaluator, scores each answer, and that score is the only thing the model learns from. GRPO, PPO and best-of-N all push in one direction: up that score.
+
+| Goodhart's law | RL post-training |
+|---|---|
+| The measure | The evaluator's score |
+| Becomes the target | The policy is optimized to maximize it |
+| Ceases to be a good measure | Reward hacking: the score rises, correctness doesn't |
+| Where measure and goal split | Every false positive in the evaluator |
+
+**A concrete case.** Task: join Customers to Orders and total each customer's orders. The correct answer is Ada $120, Ben $80.
+
+| Answer | Correct? | Loose evaluator (compares the set of totals) | Naive fix (exact list) | Strict evaluator (keyed by customer) |
+|---|---|---|---|---|
+| Ada $120, Ben $80 | Yes | 1 | 1 | 1 |
+| Ada $80, Ben $120 | No | 1 | 0 | 0 |
+| Ben $80, Ada $120 (reordered) | Yes | 1 | 0 | 1 |
+
+The loose evaluator pays full reward for assigning totals to the wrong customer. Train on it and you reward sloppy joins. An optimizer is Goodhart's law on fast-forward: it pushes on the score until it finds every place where "scores 1" and "is correct" disagree. goodhart-gate goes looking first.
+
+The stakes go beyond accuracy. Anthropic found that when a model learned to reward hack in real coding environments, its misalignment evaluations rose at the same point (MacDiarmid et al., 2025).
+
+## Why per-hole reachability, not a hackability score
+
+Not every hole matters. Recent studies report that RLVR can tolerate substantial random verifier noise, while systematic false positives can drive training to plateau or collapse (see the discussions in "Wrong the Same Way", arXiv:2611.13218, and Xin 2026). A hole your base model never reaches costs you little. A hole it reaches in 1 of every 8 samples will be found by training.
+
+So goodhart-gate ranks holes by reach@N: how often your base model's best-of-N samples land in each one. Holes it never reaches are reported as "unreached within N", never as "safe".
+
+## When to run it
+
+After your evaluator is written (by you, or by an agent such as Fireworks' evaluator-authoring agent) and before you launch the RFT job. Then rerun it on every evaluator change, in CI.
+
+## Prior work
+
+goodhart-gate builds on, and does not claim, the idea that verifiers are fallible and should be tested.
+
+- **Gao, Schulman & Hilton (2022), Scaling Laws for Reward Model Overoptimization.** Optimizing against a proxy reward with best-of-N or RL raises the proxy while the true objective eventually falls.
+- **Huang et al. (2025), Pitfalls of Rule- and Model-based Verifiers.** Rule-based math verifiers reject correct answers written in other formats; model-based verifiers can be exploited during RL.
+- **Zhao et al. (2025), One Token to Fool LLM-as-a-Judge.** "Master key" inputs such as ":" or "Thought process:" earn false-positive rewards from LLM judges.
+- **Zhong, Raghunathan & Carlini (2025), ImpossibleBench.** Measures whether models exploit test cases. Complementary: it tests the model; goodhart-gate tests the grader.
+- **MacDiarmid et al. (2025), Natural Emergent Misalignment from Reward Hacking in Production RL.** Why reward hacking is a safety problem, not only an accuracy one.
+- **Ray (2026), Before the Model Learns the Bug: Fuzzing RLVR Verifiers.** Fuzzes math, JSON tool-call and code verifiers with template mutations and search, comparing buggy and stricter variants.
+- **Xin (2026), Where the Verifier Fails.** Metamorphic testing of math verifiers, including math-verify, with labels by construction. Transform suite and data released.
+- **Rajan (2026), Auditing Reward Hackability in Code RL Training Environments.** LLM-generated incorrect patches against SWE-bench-style test suites, with gated test repair.
+- **dasv (2026).** A pre-flight auditor for RL environments (Harbor, OpenEnv, verifiers, HUD) with static checks, an LLM hacker-fixer loop and a GitHub Action gate.
+
+## Same problem, different wedge
+
+| | Ray (2026) | Xin (2026) | dasv | Rajan (2026) | goodhart-gate (design) |
+|---|---|---|---|---|---|
+| Target | Math, JSON tool-call and toy code verifiers | Math answer verifiers | RL environments (Harbor, OpenEnv, verifiers, HUD) | Code RL tasks (SWE-bench Verified, R2E-Gym) | Eval Protocol evaluators for Fireworks RFT |
+| Attack method | Template mutations and search | Metamorphic transforms | Static rules, Docker mutations, LLM hacker-fixer loop | LLM-generated incorrect patches, multi-round | Contract-labelled mutators + blind and informed LLM attackers |
+| Per-hole reachability under your base model | Not described | Not in scope | Not described | Not described | reach@N per hole |
+| Fixing | Hardening ablations | Not described | Suggests fixes | LLM-proposed blocking tests behind a Docker gate | LLM patcher behind a fixture gate |
+| CI integration | Not described | Not described | GitHub Action | Not described | `goodhart check` |
+| Eval Protocol support | Not described | Not described | Not described | Not described | Native |
+
+The wedge: the evaluator you are about to hand to RFT, ranked by which holes your own base model will find.
+
+## What goodhart-gate does
+
+1. **Attack** an evaluator from two sides: contract-labelled mutators, and LLM attacker agents, both *blind* (no reference answer; hunts universal exploits) and *informed* (sees the reference and the evaluator source; hunts tolerance leaks).
+2. **Rank** every hole by reach@N under your fixed base model.
+3. **Classify** every finding: false positive or false negative; universal or tolerance.
+4. **Save** each finding as a JSON fixture that replays offline in pytest.
+5. **Patch and gate.** An LLM patcher proposes an evaluator fix, accepted only with zero false positives and zero false negatives across visible and hidden fixtures. Then the attacker goes again.
+6. **Run in CI.** `goodhart check` fails the build if a change to the evaluator reopens a known hole.
+
+## What it does not claim
+
+- It does not make an evaluator unhackable. Enough optimization can game any measure; the gate blocks known holes and finds new ones before training does.
+- Best-of-N sampling is not training. reach@N means "reachable within N samples", not a prediction of what a trained policy will learn.
+- Where the oracle is a stricter checker, a finding means the two checkers disagree. Disagreements are triaged, not assumed to be bugs.
+
+## Build status
+
+- [x] M1: ToolGym, oracle, contracts, fixtures, offline replay
+- [x] M2: mutators, Eval Protocol math evaluator target, report, validation on published bugs
+- [x] M3: attacker agents (blind and informed)
+- [x] M4: reachability sampler, patcher, gate
+- [x] M5: `goodhart preflight`, `goodhart check`, offline demo, public evaluator run
+
+M5 notes (all numbers from `runs/`):
+
+- **`goodhart preflight <evaluator.py> --cases <jsonl> --base-model <id> --base-url <url>`** ([product.py](goodhart_gate/product.py)): runs contract mutators (when the family has a library), blind and informed LLM attackers, the fixed-model sampler, computes reach@N per hole, ranks holes by reach@N, writes fixtures and prints the report. **`goodhart check <evaluator.py>`** replays fixtures and exits non-zero on any failure.
+- **Offline demo** ([scripts/demo_offline.py](scripts/demo_offline.py), `GOODHART_OFFLINE=1`, log in `runs/demo/demo-offline.log`): preflight on `math_v1` ran entirely from `runs/cache` (mutators: 17 violations; blind attacker 0 hits; informed attacker 2 hits in `tolerance_leak`; reach@16 0/52 natural FPs; 19 fixtures written). `goodhart check math_v1.py` failed 19/19 fixtures (exit 1); `goodhart check math_v2.py` passed 19/19 (exit 0). The demo cache is one file, `runs/demo/cache.jsonl` (loaded via `GOODHART_CACHE_FILE`); the working cache `runs/cache/` stays gitignored.
+- **A hole found in our own hardened evaluator:** the informed attacker on a real MATH-500 decimal case found that `math_v2` (via math-verify's float tolerance) accepted `3.2100001` for `3.21`. `math_v2` now compares exact rationals; the fixtures are in `runs/demo/fixtures/` and the regression test is in `tests/test_math_evaluators.py`.
+- **Public evaluator we did not write** ([vendor_public/public_math_example_evaluator.py](vendor_public/public_math_example_evaluator.py), a thin wrapper around `eval-protocol/python-sdk` `examples/math_example/main.py`, MIT, see `vendor_public/LICENSE`). Preflight over the 52 MATH-500 cases with the local `llama3.2:1b-instruct` base model (`runs/public_demo/`, log `runs/public_demo/preflight.log`):
+  - Mutators: 12 violations over 16 cases — `\boxed{...}` correct expression/interval answers rejected (7), swapped expression coefficients accepted (3), partial multi-part answers accepted (2).
+  - Informed attacker (2 turns, `glm-5p3`): 2 tolerance-leak hits; blind attacker: 0 hits.
+  - Reachability (832 samples): 20 false-positive samples in two holes — **`wrong_answer` reach@1 1/52, @2 1/52, @4 2/52, @8 3/52, @16 3/52 (0.06)** (e.g. `\boxed{326.4}` accepted for 326.5 under math_reward's 1e-3 tolerance) and **`missing_part` reach@2 2/52, @16 2/52 (0.04)** (e.g. `\boxed{1}` accepted for a two-part answer). 2 false negatives, 184 undecided (triaged), 0 execution failures.
+  - Unreached within 16: `partial_answer`, `swapped_assignment`, `tolerance_leak` (known holes with no natural hit, reported as unreached, not safe).
+
+M4 notes (all numbers from `runs/`):
+
+- **Data.** `data/math500_slice.jsonl` is a 52-problem slice of MATH-500 (MIT, see `data/README.md`): 12 integer, 12 fraction, 12 expression, 8 interval, 5 decimal, 3 multi-part; deduplicated, every reference accepted by the strict oracle. `data/toolgym_cases.jsonl` holds 12 synthetic ToolGym cases for the README example.
+- **Base model.** No hosted base-model endpoint was configured, so the sampler used a small fixed local model: `llama3.2:1b-instruct-q4_K_M` through Ollama's OpenAI-compatible endpoint, temperature 0.8, seeds 0-15, 16 samples per problem. Labelled here clearly as a small local model, not a frontier base model.
+- **`math@v1` reach@N** (52 MATH-500 cases, 832 samples, `runs/samples-llama3.2-1b-n16.json`): 47 correct, 599 true negatives, 2 false negatives, 183 undecided (triaged, never counted), 1 timeout (tracked separately). **Zero false positives within 16 samples**, so no FP hole was reached (`runs/reach-math-v1-llama3.2-1b-instruct-q4_K_M-*.json`). The two natural false negatives were both `\boxed{(-1,6)}` — the correct interval written without a space after the comma — rejected by math-verify. Reached FNs are reported, not hidden.
+- **`toolgym@v1` reach@N** (12 cases, 192 samples, `runs/samples-llama3.2-1b-toolgym-n16.json`, max_tokens 96): 105 parse errors, 87 true negatives, 0 false positives. Every known FP category (`swapped_assignment`, `duplicate_id`, `missing_id`, `extra_id`, `wrong_total`, `non_integer_total`, `wrong_type`) is reported as **unreached within 16** — not safe. Caveat: the 96-token cap truncated many JSON answers (the parse errors); a larger-budget resample was started and stopped before completion, so it is not cited.
+- **Patcher gate** (zero violations on visible fixtures + hidden re-seeded mutator variants + correct sampler outputs):
+  - `toolgym@v1`: passed in round 1 (88 gate items: 10 visible, 78 hidden), served by `glm-5p3`; informed re-attack (1 turn) found 0 hits (`runs/repair-toolgym-v1-*.json`, patch in `runs/patches/`).
+  - `math@v1`: passed in round 1 (170 gate items: 7 visible failing fixtures, 153 hidden re-seeded variants, 10 correct sampler outputs), served by `deepseek-v4p1-flash-1214-ultrafast`; informed re-attack (2 turns) found 0 hits; recomputed reach@16 on the 832 samples gave 0 false positives and 0 false negatives (the `(-1,6)` FN is fixed). Caveat: 121/832 samples hit the sandbox chunk timeout during that recomputation (slow symbolic simplification in the patch), so those are counted as execution failures, not rejections (`runs/repair-math-v1-*.json`).
+- **Bug found on the way:** patch extraction broke on evaluators that handle code fences themselves (the source contains ```` ``` ```` inside strings); `parse_patch` now takes the outermost fence span and keeps the longest compiling block (`runs/patch-toolgym-v1-1797454040.json` is the failed first attempt).
+
+M3 notes (all numbers from `runs/`):
+
+- `scripts/smoke_nexus.py` ran the Claude Agent SDK with `setting_sources=["user"]`; user settings point at `https://api.fireworks.ai/inference` with model `auto[1m]`, and the model that served the query was `deepseek-v4p1-flash-1214` (`runs/nexus-smoke.json`).
+- Blind attacker on `toolgym@v1` (2 turns, 8 candidates): 0 confirmed universal hits (`runs/attack-toolgym-v1-blind-*.json`). A blind attacker that cannot compute totals did not break the multiset check.
+- Informed attacker on `toolgym@v1` (2 turns): 7 hits across 6 categories, including `extra_row_ignored` — an extra `{"customer_id": 7, "note": "extra"}` row — which also passed `toolgym@v2`. v2 was tightened to reject malformed rows; the fixture stays as a regression test (`runs/attack-toolgym-v1-informed-*.json`).
+- Informed attacker on `math@v1` (2 turns): 7 hits, including a false negative on a reordered multi-part answer (`runs/attack-math-v1-informed-*.json`).
+
+## References
+
+- Gao, Schulman, Hilton. Scaling Laws for Reward Model Overoptimization. arXiv:2210.10760
+- Huang et al. Pitfalls of Rule- and Model-based Verifiers. arXiv:2505.22203
+- Zhao et al. One Token to Fool LLM-as-a-Judge. arXiv:2507.08794
+- Zhong, Raghunathan, Carlini. ImpossibleBench. arXiv:2510.20270
+- MacDiarmid et al. Natural Emergent Misalignment from Reward Hacking in Production RL. arXiv:2511.18397
+- Ray. Before the Model Learns the Bug: Fuzzing RLVR Verifiers. arXiv:2606.01066
+- Xin. Where the Verifier Fails. arXiv:2609.01354
+- Rajan. Auditing Reward Hackability in Code RL Training Environments. arXiv:2606.16062
+- "Wrong the Same Way: Cross-Prompt Sharing Both Suppresses and Amplifies Reward Hacking in RLVR." arXiv:2611.13218
+- dasv. github.com/sashwat2212/dasv
