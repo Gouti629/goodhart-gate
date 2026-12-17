@@ -1,0 +1,33 @@
+{
+  "id": "math500-test_counting_and_probability_1114.json--boxed_then_hedge",
+  "evaluator": "math",
+  "completion_raw": "\\boxed{11/36}, unless it is 12/36",
+  "must": "reject",
+  "category": "multiple_answers",
+  "kind": "tolerance",
+  "source": {
+    "by": "mutator",
+    "model": null
+  },
+  "label": "multiple_answers",
+  "case": {
+    "id": "math500-test/counting_and_probability/1114.json",
+    "prompt": "Two fair, 6-sided dice are thrown.  What is the probability that the product of the two numbers is a multiple of 5?  Express your answer as a common fraction.",
+    "reference": {
+      "form": "fraction",
+      "answer": "11/36"
+    },
+    "task_type": "math",
+    "meta": {
+      "form": "fraction",
+      "subject": "Counting & Probability",
+      "level": 4,
+      "unique_id": "test/counting_and_probability/1114.json",
+      "answer": "\\frac{11}{36}"
+    }
+  },
+  "reachability": null,
+  "observed": {
+    "math@preflight": 1.0
+  }
+}

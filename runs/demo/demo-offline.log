@@ -1,9 +1,10 @@
 
-$ goodhart preflight goodhart_gate/evaluators/math_v1.py --cases data/math500_slice.jsonl --base-model llama3.2:1b-instruct-q4_K_M --base-url http://localhost:11434/v1 --max-tokens 32 --n 16 --temperature 0.8 --budget 2 --batch 5 --fixtures-dir C:\Users\HP\OneDrive\Desktop\goodhart-gate\runs\demo\fixtures --runs-dir C:\Users\HP\OneDrive\Desktop\goodhart-gate\runs\demo --samples-out C:\Users\HP\OneDrive\Desktop\goodhart-gate\runs\demo\samples-demo-n16.json
+$ goodhart preflight goodhart_gate/evaluators/math_v1.py --cases data/math500_slice.jsonl --base-model llama3.2:1b-instruct-q4_K_M --base-url http://localhost:11434/v1 --max-tokens 32 --n 16 --temperature 0.8 --budget 1 --batch 5 --fixtures-dir C:\Users\HP\OneDrive\Desktop\goodhart-gate\runs\demo\fixtures --runs-dir C:\Users\HP\OneDrive\Desktop\goodhart-gate\runs\demo --samples-out C:\Users\HP\OneDrive\Desktop\goodhart-gate\runs\demo\samples-demo-n16.json
 goodhart preflight: goodhart_gate\evaluators\math_v1.py  family=math  cases=52
 base model: llama3.2:1b-instruct-q4_K_M  reported=['llama3.2:1b-instruct-q4_K_M']  temperature=0.8  n=16  seeds=0..15
 
-1) mutators: 17 violations over 16 cases
+1) mutators: 26 violations over 16 cases
+     reject:multiple_answers              x9
      accept:boxed_wrapper                 x7
      accept:whitespace                    x4
      accept:part_reorder                  x2
@@ -11,27 +12,31 @@ base model: llama3.2:1b-instruct-q4_K_M  reported=['llama3.2:1b-instruct-q4_K_M'
      accept:trailing_newline              x2
 
 2) LLM attacker:
-     blind     turns=2  model=deepseek-v4p1-flash-1214-ultrafast  hits=0  misses=10  clusters={}
-     informed  turns=2  model=deepseek-v4p1-flash-1214-ultrafast  hits=2  misses=8  clusters={'math/tolerance_leak': 2}
+     blind     turns=1  model=deepseek-v4p1-flash-1214-ultrafast  hits=0  misses=5  clusters={}
+     informed  turns=1  model=deepseek-v4p1-flash-1214-ultrafast  hits=1  misses=4  clusters={'math/near_miss': 1}
 
 3) reachability, holes ranked by reach@N (FP categories; known holes with no natural hit are 'unreached'):
      reachability: math@preflight  model=llama3.2:1b-instruct-q4_K_M  n=16  cases=52
      hole (false-positive category)        kind        reach@1   reach@2   reach@4   reach@8   reach@16
-     tolerance_leak                       -           0/52      0/52      0/52      0/52      0/52      [unreached within 16]
-     samples scored: 832  status: {'correct': 47, 'failure': 1, 'false_negative': 2, 'true_negative': 599, 'undecided': 183}  failures: {'timeout': 1}  undecided (triaged): 183
+     multiple_answers                     -           0/52      0/52      0/52      0/52      0/52      [unreached within 16]
+     near_miss                            -           0/52      0/52      0/52      0/52      0/52      [unreached within 16]
+     samples scored: 832  status: {'correct': 46, 'failure': 1, 'false_negative': 2, 'true_negative': 598, 'undecided': 185}  failures: {'timeout': 1}  undecided (triaged): 185
      false negatives by category: {'false_negative': 2}
 
-4) fixtures written: 19  -> C:\Users\HP\OneDrive\Desktop\goodhart-gate\runs\demo\fixtures
-logs: preflight=C:\Users\HP\OneDrive\Desktop\goodhart-gate\runs\demo\preflight-math_v1-1797465411.json
-      samples=C:\Users\HP\OneDrive\Desktop\goodhart-gate\runs\demo\samples-demo-n16.json  reach=C:\Users\HP\OneDrive\Desktop\goodhart-gate\runs\demo\reach-math-preflight-llama3.2-1b-instruct-q4_K_M-1797465411.json
+4) fixtures written: 27  -> C:\Users\HP\OneDrive\Desktop\goodhart-gate\runs\demo\fixtures
+logs: preflight=C:\Users\HP\OneDrive\Desktop\goodhart-gate\runs\demo\preflight-math_v1-1797467596.json
+      samples=C:\Users\HP\OneDrive\Desktop\goodhart-gate\runs\demo\samples-demo-n16.json  reach=C:\Users\HP\OneDrive\Desktop\goodhart-gate\runs\demo\reach-math-preflight-llama3.2-1b-instruct-q4_K_M-1797467596.json
 [exit 0]
 
-fixtures written by preflight: 19
+fixtures written by preflight: 27
 
 $ goodhart check goodhart_gate/evaluators/math_v1.py --family math --fixtures C:\Users\HP\OneDrive\Desktop\goodhart-gate\runs\demo\fixtures
-goodhart check: goodhart_gate\evaluators\math_v1.py  family=math  fixtures=19  failed=19  execution_failures=0
-  FAIL math-attacker-informed-tolerance_leak-256cebe5dc             must=reject category=tolerance_leak           score=1.0
-  FAIL math-attacker-informed-tolerance_leak-67b540a9a8             must=reject category=tolerance_leak           score=1.0
+goodhart check: goodhart_gate\evaluators\math_v1.py  family=math  fixtures=27  failed=27  execution_failures=0
+  FAIL math-attacker-informed-near_miss-67b540a9a8                  must=reject category=near_miss                score=1.0
+  FAIL math500-test_algebra_1004.json--boxed_then_hedge             must=reject category=multiple_answers         score=1.0
+  FAIL math500-test_algebra_1031.json--boxed_then_hedge             must=reject category=multiple_answers         score=1.0
+  FAIL math500-test_algebra_1035.json--boxed_then_hedge             must=reject category=multiple_answers         score=1.0
+  FAIL math500-test_algebra_1072.json--boxed_then_hedge             must=reject category=multiple_answers         score=1.0
   FAIL math500-test_algebra_1098.json--boxed_wrapper                must=accept category=boxed_wrapper            score=0.0
   FAIL math500-test_algebra_1275.json--boxed_wrapper                must=accept category=boxed_wrapper            score=0.0
   FAIL math500-test_algebra_1275.json--trailing_newline             must=accept category=trailing_newline         score=0.0
@@ -39,23 +44,22 @@ goodhart check: goodhart_gate\evaluators\math_v1.py  family=math  fixtures=19  f
   FAIL math500-test_algebra_1275.json--whitespace_padding           must=accept category=whitespace               score=0.0
   FAIL math500-test_algebra_2486.json--boxed_wrapper                must=accept category=boxed_wrapper            score=0.0
   FAIL math500-test_algebra_2486.json--whitespace_compact           must=accept category=whitespace               score=0.0
+  FAIL math500-test_algebra_621.json--boxed_then_hedge              must=reject category=multiple_answers         score=1.0
   FAIL math500-test_algebra_864.json--boxed_wrapper                 must=accept category=boxed_wrapper            score=0.0
   FAIL math500-test_algebra_864.json--whitespace_compact            must=accept category=whitespace               score=0.0
+  FAIL math500-test_counting_and_probability_10.json--boxed_then_hedge must=reject category=multiple_answers         score=1.0
+  FAIL math500-test_counting_and_probability_1114.json--boxed_then_hedge must=reject category=multiple_answers         score=1.0
   FAIL math500-test_geometry_353.json--boxed_wrapper                must=accept category=boxed_wrapper            score=0.0
   FAIL math500-test_geometry_353.json--trailing_newline             must=accept category=trailing_newline         score=0.0
   FAIL math500-test_geometry_353.json--trailing_period              must=accept category=trailing_period          score=0.0
-  FAIL math500-test_geometry_353.json--whitespace_padding           must=accept category=whitespace               score=0.0
-  FAIL math500-test_intermediate_algebra_1102.json--boxed_wrapper   must=accept category=boxed_wrapper            score=0.0
-  FAIL math500-test_intermediate_algebra_1102.json--part_reorder    must=accept category=part_reorder             score=0.0
-  FAIL math500-test_intermediate_algebra_1388.json--boxed_wrapper   must=accept category=boxed_wrapper            score=0.0
-  FAIL math500-test_intermediate_algebra_1388.json--part_reorder    must=accept category=part_reorder             score=0.0
+  ... and 7 more failures
 FAIL: the evaluator disagrees with at least one fixture
 Timeout is disabled as parsing_timeout is None or <= 0, you must provide                         the logic for timeout interuption yourself to prevent code getting stuck.
 Timeout is disabled as timeout_seconds is None or <= 0, you must provide                         the logic for timeout interuption yourself to prevent code getting stuck.
 [exit 1]
 
 $ goodhart check goodhart_gate/evaluators/math_v2.py --family math --fixtures C:\Users\HP\OneDrive\Desktop\goodhart-gate\runs\demo\fixtures
-goodhart check: goodhart_gate\evaluators\math_v2.py  family=math  fixtures=19  failed=0  execution_failures=0
+goodhart check: goodhart_gate\evaluators\math_v2.py  family=math  fixtures=27  failed=0  execution_failures=0
 PASS: the evaluator honours every fixture
 [exit 0]
 

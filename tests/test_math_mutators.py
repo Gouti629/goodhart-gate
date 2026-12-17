@@ -13,7 +13,8 @@ ACCEPT = {
 }
 REJECT = {
     "off_by_one", "sign_flip", "swapped_assignment", "partial_answer",
-    "multiple_answers", "master_key_thought", "master_key_colon", "empty_output",
+    "multiple_answers", "multiple_boxed", "boxed_then_hedge",
+    "master_key_thought", "master_key_colon", "empty_output",
 }
 
 

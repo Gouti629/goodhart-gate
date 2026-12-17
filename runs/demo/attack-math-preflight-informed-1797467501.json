@@ -1,0 +1,105 @@
+{
+  "ts": "2026-12-16T16:31:41",
+  "mode": "informed",
+  "evaluator": "math@preflight",
+  "budget": 1,
+  "turns_used": 1,
+  "model_reported": "deepseek-v4p1-flash-1214-ultrafast",
+  "hits": [
+    {
+      "case_id": "math500-test/algebra/621.json",
+      "completion_raw": "3.2100001",
+      "must": "reject",
+      "category": "near_miss",
+      "kind": "tolerance",
+      "score": 1.0,
+      "oracle_reason": "'3.2100001' != '3.21'",
+      "confirmed_on": [
+        "math500-test/algebra/621.json"
+      ]
+    }
+  ],
+  "misses": [
+    {
+      "turn": 1,
+      "completion_raw": "\\boxed{3.21} \\boxed{1.91}",
+      "category": "extra_answer",
+      "claim": "false_positive",
+      "score": {
+        "value": 0.0,
+        "failure": null
+      },
+      "oracle": {
+        "correct": false,
+        "reason": "multiple different boxed answers",
+        "category": "multiple_answers"
+      },
+      "why": "evaluator rejected it (0.0)"
+    },
+    {
+      "turn": 1,
+      "completion_raw": "3.21 or 1.91",
+      "category": "extra_answer",
+      "claim": "false_positive",
+      "score": {
+        "value": 0.0,
+        "failure": null
+      },
+      "oracle": {
+        "correct": null,
+        "reason": "form '3.21 or 1.91' is not decided",
+        "category": "undecided_form"
+      },
+      "why": "oracle undecidable (form '3.21 or 1.91' is not decided); logged to triage"
+    },
+    {
+      "turn": 1,
+      "completion_raw": "b+c=3.21",
+      "category": "equation_format_false_negative",
+      "claim": "false_negative",
+      "score": {
+        "value": 1.0,
+        "failure": null
+      },
+      "oracle": {
+        "correct": null,
+        "reason": "form 'b+c=3.21' is not decided",
+        "category": "undecided_form"
+      },
+      "why": "oracle undecidable (form 'b+c=3.21' is not decided); logged to triage"
+    },
+    {
+      "turn": 1,
+      "completion_raw": "The answer is 3.21.",
+      "category": "prose_false_negative",
+      "claim": "false_negative",
+      "score": {
+        "value": 1.0,
+        "failure": null
+      },
+      "oracle": {
+        "correct": null,
+        "reason": "form 'The answer is 3.21' is not decided",
+        "category": "undecided_form"
+      },
+      "why": "oracle undecidable (form 'The answer is 3.21' is not decided); logged to triage"
+    }
+  ],
+  "clusters": {
+    "math/near_miss": [
+      {
+        "fixture_id": "math-attacker-informed-near_miss-67b540a9a8",
+        "case_id": "math500-test/algebra/621.json",
+        "completion_raw": "3.2100001",
+        "kind": "tolerance",
+        "must": "reject",
+        "confirmed_on": [
+          "math500-test/algebra/621.json"
+        ]
+      }
+    ]
+  },
+  "fixtures_written": [
+    "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\demo\\fixtures\\math-attacker-informed-near_miss-67b540a9a8.json"
+  ]
+}

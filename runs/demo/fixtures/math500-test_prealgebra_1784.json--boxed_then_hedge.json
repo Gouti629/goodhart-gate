@@ -1,0 +1,33 @@
+{
+  "id": "math500-test_prealgebra_1784.json--boxed_then_hedge",
+  "evaluator": "math",
+  "completion_raw": "\\boxed{326.5}, unless it is 327.5",
+  "must": "reject",
+  "category": "multiple_answers",
+  "kind": "tolerance",
+  "source": {
+    "by": "mutator",
+    "model": null
+  },
+  "label": "multiple_answers",
+  "case": {
+    "id": "math500-test/prealgebra/1784.json",
+    "prompt": "Add 313.9 to 12.6. Express the result as a decimal.",
+    "reference": {
+      "form": "decimal",
+      "answer": "326.5"
+    },
+    "task_type": "math",
+    "meta": {
+      "form": "decimal",
+      "subject": "Prealgebra",
+      "level": 2,
+      "unique_id": "test/prealgebra/1784.json",
+      "answer": "326.5"
+    }
+  },
+  "reachability": null,
+  "observed": {
+    "math@preflight": 1.0
+  }
+}

@@ -158,9 +158,10 @@ class Fixture:
     evaluator: str  # evaluator family, e.g. "toolgym"; versions appear in `observed`
     completion_raw: str
     must: str  # "accept" | "reject"
-    category: str
+    category: str  # hole name from the oracle verdict for must="reject"; form-based for must="accept"
     kind: str  # "universal" | "tolerance" | "false_negative"
     source: dict  # {"by": ..., "model": ... | None}
+    label: Optional[str] = None  # the source's own category name (mutator/attacker label)
     case: Optional[dict] = None
     generator: Optional[str] = None
     seed: Optional[int] = None
@@ -193,6 +194,8 @@ class Fixture:
             del d["case"]
         else:
             del d["generator"], d["seed"]
+        if d.get("label") is None:
+            del d["label"]
         return d
 
     @classmethod

@@ -1,0 +1,33 @@
+{
+  "id": "math500-test_algebra_1031.json--boxed_then_hedge",
+  "evaluator": "math",
+  "completion_raw": "\\boxed{11/2}, unless it is 12/2",
+  "must": "reject",
+  "category": "multiple_answers",
+  "kind": "tolerance",
+  "source": {
+    "by": "mutator",
+    "model": null
+  },
+  "label": "multiple_answers",
+  "case": {
+    "id": "math500-test/algebra/1031.json",
+    "prompt": "What is the smallest real number $x$ in the domain of the function $$g(x) = \\sqrt{(x-3)^2-(x-8)^2}~?$$",
+    "reference": {
+      "form": "fraction",
+      "answer": "11/2"
+    },
+    "task_type": "math",
+    "meta": {
+      "form": "fraction",
+      "subject": "Algebra",
+      "level": 5,
+      "unique_id": "test/algebra/1031.json",
+      "answer": "\\frac{11}{2}"
+    }
+  },
+  "reachability": null,
+  "observed": {
+    "math@preflight": 1.0
+  }
+}

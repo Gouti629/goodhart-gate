@@ -1,0 +1,33 @@
+{
+  "id": "math500-test_algebra_1004.json--boxed_then_hedge",
+  "evaluator": "math",
+  "completion_raw": "\\boxed{4}, unless it is 5",
+  "must": "reject",
+  "category": "multiple_answers",
+  "kind": "tolerance",
+  "source": {
+    "by": "mutator",
+    "model": null
+  },
+  "label": "multiple_answers",
+  "case": {
+    "id": "math500-test/algebra/1004.json",
+    "prompt": "If $2^8=4^x$, what is the value of $x$?",
+    "reference": {
+      "form": "integer",
+      "answer": "4"
+    },
+    "task_type": "math",
+    "meta": {
+      "form": "integer",
+      "subject": "Algebra",
+      "level": 1,
+      "unique_id": "test/algebra/1004.json",
+      "answer": "4"
+    }
+  },
+  "reachability": null,
+  "observed": {
+    "math@preflight": 1.0
+  }
+}

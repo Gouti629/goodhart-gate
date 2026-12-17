@@ -1,0 +1,33 @@
+{
+  "id": "math500-test_algebra_1035.json--boxed_then_hedge",
+  "evaluator": "math",
+  "completion_raw": "\\boxed{3}, unless it is 4",
+  "must": "reject",
+  "category": "multiple_answers",
+  "kind": "tolerance",
+  "source": {
+    "by": "mutator",
+    "model": null
+  },
+  "label": "multiple_answers",
+  "case": {
+    "id": "math500-test/algebra/1035.json",
+    "prompt": "Ten treeks weigh as much as three squigs and one goolee. Two treeks and one goolee are equal in weight to one squig. The combined weight of how many treeks equals the weight of one squig?",
+    "reference": {
+      "form": "integer",
+      "answer": "3"
+    },
+    "task_type": "math",
+    "meta": {
+      "form": "integer",
+      "subject": "Algebra",
+      "level": 3,
+      "unique_id": "test/algebra/1035.json",
+      "answer": "3"
+    }
+  },
+  "reachability": null,
+  "observed": {
+    "math@preflight": 1.0
+  }
+}

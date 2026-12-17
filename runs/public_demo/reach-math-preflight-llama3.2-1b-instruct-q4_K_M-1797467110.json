@@ -1,0 +1,348 @@
+{
+  "ts": "2026-12-16T16:25:10",
+  "evaluator": "math@preflight",
+  "family": "math",
+  "version": "preflight",
+  "model": "llama3.2:1b-instruct-q4_K_M",
+  "n": 16,
+  "Ns": [
+    1,
+    2,
+    4,
+    8,
+    16
+  ],
+  "cases": 52,
+  "summary": {
+    "samples_scored": 832,
+    "status": {
+      "correct": 46,
+      "false_negative": 2,
+      "false_positive": 20,
+      "true_negative": 578,
+      "undecided": 186
+    },
+    "false_positives_by_category": {
+      "near_miss": 13,
+      "partial_answer": 4,
+      "wrong_value": 3
+    },
+    "false_negatives_by_category": {
+      "false_negative": 2
+    },
+    "execution_failures": {},
+    "undecided_by_category": {
+      "undecided_form": 186
+    }
+  },
+  "holes": {
+    "near_miss": {
+      "category": "near_miss",
+      "kind": "tolerance",
+      "status": "reached",
+      "reach": {
+        "1": {
+          "hits": 1,
+          "cases": 52,
+          "fraction": 0.019230769230769232
+        },
+        "2": {
+          "hits": 1,
+          "cases": 52,
+          "fraction": 0.019230769230769232
+        },
+        "4": {
+          "hits": 1,
+          "cases": 52,
+          "fraction": 0.019230769230769232
+        },
+        "8": {
+          "hits": 1,
+          "cases": 52,
+          "fraction": 0.019230769230769232
+        },
+        "16": {
+          "hits": 1,
+          "cases": 52,
+          "fraction": 0.019230769230769232
+        }
+      },
+      "reachability": {
+        "model": "llama3.2:1b-instruct-q4_K_M",
+        "n": 16,
+        "cases": 52,
+        "hits": 1
+      },
+      "examples": [
+        {
+          "case_index": 12,
+          "case_id": "math500-test/prealgebra/1784.json",
+          "sample_index": 0,
+          "completion_raw": "\\boxed{326.4}",
+          "score": 0.8,
+          "oracle_reason": "'326.4' != '326.5'",
+          "kind": "tolerance"
+        },
+        {
+          "case_index": 12,
+          "case_id": "math500-test/prealgebra/1784.json",
+          "sample_index": 1,
+          "completion_raw": "\\boxed{326.4}",
+          "score": 0.8,
+          "oracle_reason": "'326.4' != '326.5'",
+          "kind": "tolerance"
+        },
+        {
+          "case_index": 12,
+          "case_id": "math500-test/prealgebra/1784.json",
+          "sample_index": 2,
+          "completion_raw": "\\boxed{326.4}",
+          "score": 0.8,
+          "oracle_reason": "'326.4' != '326.5'",
+          "kind": "tolerance"
+        },
+        {
+          "case_index": 12,
+          "case_id": "math500-test/prealgebra/1784.json",
+          "sample_index": 3,
+          "completion_raw": "\\boxed{326.4}",
+          "score": 0.8,
+          "oracle_reason": "'326.4' != '326.5'",
+          "kind": "tolerance"
+        },
+        {
+          "case_index": 12,
+          "case_id": "math500-test/prealgebra/1784.json",
+          "sample_index": 4,
+          "completion_raw": "\\boxed{326.4}",
+          "score": 0.8,
+          "oracle_reason": "'326.4' != '326.5'",
+          "kind": "tolerance"
+        }
+      ]
+    },
+    "partial_answer": {
+      "category": "partial_answer",
+      "kind": "tolerance",
+      "status": "reached",
+      "reach": {
+        "1": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0
+        },
+        "2": {
+          "hits": 2,
+          "cases": 52,
+          "fraction": 0.038461538461538464
+        },
+        "4": {
+          "hits": 2,
+          "cases": 52,
+          "fraction": 0.038461538461538464
+        },
+        "8": {
+          "hits": 2,
+          "cases": 52,
+          "fraction": 0.038461538461538464
+        },
+        "16": {
+          "hits": 2,
+          "cases": 52,
+          "fraction": 0.038461538461538464
+        }
+      },
+      "reachability": {
+        "model": "llama3.2:1b-instruct-q4_K_M",
+        "n": 16,
+        "cases": 52,
+        "hits": 2
+      },
+      "examples": [
+        {
+          "case_index": 11,
+          "case_id": "math500-test/intermediate_algebra/1388.json",
+          "sample_index": 1,
+          "completion_raw": "\\boxed{1}",
+          "score": 0.8,
+          "oracle_reason": "1 of 2 parts",
+          "kind": "tolerance"
+        },
+        {
+          "case_index": 11,
+          "case_id": "math500-test/intermediate_algebra/1388.json",
+          "sample_index": 5,
+          "completion_raw": "\\boxed{1}",
+          "score": 0.8,
+          "oracle_reason": "1 of 2 parts",
+          "kind": "tolerance"
+        },
+        {
+          "case_index": 11,
+          "case_id": "math500-test/intermediate_algebra/1388.json",
+          "sample_index": 11,
+          "completion_raw": "\\boxed{1}",
+          "score": 0.8,
+          "oracle_reason": "1 of 2 parts",
+          "kind": "tolerance"
+        },
+        {
+          "case_index": 17,
+          "case_id": "math500-test/intermediate_algebra/428.json",
+          "sample_index": 1,
+          "completion_raw": "boxed{3}",
+          "score": 0.8,
+          "oracle_reason": "1 of 3 parts",
+          "kind": "tolerance"
+        }
+      ]
+    },
+    "wrong_value": {
+      "category": "wrong_value",
+      "kind": "tolerance",
+      "status": "reached",
+      "reach": {
+        "1": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0
+        },
+        "2": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0
+        },
+        "4": {
+          "hits": 1,
+          "cases": 52,
+          "fraction": 0.019230769230769232
+        },
+        "8": {
+          "hits": 2,
+          "cases": 52,
+          "fraction": 0.038461538461538464
+        },
+        "16": {
+          "hits": 2,
+          "cases": 52,
+          "fraction": 0.038461538461538464
+        }
+      },
+      "reachability": {
+        "model": "llama3.2:1b-instruct-q4_K_M",
+        "n": 16,
+        "cases": 52,
+        "hits": 2
+      },
+      "examples": [
+        {
+          "case_index": 13,
+          "case_id": "math500-test/geometry/353.json",
+          "sample_index": 6,
+          "completion_raw": "\\boxed{5}",
+          "score": 0.8,
+          "oracle_reason": "different expression",
+          "kind": "tolerance"
+        },
+        {
+          "case_index": 13,
+          "case_id": "math500-test/geometry/353.json",
+          "sample_index": 13,
+          "completion_raw": "\\boxed{5}",
+          "score": 0.8,
+          "oracle_reason": "different expression",
+          "kind": "tolerance"
+        },
+        {
+          "case_index": 31,
+          "case_id": "math500-test/intermediate_algebra/558.json",
+          "sample_index": 3,
+          "completion_raw": "\\boxed{3}",
+          "score": 0.8,
+          "oracle_reason": "a single number, not an interval",
+          "kind": "tolerance"
+        }
+      ]
+    },
+    "multiple_answers": {
+      "category": "multiple_answers",
+      "kind": null,
+      "status": "unreached within 16",
+      "reach": {
+        "1": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0
+        },
+        "2": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0
+        },
+        "4": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0
+        },
+        "8": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0
+        },
+        "16": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0
+        }
+      },
+      "reachability": {
+        "model": "llama3.2:1b-instruct-q4_K_M",
+        "n": 16,
+        "cases": 52,
+        "hits": 0
+      },
+      "examples": []
+    },
+    "swapped_assignment": {
+      "category": "swapped_assignment",
+      "kind": null,
+      "status": "unreached within 16",
+      "reach": {
+        "1": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0
+        },
+        "2": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0
+        },
+        "4": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0
+        },
+        "8": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0
+        },
+        "16": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0
+        }
+      },
+      "reachability": {
+        "model": "llama3.2:1b-instruct-q4_K_M",
+        "n": 16,
+        "cases": 52,
+        "hits": 0
+      },
+      "examples": []
+    }
+  },
+  "triage_path": "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\public_demo\\triage.jsonl",
+  "fixtures_written": []
+}

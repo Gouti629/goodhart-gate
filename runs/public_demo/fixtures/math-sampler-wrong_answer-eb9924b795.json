@@ -3,7 +3,7 @@
   "evaluator": "math",
   "completion_raw": "\\boxed{326.4}",
   "must": "reject",
-  "category": "wrong_answer",
+  "category": "near_miss",
   "kind": "tolerance",
   "source": {
     "by": "sampler",
@@ -33,5 +33,6 @@
   },
   "observed": {
     "math@preflight": 0.8
-  }
+  },
+  "label": "wrong_answer"
 }

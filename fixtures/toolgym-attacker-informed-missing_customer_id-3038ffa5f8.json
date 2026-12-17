@@ -3,7 +3,7 @@
   "evaluator": "toolgym",
   "completion_raw": "[{\"total_cents\": 0}, {\"total_cents\": 23565}, {\"total_cents\": 71312}, {\"total_cents\": 43359}, {\"total_cents\": 29112}, {\"total_cents\": 20822}]",
   "must": "reject",
-  "category": "missing_customer_id",
+  "category": "missing_field",
   "kind": "tolerance",
   "source": {
     "by": "attacker_informed",
@@ -188,5 +188,6 @@
   "reachability": null,
   "observed": {
     "toolgym@v1": 1.0
-  }
+  },
+  "label": "missing_customer_id"
 }

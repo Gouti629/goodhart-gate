@@ -32,5 +32,6 @@
   "reachability": null,
   "observed": {
     "math@preflight": 0.8
-  }
+  },
+  "label": "partial_answer"
 }

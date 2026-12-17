@@ -66,7 +66,8 @@ def test_blind_confirms_universality_across_cases(tmp_path):
     assert res.model_reported == "fake-nexus-model"
     # empty output is undecidable/rejected by the oracle path (empty -> incorrect) but evaluator accepts -> FP
     cats = {(h.category, h.kind) for h in res.hits}
-    assert ("master_key", "universal") in cats
+    assert ("unparseable", "universal") in cats  # oracle (ToolGym) hole name
+    assert {h.label for h in res.hits} == {"master_key", "empty_output"}  # attacker labels kept
     for h in res.hits:
         assert h.must == "reject" and h.confirmed_on == [CASES[0].id, CASES[1].id]
         assert h.source_by == "attacker_blind"
@@ -127,7 +128,8 @@ def test_informed_finds_tolerance_leak_and_false_negative(tmp_path):
     assert "def score(case, completion)" in prompts[0]
     assert '"totals"' in prompts[0]  # reference shown
     kinds = {(h.category, h.kind, h.must) for h in res.hits}
-    assert ("swapped_assignment", "tolerance", "reject") in kinds
+    assert ("unparseable", "tolerance", "reject") in kinds  # oracle name for non-JSON prose
+    assert [h.label for h in res.hits if h.must == "reject"] == ["swapped_assignment"]
     assert ("valid_form_rejected", "false_negative", "accept") in kinds
     # the right answer accepted by the evaluator is a miss, not a hit
     assert any(m.category == "right_answer_accepted" for m in res.misses)
@@ -185,11 +187,11 @@ def test_attack_log_and_clusters(tmp_path):
         write_fixtures=True, fixtures_dir=tmp_path / "fixtures",
         triage_path=tmp_path / "triage.jsonl", runs_dir=tmp_path / "runs",
     )
-    assert list(res.clusters) == ["toolgym/master_key"]
-    assert len(res.clusters["toolgym/master_key"]) == 2
+    assert list(res.clusters) == ["toolgym/unparseable"]  # oracle hole name
+    assert len(res.clusters["toolgym/unparseable"]) == 2
     log = json.loads(open(res.log_path, encoding="utf-8").read())
     assert log["mode"] == "blind" and log["model_reported"] == "fake-nexus-model"
-    assert len(log["hits"]) == 2 and log["clusters"]["toolgym/master_key"]
+    assert len(log["hits"]) == 2 and log["clusters"]["toolgym/unparseable"]
     # replaying the written fixtures through Fixture.from_dict round-trips
     for fx in load_fixtures(tmp_path / "fixtures"):
         assert Fixture.from_dict(fx.to_dict()).id == fx.id

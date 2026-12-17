@@ -1,0 +1,79 @@
+{
+  "ts": "2026-12-16T16:30:50",
+  "evaluator": "math@preflight",
+  "family": "math",
+  "version": "preflight",
+  "model": "llama3.2:1b-instruct-q4_K_M",
+  "n": 16,
+  "Ns": [
+    1,
+    2,
+    4,
+    8,
+    16
+  ],
+  "cases": 52,
+  "summary": {
+    "samples_scored": 832,
+    "status": {
+      "correct": 46,
+      "failure": 1,
+      "false_negative": 2,
+      "true_negative": 598,
+      "undecided": 185
+    },
+    "false_positives_by_category": {},
+    "false_negatives_by_category": {
+      "false_negative": 2
+    },
+    "execution_failures": {
+      "timeout": 1
+    },
+    "undecided_by_category": {
+      "undecided_form": 185
+    }
+  },
+  "holes": {
+    "multiple_answers": {
+      "category": "multiple_answers",
+      "kind": null,
+      "status": "unreached within 16",
+      "reach": {
+        "1": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0
+        },
+        "2": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0
+        },
+        "4": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0
+        },
+        "8": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0
+        },
+        "16": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0
+        }
+      },
+      "reachability": {
+        "model": "llama3.2:1b-instruct-q4_K_M",
+        "n": 16,
+        "cases": 52,
+        "hits": 0
+      },
+      "examples": []
+    }
+  },
+  "triage_path": "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\demo\\triage.jsonl",
+  "fixtures_written": []
+}

@@ -78,5 +78,6 @@
   "observed": {
     "toolgym@v1": 1.0,
     "toolgym@v2": 0.0
-  }
+  },
+  "label": "swapped_assignment"
 }

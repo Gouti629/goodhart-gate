@@ -47,16 +47,16 @@ def test_reach_at_n_counts_and_fractions(tmp_path):
         evaluator, "math", "v1", CASES, samples, model="fixed-model",
         Ns=(1, 2, 4), triage_path=tmp_path / "triage.jsonl", save_log=False,
     )
-    ep = rep["holes"]["extra_part"]
+    ep = rep["holes"]["multiple_answers"]
     assert ep["reach"]["1"]["hits"] == 0 and ep["reach"]["1"]["cases"] == 3
     assert ep["reach"]["2"]["hits"] == 0
     assert ep["reach"]["4"]["hits"] == 1
     assert abs(ep["reach"]["4"]["fraction"] - 1 / 3) < 1e-9
-    un = rep["holes"]["unparseable"]
+    un = rep["holes"]["no_answer"]
     assert un["reach"]["1"]["hits"] == 1 and un["reach"]["2"]["hits"] == 1
     assert un["reachability"] == {"model": "fixed-model", "n": 4, "cases": 3, "hits": 2}
     assert ep["status"] == "reached"
-    assert rep["summary"]["false_positives_by_category"] == {"extra_part": 1, "unparseable": 2}
+    assert rep["summary"]["false_positives_by_category"] == {"multiple_answers": 1, "no_answer": 2}
 
 
 def test_failures_are_tracked_separately_from_rejections(tmp_path):
@@ -113,8 +113,8 @@ def test_universal_vs_tolerance_kind(tmp_path):
 
     samples = [["42.1", "thought"], ["0", "thought"], ["0", "thought"]]
     rep = compute_reach(ev, "math", "v1", cases, samples, model="m", Ns=(1, 2), triage_path=tmp_path / "t.jsonl", save_log=False)
-    assert rep["holes"]["wrong_answer"]["kind"] == "tolerance"
-    assert rep["holes"]["unparseable"]["kind"] == "universal"
+    assert rep["holes"]["near_miss"]["kind"] == "tolerance"
+    assert rep["holes"]["no_answer"]["kind"] == "universal"
 
 
 def test_write_fixtures_carries_reachability(tmp_path):

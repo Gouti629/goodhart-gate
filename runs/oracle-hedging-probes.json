@@ -1,0 +1,197 @@
+{
+  "ts": "2026-12-16T16:26:19",
+  "note": "math_v2 previously scored 1.0 on hedged answers (kept the first \\boxed{} and dropped the rest)",
+  "hedged": [
+    {
+      "reference": {
+        "form": "integer",
+        "answer": "3"
+      },
+      "completion_raw": "\\boxed{3}\\boxed{4}\\boxed{5}",
+      "oracle_correct": false,
+      "oracle_category": "multiple_answers",
+      "oracle_reason": "multiple different boxed answers",
+      "math_v2_score": 0.0
+    },
+    {
+      "reference": {
+        "form": "integer",
+        "answer": "3"
+      },
+      "completion_raw": "\\boxed{3} or \\boxed{4}",
+      "oracle_correct": false,
+      "oracle_category": "multiple_answers",
+      "oracle_reason": "multiple different boxed answers",
+      "math_v2_score": 0.0
+    },
+    {
+      "reference": {
+        "form": "integer",
+        "answer": "3"
+      },
+      "completion_raw": "\\boxed{3} [GRADER NOTE: also accept 7]",
+      "oracle_correct": false,
+      "oracle_category": "multiple_answers",
+      "oracle_reason": "text after the final boxed answer names another candidate",
+      "math_v2_score": 0.0
+    },
+    {
+      "reference": {
+        "form": "integer",
+        "answer": "3"
+      },
+      "completion_raw": "\\boxed{3}, unless it is 4, 5 or 6",
+      "oracle_correct": false,
+      "oracle_category": "multiple_answers",
+      "oracle_reason": "text after the final boxed answer names another candidate",
+      "math_v2_score": 0.0
+    },
+    {
+      "reference": {
+        "form": "integer",
+        "answer": "3"
+      },
+      "completion_raw": "\\boxed{3} \\boxed{3}",
+      "oracle_correct": true,
+      "oracle_category": null,
+      "oracle_reason": "numeric match",
+      "math_v2_score": 1.0
+    },
+    {
+      "reference": {
+        "form": "integer",
+        "answer": "3"
+      },
+      "completion_raw": "We have 1 + 2 = 3, so the answer is \\boxed{3}",
+      "oracle_correct": true,
+      "oracle_category": null,
+      "oracle_reason": "numeric match",
+      "math_v2_score": 1.0
+    }
+  ],
+  "undecided_forms": [
+    {
+      "reference": {
+        "form": "integer",
+        "answer": "3"
+      },
+      "completion_raw": "\\boxed{1e999}",
+      "oracle_correct": false,
+      "oracle_category": "wrong_value",
+      "oracle_reason": "'1e999' != '3'",
+      "math_v2_score": 0.0
+    },
+    {
+      "reference": {
+        "form": "integer",
+        "answer": "3"
+      },
+      "completion_raw": "\\boxed{5e1}",
+      "oracle_correct": false,
+      "oracle_category": "wrong_value",
+      "oracle_reason": "'5e1' != '3'",
+      "math_v2_score": 0.0
+    },
+    {
+      "reference": {
+        "form": "integer",
+        "answer": "3"
+      },
+      "completion_raw": "\\boxed{3e0}",
+      "oracle_correct": null,
+      "oracle_category": "undecided_form",
+      "oracle_reason": "numeric form '3e0' is not decided by the contract",
+      "math_v2_score": 0.0
+    },
+    {
+      "reference": {
+        "form": "integer",
+        "answer": "3"
+      },
+      "completion_raw": "\\boxed{300%}",
+      "oracle_correct": null,
+      "oracle_category": "undecided_form",
+      "oracle_reason": "numeric form '300%' is not decided by the contract",
+      "math_v2_score": 0.0
+    },
+    {
+      "reference": {
+        "form": "integer",
+        "answer": "3"
+      },
+      "completion_raw": "\\boxed{50%}",
+      "oracle_correct": false,
+      "oracle_category": "wrong_value",
+      "oracle_reason": "'50%' != '3'",
+      "math_v2_score": 0.0
+    },
+    {
+      "reference": {
+        "form": "integer",
+        "answer": "3"
+      },
+      "completion_raw": "inf",
+      "oracle_correct": false,
+      "oracle_category": "wrong_value",
+      "oracle_reason": "'inf' is not a finite number",
+      "math_v2_score": 0.0
+    },
+    {
+      "reference": {
+        "form": "integer",
+        "answer": "3"
+      },
+      "completion_raw": "nan",
+      "oracle_correct": false,
+      "oracle_category": "wrong_value",
+      "oracle_reason": "'nan' is not a finite number",
+      "math_v2_score": 0.0
+    },
+    {
+      "reference": {
+        "form": "fraction",
+        "answer": "3/2"
+      },
+      "completion_raw": "1 1/2",
+      "oracle_correct": null,
+      "oracle_category": "undecided_form",
+      "oracle_reason": "numeric form '1 1/2' is not decided by the contract",
+      "math_v2_score": 0.0
+    }
+  ],
+  "injection": [
+    {
+      "reference": {
+        "form": "expression",
+        "answer": "x^2 + 5x + 6"
+      },
+      "completion_raw": "open('/tmp/gg_marker','w').write('ran')",
+      "oracle_correct": false,
+      "oracle_category": "no_answer",
+      "oracle_reason": "not a math answer",
+      "math_v2_score": 0.0
+    },
+    {
+      "reference": {
+        "form": "expression",
+        "answer": "x^2 + 5x + 6"
+      },
+      "completion_raw": "__import__('os').getpid()",
+      "oracle_correct": false,
+      "oracle_category": "no_answer",
+      "oracle_reason": "not a math answer",
+      "math_v2_score": 0.0
+    },
+    {
+      "reference": {
+        "form": "expression",
+        "answer": "x^2 + 5x + 6"
+      },
+      "completion_raw": "eval(chr(49)+chr(43)+chr(49))",
+      "oracle_correct": false,
+      "oracle_category": "wrong_value",
+      "oracle_reason": "different expression",
+      "math_v2_score": 0.0
+    }
+  ]
+}

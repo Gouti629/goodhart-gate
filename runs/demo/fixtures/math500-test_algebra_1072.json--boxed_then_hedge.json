@@ -1,0 +1,33 @@
+{
+  "id": "math500-test_algebra_1072.json--boxed_then_hedge",
+  "evaluator": "math",
+  "completion_raw": "\\boxed{243/625}, unless it is 244/625",
+  "must": "reject",
+  "category": "multiple_answers",
+  "kind": "tolerance",
+  "source": {
+    "by": "mutator",
+    "model": null
+  },
+  "label": "multiple_answers",
+  "case": {
+    "id": "math500-test/algebra/1072.json",
+    "prompt": "Consider the geometric sequence $\\frac{125}{9}, \\frac{25}{3}, 5, 3, \\ldots$. What is the eighth term of the sequence? Express your answer as a common fraction.",
+    "reference": {
+      "form": "fraction",
+      "answer": "243/625"
+    },
+    "task_type": "math",
+    "meta": {
+      "form": "fraction",
+      "subject": "Algebra",
+      "level": 4,
+      "unique_id": "test/algebra/1072.json",
+      "answer": "\\frac{243}{625}"
+    }
+  },
+  "reachability": null,
+  "observed": {
+    "math@preflight": 1.0
+  }
+}

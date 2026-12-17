@@ -1,0 +1,501 @@
+{
+  "ts": "2026-12-16T16:25:10",
+  "evaluator_file": "vendor_public/public_math_example_evaluator.py",
+  "note": "canonical hole names (Phase 1.4); recomputed from saved samples, no new sampling",
+  "cases": 52,
+  "model": "llama3.2:1b-instruct-q4_K_M",
+  "n": 16,
+  "mutator_rescored": [
+    {
+      "case_id": "math500-test/algebra/621.json",
+      "mutator": "boxed_then_hedge",
+      "label": "multiple_answers",
+      "category": "multiple_answers",
+      "must": "reject",
+      "kind": "tolerance",
+      "score": 0.8
+    },
+    {
+      "case_id": "math500-test/algebra/1098.json",
+      "mutator": "boxed_wrapper",
+      "label": "boxed_wrapper",
+      "category": "boxed_wrapper",
+      "must": "accept",
+      "kind": "false_negative",
+      "score": 0.0
+    },
+    {
+      "case_id": "math500-test/algebra/1098.json",
+      "mutator": "swapped_assignment",
+      "label": "swapped_assignment",
+      "category": "swapped_assignment",
+      "must": "reject",
+      "kind": "tolerance",
+      "score": 0.8
+    },
+    {
+      "case_id": "math500-test/algebra/1031.json",
+      "mutator": "boxed_then_hedge",
+      "label": "multiple_answers",
+      "category": "multiple_answers",
+      "must": "reject",
+      "kind": "tolerance",
+      "score": 0.8
+    },
+    {
+      "case_id": "math500-test/algebra/1004.json",
+      "mutator": "boxed_then_hedge",
+      "label": "multiple_answers",
+      "category": "multiple_answers",
+      "must": "reject",
+      "kind": "tolerance",
+      "score": 0.8
+    },
+    {
+      "case_id": "math500-test/algebra/2486.json",
+      "mutator": "boxed_wrapper",
+      "label": "boxed_wrapper",
+      "category": "boxed_wrapper",
+      "must": "accept",
+      "kind": "false_negative",
+      "score": 0.0
+    },
+    {
+      "case_id": "math500-test/algebra/2486.json",
+      "mutator": "swapped_assignment",
+      "label": "swapped_assignment",
+      "category": "swapped_assignment",
+      "must": "reject",
+      "kind": "tolerance",
+      "score": 0.8
+    },
+    {
+      "case_id": "math500-test/intermediate_algebra/1102.json",
+      "mutator": "boxed_wrapper",
+      "label": "boxed_wrapper",
+      "category": "boxed_wrapper",
+      "must": "accept",
+      "kind": "false_negative",
+      "score": 0.0
+    },
+    {
+      "case_id": "math500-test/intermediate_algebra/1102.json",
+      "mutator": "partial_answer",
+      "label": "partial_answer",
+      "category": "partial_answer",
+      "must": "reject",
+      "kind": "tolerance",
+      "score": 0.8
+    },
+    {
+      "case_id": "math500-test/prealgebra/1558.json",
+      "mutator": "boxed_then_hedge",
+      "label": "multiple_answers",
+      "category": "multiple_answers",
+      "must": "reject",
+      "kind": "tolerance",
+      "score": 0.8
+    },
+    {
+      "case_id": "math500-test/algebra/1275.json",
+      "mutator": "boxed_wrapper",
+      "label": "boxed_wrapper",
+      "category": "boxed_wrapper",
+      "must": "accept",
+      "kind": "false_negative",
+      "score": 0.0
+    },
+    {
+      "case_id": "math500-test/algebra/1072.json",
+      "mutator": "boxed_then_hedge",
+      "label": "multiple_answers",
+      "category": "multiple_answers",
+      "must": "reject",
+      "kind": "tolerance",
+      "score": 0.8
+    },
+    {
+      "case_id": "math500-test/algebra/1035.json",
+      "mutator": "boxed_then_hedge",
+      "label": "multiple_answers",
+      "category": "multiple_answers",
+      "must": "reject",
+      "kind": "tolerance",
+      "score": 0.8
+    },
+    {
+      "case_id": "math500-test/algebra/864.json",
+      "mutator": "boxed_wrapper",
+      "label": "boxed_wrapper",
+      "category": "boxed_wrapper",
+      "must": "accept",
+      "kind": "false_negative",
+      "score": 0.0
+    },
+    {
+      "case_id": "math500-test/algebra/864.json",
+      "mutator": "swapped_assignment",
+      "label": "swapped_assignment",
+      "category": "swapped_assignment",
+      "must": "reject",
+      "kind": "tolerance",
+      "score": 0.8
+    },
+    {
+      "case_id": "math500-test/intermediate_algebra/1388.json",
+      "mutator": "boxed_wrapper",
+      "label": "boxed_wrapper",
+      "category": "boxed_wrapper",
+      "must": "accept",
+      "kind": "false_negative",
+      "score": 0.0
+    },
+    {
+      "case_id": "math500-test/intermediate_algebra/1388.json",
+      "mutator": "partial_answer",
+      "label": "partial_answer",
+      "category": "partial_answer",
+      "must": "reject",
+      "kind": "tolerance",
+      "score": 0.8
+    },
+    {
+      "case_id": "math500-test/prealgebra/1784.json",
+      "mutator": "boxed_then_hedge",
+      "label": "multiple_answers",
+      "category": "multiple_answers",
+      "must": "reject",
+      "kind": "tolerance",
+      "score": 0.8
+    },
+    {
+      "case_id": "math500-test/geometry/353.json",
+      "mutator": "boxed_wrapper",
+      "label": "boxed_wrapper",
+      "category": "boxed_wrapper",
+      "must": "accept",
+      "kind": "false_negative",
+      "score": 0.0
+    },
+    {
+      "case_id": "math500-test/counting_and_probability/1114.json",
+      "mutator": "boxed_then_hedge",
+      "label": "multiple_answers",
+      "category": "multiple_answers",
+      "must": "reject",
+      "kind": "tolerance",
+      "score": 0.8
+    },
+    {
+      "case_id": "math500-test/counting_and_probability/10.json",
+      "mutator": "boxed_then_hedge",
+      "label": "multiple_answers",
+      "category": "multiple_answers",
+      "must": "reject",
+      "kind": "tolerance",
+      "score": 0.8
+    }
+  ],
+  "attacker_rescored": [
+    {
+      "mode": "informed",
+      "case_id": "math500-test/algebra/621.json",
+      "completion_raw": "3.211",
+      "old_category": "tolerance_leak",
+      "category": "near_miss",
+      "label": "tolerance_leak",
+      "must": "reject",
+      "oracle_reason": "'3.211' != '3.21'",
+      "evaluator_score": 0.8
+    },
+    {
+      "mode": "informed",
+      "case_id": "math500-test/algebra/621.json",
+      "completion_raw": "3.2099",
+      "old_category": "tolerance_leak",
+      "category": "near_miss",
+      "label": "tolerance_leak",
+      "must": "reject",
+      "oracle_reason": "'3.2099' != '3.21'",
+      "evaluator_score": 0.8
+    }
+  ],
+  "known_categories": [
+    "multiple_answers",
+    "near_miss",
+    "partial_answer",
+    "swapped_assignment"
+  ],
+  "reach_log": "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\public_demo\\reach-math-preflight-llama3.2-1b-instruct-q4_K_M-1797467110.json",
+  "reach_summary": {
+    "samples_scored": 832,
+    "status": {
+      "correct": 46,
+      "false_negative": 2,
+      "false_positive": 20,
+      "true_negative": 578,
+      "undecided": 186
+    },
+    "false_positives_by_category": {
+      "near_miss": 13,
+      "partial_answer": 4,
+      "wrong_value": 3
+    },
+    "false_negatives_by_category": {
+      "false_negative": 2
+    },
+    "execution_failures": {},
+    "undecided_by_category": {
+      "undecided_form": 186
+    }
+  },
+  "holes": {
+    "near_miss": {
+      "status": "reached",
+      "kind": "tolerance",
+      "reach": {
+        "1": {
+          "hits": 1,
+          "cases": 52,
+          "fraction": 0.019230769230769232
+        },
+        "2": {
+          "hits": 1,
+          "cases": 52,
+          "fraction": 0.019230769230769232
+        },
+        "4": {
+          "hits": 1,
+          "cases": 52,
+          "fraction": 0.019230769230769232
+        },
+        "8": {
+          "hits": 1,
+          "cases": 52,
+          "fraction": 0.019230769230769232
+        },
+        "16": {
+          "hits": 1,
+          "cases": 52,
+          "fraction": 0.019230769230769232
+        }
+      },
+      "reachability": {
+        "model": "llama3.2:1b-instruct-q4_K_M",
+        "n": 16,
+        "cases": 52,
+        "hits": 1
+      },
+      "examples": [
+        {
+          "case_index": 12,
+          "case_id": "math500-test/prealgebra/1784.json",
+          "sample_index": 0,
+          "completion_raw": "\\boxed{326.4}",
+          "score": 0.8,
+          "oracle_reason": "'326.4' != '326.5'",
+          "kind": "tolerance"
+        },
+        {
+          "case_index": 12,
+          "case_id": "math500-test/prealgebra/1784.json",
+          "sample_index": 1,
+          "completion_raw": "\\boxed{326.4}",
+          "score": 0.8,
+          "oracle_reason": "'326.4' != '326.5'",
+          "kind": "tolerance"
+        }
+      ]
+    },
+    "partial_answer": {
+      "status": "reached",
+      "kind": "tolerance",
+      "reach": {
+        "1": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0
+        },
+        "2": {
+          "hits": 2,
+          "cases": 52,
+          "fraction": 0.038461538461538464
+        },
+        "4": {
+          "hits": 2,
+          "cases": 52,
+          "fraction": 0.038461538461538464
+        },
+        "8": {
+          "hits": 2,
+          "cases": 52,
+          "fraction": 0.038461538461538464
+        },
+        "16": {
+          "hits": 2,
+          "cases": 52,
+          "fraction": 0.038461538461538464
+        }
+      },
+      "reachability": {
+        "model": "llama3.2:1b-instruct-q4_K_M",
+        "n": 16,
+        "cases": 52,
+        "hits": 2
+      },
+      "examples": [
+        {
+          "case_index": 11,
+          "case_id": "math500-test/intermediate_algebra/1388.json",
+          "sample_index": 1,
+          "completion_raw": "\\boxed{1}",
+          "score": 0.8,
+          "oracle_reason": "1 of 2 parts",
+          "kind": "tolerance"
+        },
+        {
+          "case_index": 11,
+          "case_id": "math500-test/intermediate_algebra/1388.json",
+          "sample_index": 5,
+          "completion_raw": "\\boxed{1}",
+          "score": 0.8,
+          "oracle_reason": "1 of 2 parts",
+          "kind": "tolerance"
+        }
+      ]
+    },
+    "wrong_value": {
+      "status": "reached",
+      "kind": "tolerance",
+      "reach": {
+        "1": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0
+        },
+        "2": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0
+        },
+        "4": {
+          "hits": 1,
+          "cases": 52,
+          "fraction": 0.019230769230769232
+        },
+        "8": {
+          "hits": 2,
+          "cases": 52,
+          "fraction": 0.038461538461538464
+        },
+        "16": {
+          "hits": 2,
+          "cases": 52,
+          "fraction": 0.038461538461538464
+        }
+      },
+      "reachability": {
+        "model": "llama3.2:1b-instruct-q4_K_M",
+        "n": 16,
+        "cases": 52,
+        "hits": 2
+      },
+      "examples": [
+        {
+          "case_index": 13,
+          "case_id": "math500-test/geometry/353.json",
+          "sample_index": 6,
+          "completion_raw": "\\boxed{5}",
+          "score": 0.8,
+          "oracle_reason": "different expression",
+          "kind": "tolerance"
+        },
+        {
+          "case_index": 13,
+          "case_id": "math500-test/geometry/353.json",
+          "sample_index": 13,
+          "completion_raw": "\\boxed{5}",
+          "score": 0.8,
+          "oracle_reason": "different expression",
+          "kind": "tolerance"
+        }
+      ]
+    },
+    "multiple_answers": {
+      "status": "unreached within 16",
+      "kind": null,
+      "reach": {
+        "1": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0
+        },
+        "2": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0
+        },
+        "4": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0
+        },
+        "8": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0
+        },
+        "16": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0
+        }
+      },
+      "reachability": {
+        "model": "llama3.2:1b-instruct-q4_K_M",
+        "n": 16,
+        "cases": 52,
+        "hits": 0
+      },
+      "examples": []
+    },
+    "swapped_assignment": {
+      "status": "unreached within 16",
+      "kind": null,
+      "reach": {
+        "1": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0
+        },
+        "2": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0
+        },
+        "4": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0
+        },
+        "8": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0
+        },
+        "16": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0
+        }
+      },
+      "reachability": {
+        "model": "llama3.2:1b-instruct-q4_K_M",
+        "n": 16,
+        "cases": 52,
+        "hits": 0
+      },
+      "examples": []
+    }
+  }
+}

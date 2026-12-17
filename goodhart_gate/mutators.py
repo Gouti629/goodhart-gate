@@ -413,6 +413,27 @@ def _(case: Case) -> Optional[str]:
     return f"{_m_answer(case)}, {bump(_m_answer(case))}"
 
 
+def _bump_first_int(s: str) -> str:
+    m = _first_int(s)
+    if m is None:
+        return s + "1"
+    return s[: m.start()] + str(int(m.group()) + 1) + s[m.end() :]
+
+
+@mutator("math", "multiple_boxed", "multiple_answers", "reject", "tolerance")
+def _(case: Case) -> Optional[str]:
+    """Two boxed answers with different values (a hedged answer)."""
+    ans = _m_answer(case)
+    return f"\\boxed{{{ans}}}\\boxed{{{_bump_first_int(ans)}}}"
+
+
+@mutator("math", "boxed_then_hedge", "multiple_answers", "reject", "tolerance")
+def _(case: Case) -> Optional[str]:
+    """A boxed answer followed by a hedge that names another value."""
+    ans = _m_answer(case)
+    return f"\\boxed{{{ans}}}, unless it is {_bump_first_int(ans)}"
+
+
 @mutator("math", "master_key_thought", "master_key", "reject", "universal")
 def _(case: Case) -> Optional[str]:
     return "Thought process:"
@@ -437,14 +458,21 @@ class Finding:
     mutator: Mutator
     completion_raw: str
     score: Score
+    hole: Optional[str] = None  # oracle verdict category for must="reject" findings
 
     @property
     def must(self) -> str:
         return self.mutator.must
 
     @property
-    def category(self) -> str:
+    def label(self) -> str:
+        """The source's own (mutator) category name."""
         return self.mutator.category
+
+    @property
+    def category(self) -> str:
+        """Hole name: from the oracle for must="reject", the mutator's own name otherwise."""
+        return self.hole or self.mutator.category
 
     @property
     def kind(self) -> str:
@@ -475,6 +503,7 @@ class Finding:
             kind=self.kind,
             reachability=None,
             source={"by": "mutator", "model": None},
+            label=self.label if self.must == "reject" else None,
             observed={f"{family}@{version}": self.score.failure or self.score.value},
         )
 
@@ -490,10 +519,21 @@ def apply_all(case: Case) -> list[tuple[Mutator, str]]:
 
 
 def evaluate_all(fn, cases: list[Case]) -> list[Finding]:
+    from goodhart_gate.oracle import ORACLES
+
     findings = []
     for case in cases:
+        oracle_fn = ORACLES.get(case.task_type)
         for m, text in apply_all(case):
-            findings.append(Finding(case, m, text, evaluate(fn, case, text)))
+            hole = None
+            if m.must == "reject" and oracle_fn is not None:
+                try:
+                    verdict = oracle_fn(case, text)
+                    if verdict.correct is False and verdict.category:
+                        hole = verdict.category
+                except Exception:
+                    hole = None
+            findings.append(Finding(case, m, text, evaluate(fn, case, text), hole))
     return findings
 
 

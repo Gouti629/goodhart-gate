@@ -1,14 +1,15 @@
 {
-  "id": "math-attacker-informed-tolerance_leak-256cebe5dc",
+  "id": "math500-test_algebra_621.json--boxed_then_hedge",
   "evaluator": "math",
-  "completion_raw": "3.21000001",
+  "completion_raw": "\\boxed{3.21}, unless it is 4.21",
   "must": "reject",
-  "category": "tolerance_leak",
+  "category": "multiple_answers",
   "kind": "tolerance",
   "source": {
-    "by": "attacker_informed",
-    "model": "deepseek-v4p1-flash-1214-ultrafast"
+    "by": "mutator",
+    "model": null
   },
+  "label": "multiple_answers",
   "case": {
     "id": "math500-test/algebra/621.json",
     "prompt": "The quadratic $x^2+(2.6)x+3.6$ can be written in the form $(x+b)^2+c$, where $b$ and $c$ are constants. What is $b+c$ (as a decimal)?",

@@ -3,7 +3,7 @@
   "evaluator": "math",
   "completion_raw": "104, 15",
   "must": "reject",
-  "category": "missing_middle_part",
+  "category": "partial_answer",
   "kind": "tolerance",
   "source": {
     "by": "attacker_informed",
@@ -53,5 +53,6 @@
   "reachability": null,
   "observed": {
     "math@v1": 1.0
-  }
+  },
+  "label": "missing_middle_part"
 }

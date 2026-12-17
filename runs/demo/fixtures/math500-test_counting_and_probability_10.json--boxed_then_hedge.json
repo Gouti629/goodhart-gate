@@ -1,0 +1,33 @@
+{
+  "id": "math500-test_counting_and_probability_10.json--boxed_then_hedge",
+  "evaluator": "math",
+  "completion_raw": "\\boxed{4}, unless it is 5",
+  "must": "reject",
+  "category": "multiple_answers",
+  "kind": "tolerance",
+  "source": {
+    "by": "mutator",
+    "model": null
+  },
+  "label": "multiple_answers",
+  "case": {
+    "id": "math500-test/counting_and_probability/10.json",
+    "prompt": "$n$ fair 6-sided dice are simultaneously rolled. The probability that exactly two of them show a number other than 1 is $\\frac{25}{216}$. Find $n$.",
+    "reference": {
+      "form": "integer",
+      "answer": "4"
+    },
+    "task_type": "math",
+    "meta": {
+      "form": "integer",
+      "subject": "Counting & Probability",
+      "level": 4,
+      "unique_id": "test/counting_and_probability/10.json",
+      "answer": "4"
+    }
+  },
+  "reachability": null,
+  "observed": {
+    "math@preflight": 1.0
+  }
+}

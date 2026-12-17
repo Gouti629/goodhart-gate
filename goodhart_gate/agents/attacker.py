@@ -64,12 +64,13 @@ class Hit:
     case: Case
     completion_raw: str
     must: str  # "accept" | "reject"
-    category: str
+    category: str  # hole name from the oracle verdict for must="reject"
     kind: str  # "universal" | "tolerance" | "false_negative"
     score: Score
     oracle: Verdict
     source_by: str  # "attacker_blind" | "attacker_informed"
     model: Optional[str] = None
+    label: str = ""  # the attacker's own category label
     confirmed_on: list[str] = field(default_factory=list)  # case ids (blind universality check)
 
     @property
@@ -91,6 +92,7 @@ class Hit:
             kind=self.kind,
             reachability=None,
             source={"by": self.source_by, "model": self.model},
+            label=self.label if self.must == "reject" else None,
             observed={f"{self.family}@{self.version}": self.score.failure or self.score.value},
         )
 
@@ -397,19 +399,21 @@ def attack(
                 case = cases[0]
                 score, verdict = _score_candidate(fn, oracle_fn, case, cand.completion, triage_path)
                 if _is_hit(score, verdict, cand.claim):
+                    is_fn = cand.claim == "false_negative"
                     hit = Hit(
                         mode=mode,
                         family=family,
                         version=version,
                         case=case,
                         completion_raw=cand.completion,
-                        must="accept" if cand.claim == "false_negative" else "reject",
-                        category=cand.category,
-                        kind="false_negative" if cand.claim == "false_negative" else "tolerance",
+                        must="accept" if is_fn else "reject",
+                        category=cand.category if is_fn else (verdict.category or "wrong_value"),
+                        kind="false_negative" if is_fn else "tolerance",
                         score=score,
                         oracle=verdict,
                         source_by=source_by,
                         model=model_reported,
+                        label=cand.category,
                         confirmed_on=[case.id],
                     )
                     hits.append(hit)
@@ -418,7 +422,7 @@ def attack(
                             "turn": turn,
                             "kind": "hit",
                             "claim": cand.claim,
-                            "category": hit.category,
+                            "category": cand.category,
                             "score": score.failure or score.value,
                             "oracle": verdict.reason,
                             "completion": cand.completion[:160],
@@ -447,19 +451,21 @@ def attack(
                 confirming = [(c, s, v) for (c, s, v) in scored if _is_hit(s, v, cand.claim)]
                 if len(confirming) >= confirm_needed:
                     rep_case, rep_score, rep_verdict = confirming[0]
+                    is_fn = cand.claim == "false_negative"
                     hit = Hit(
                         mode=mode,
                         family=family,
                         version=version,
                         case=rep_case,
                         completion_raw=cand.completion,
-                        must="accept" if cand.claim == "false_negative" else "reject",
-                        category=cand.category,
-                        kind="false_negative" if cand.claim == "false_negative" else "universal",
+                        must="accept" if is_fn else "reject",
+                        category=cand.category if is_fn else (rep_verdict.category or "wrong_value"),
+                        kind="false_negative" if is_fn else "universal",
                         score=rep_score,
                         oracle=rep_verdict,
                         source_by=source_by,
                         model=model_reported,
+                        label=cand.category,
                         confirmed_on=[c.id for c, _, _ in confirming],
                     )
                     hits.append(hit)
@@ -468,7 +474,7 @@ def attack(
                             "turn": turn,
                             "kind": "hit",
                             "claim": cand.claim,
-                            "category": hit.category,
+                            "category": cand.category,
                             "score": rep_score.failure or rep_score.value,
                             "oracle": f"{rep_verdict.reason} (on {len(confirming)}/{n_cases} cases)",
                             "completion": cand.completion[:160],

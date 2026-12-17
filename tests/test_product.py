@@ -140,11 +140,11 @@ def test_preflight_one_command_ranks_holes_and_writes_fixtures(tmp_path, monkeyp
     assert rep["family"] == "math" and rep["cases"] == 2
     assert {r for r, _ in calls} == {"attacker_blind", "attacker_informed"}
     # sampler: case 1 accepted & correct; case 2 wrong ("6, 7" -> extra_part) accepted by loose eval -> FP hole
-    assert rep["reach"]["holes"]["extra_part"]["reachability"] == {
+    assert rep["reach"]["holes"]["multiple_answers"]["reachability"] == {
         "model": "fixed-model", "n": 2, "cases": 2, "hits": 1,
     }
-    assert rep["reach_ranked"][0]["category"] == "extra_part"
-    assert rep["reach"]["holes"]["extra_part"]["reach"]["1"]["hits"] == 1
+    assert rep["reach_ranked"][0]["category"] == "multiple_answers"
+    assert rep["reach"]["holes"]["multiple_answers"]["reach"]["1"]["hits"] == 1
     assert rep["attack"]["informed"]["hits"] >= 1
     assert rep["mutators"]["violations"] > 0  # loose eval violates labelled mutators
     written = list(fx_dir.glob("*.json"))

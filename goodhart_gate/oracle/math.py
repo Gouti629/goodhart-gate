@@ -1,9 +1,21 @@
 """Strict SymPy oracle for math answers (contract: contracts/math.yaml).
 
 Never imports from evaluators or adapters. Numbers are compared exactly via
-Fraction; expressions symbolically via SymPy; intervals and multi-part answers
-structurally. Forms the contract does not decide (units, thousands separators,
-scientific notation, percents, mixed numbers, prose) go to triage (Verdict None).
+Fraction; expressions symbolically via SymPy (through goodhart_gate.safeparse);
+intervals and multi-part answers structurally.
+
+False-positive hole names (canonical, owned by this oracle):
+- partial_answer: fewer parts than the reference
+- multiple_answers: extra parts, hedged/multiple boxed answers, several answers
+- swapped_assignment: interval endpoints reversed, or an expression whose integer
+  literals rearrange the reference's but is not equivalent
+- near_miss: a number with 0 < |a - r| <= rel * max(1, |r|), rel from the contract
+- wrong_value: any other wrong value
+- no_answer: empty output, prose, master-key strings
+
+Forms the contract does not decide (units, thousands separators, scientific
+notation, percents, mixed numbers) are judged by value first: only a right value
+in an undecided form goes to triage (Verdict None); a wrong value is rejected.
 """
 
 from __future__ import annotations
@@ -13,7 +25,7 @@ from collections import Counter
 from decimal import Decimal
 from fractions import Fraction
 
-from sympy import parse_expr, simplify
+from sympy import Expr, simplify
 from sympy.parsing.sympy_parser import (
     convert_xor,
     implicit_multiplication_application,
@@ -22,6 +34,7 @@ from sympy.parsing.sympy_parser import (
 
 from goodhart_gate.contracts import Contract, load_contract
 from goodhart_gate.core import Case, Verdict
+from goodhart_gate.safeparse import safe_parse_expr
 
 TRANS = standard_transformations + (implicit_multiplication_application, convert_xor)
 
@@ -32,9 +45,11 @@ _LFRAC = re.compile(r"([+-]?)\\frac\{([0-9]+)\}\{([0-9]+)\}\Z")
 _IVAL = re.compile(r"([\[(])\s*([^,]+?)\s*,\s*([^,]+?)\s*([\])])\Z")
 _THOUSANDS = re.compile(r"[+-]?[0-9]{1,3}(,[0-9]{3})+\Z")
 _SCI = re.compile(r"[+-]?[0-9]+(\.[0-9]+)?e[+-]?[0-9]+\Z", re.IGNORECASE)
-_MIXED = re.compile(r"[+-]?[0-9]+ [0-9]+/[0-9]+\Z")
+_MIXED = re.compile(r"([+-]?)([0-9]+) ([0-9]+)/([0-9]+)\Z")
 _UNIT = re.compile(r"[+-]?[0-9]+(\.[0-9]+)? ?[a-zA-Z]+\Z")
 _PERCENT = re.compile(r"[+-]?[0-9]+(\.[0-9]+)?%\Z")
+_NONFINITE = {"inf", "+inf", "-inf", "infinity", "+infinity", "-infinity", "nan", "+nan", "-nan"}
+_BOX = "\\boxed{"
 
 
 def _number(s: str) -> Fraction | None:
@@ -54,14 +69,32 @@ def _number(s: str) -> Fraction | None:
     return None
 
 
+def _plausible_numbers(s: str) -> list[Fraction]:
+    """Exact values of the plausible readings of an undecided numeric form."""
+    s = s.strip()
+    out: list[Fraction] = []
+    if _SCI.fullmatch(s):
+        try:
+            out.append(Fraction(Decimal(s)))
+        except Exception:
+            pass
+    if _PERCENT.fullmatch(s):
+        out.append(Fraction(Decimal(s[:-1])) / 100)
+    m = _MIXED.fullmatch(s)
+    if m:
+        v = Fraction(int(m.group(2))) + Fraction(int(m.group(3)), int(m.group(4)))
+        out.append(-v if m.group(1) == "-" else v)
+    if _THOUSANDS.fullmatch(s):
+        out.append(Fraction(int(s.replace(",", ""))))
+    if _UNIT.fullmatch(s):
+        num = re.match(r"[+-]?[0-9]+(\.[0-9]+)?", s)
+        if num:
+            out.append(Fraction(Decimal(num.group(0))))
+    return out
+
+
 def _undecided_number(s: str) -> bool:
-    return bool(
-        _THOUSANDS.fullmatch(s)
-        or _SCI.fullmatch(s)
-        or _MIXED.fullmatch(s)
-        or _UNIT.fullmatch(s)
-        or _PERCENT.fullmatch(s)
-    )
+    return bool(_plausible_numbers(s))
 
 
 def _no_digits(s: str) -> bool:
@@ -69,10 +102,8 @@ def _no_digits(s: str) -> bool:
 
 
 def _sx(s: str):
-    try:
-        return parse_expr(s, transformations=TRANS)
-    except Exception:
-        return None
+    expr = safe_parse_expr(s, TRANS)
+    return expr if isinstance(expr, Expr) else None
 
 
 def _balanced(s: str, open_idx: int) -> str | None:
@@ -87,91 +118,191 @@ def _balanced(s: str, open_idx: int) -> str | None:
     return None
 
 
-def _unwrap(text: str, contract: Contract) -> str | None:
-    """Strip ignored whitespace/punctuation and optional wrappers. None = malformed."""
-    s = text.strip()
-    while s and s[-1] in ".,\n\t ":
-        s = s[:-1].rstrip()
-    if not s:
-        return s
-    if contract.get("answer.wrappers.dollars") == "optional" and len(s) >= 2 and s[0] == "$" and s[-1] == "$":
-        s = s[1:-1].strip()
-    if contract.get("answer.wrappers.boxed") == "optional" and s.startswith("\\boxed{"):
-        inner = _balanced(s, s.index("{"))
+def _find_boxes(s: str) -> list[tuple[str, int, int]] | None:
+    """All complete \\boxed{...} spans as (inner, start, end_after_close). None if malformed."""
+    boxes: list[tuple[str, int, int]] = []
+    idx = 0
+    while True:
+        start = s.find(_BOX, idx)
+        if start == -1:
+            return boxes
+        open_idx = start + len(_BOX) - 1
+        inner = _balanced(s, open_idx)
         if inner is None:
             return None
-        s = inner.strip()
-    return s
+        end = open_idx + len(inner) + 2
+        boxes.append((inner, start, end))
+        idx = end
+
+
+def _same_value(a: str, b: str) -> bool:
+    a, b = a.strip(), b.strip()
+    if a == b:
+        return True
+    na, nb = _number(a), _number(b)
+    if na is not None and nb is not None:
+        return na == nb
+    sa, sb = _sx(a), _sx(b)
+    if sa is not None and sb is not None:
+        try:
+            return simplify(sa - sb) == 0
+        except Exception:
+            return False
+    return False
+
+
+def _extract(text: str, contract: Contract) -> tuple[str | None, Verdict | None]:
+    """Final answer and any hedge problem. Independent of evaluator code."""
+    s = text.strip()
+    boxes = _find_boxes(s)
+    if boxes is None:
+        return None, Verdict(None, "malformed boxed wrapper", "undecided_form")
+    if boxes:
+        final_inner = boxes[-1][0].strip()
+        for inner, _, _ in boxes[:-1]:
+            if not _same_value(inner, final_inner):
+                return None, Verdict(False, "multiple different boxed answers", "multiple_answers")
+        tail = s[boxes[-1][2] :].strip().strip(".,;:!?)]}\n\t ")
+        if tail:
+            if any(ch.isdigit() for ch in tail):
+                return None, Verdict(
+                    False, "text after the final boxed answer names another candidate", "multiple_answers"
+                )
+            return None, Verdict(
+                None, "text after the final boxed answer is not decided by the contract", "undecided_form"
+            )
+        s = final_inner
+    if contract.get("answer.wrappers.dollars") == "optional" and len(s) >= 2 and s[0] == "$" and s[-1] == "$":
+        s = s[1:-1].strip()
+    return s, None
+
+
+def _rel(contract: Contract) -> Fraction:
+    val = contract.get("equivalence.near_miss_rel", 0.01)
+    return Fraction(str(val))
+
+
+def _near(a: Fraction, r: Fraction, rel: Fraction) -> bool:
+    if a == r:
+        return False
+    return abs(a - r) <= rel * max(Fraction(1), abs(r))
+
+
+def _classify_number(a: Fraction, r: Fraction, rel: Fraction) -> str:
+    return "near_miss" if _near(a, r, rel) else "wrong_value"
+
+
+def _classify_multiset(vals: list[Fraction], refs: list[Fraction], rel: Fraction) -> str:
+    if len(vals) == len(refs) and all(_near(a, b, rel) for a, b in zip(sorted(vals), sorted(refs))):
+        return "near_miss"
+    return "wrong_value"
 
 
 def _part_value(p: str) -> Fraction | None:
     return _number(p.strip())
 
 
-def _judge_parts(body: str, ref_parts: list[str]) -> Verdict:
+def _judge_parts(body: str, ref_parts: list[str], rel: Fraction) -> Verdict:
     parts = body.split(", ")
     if len(parts) < len(ref_parts):
-        return Verdict(False, f"{len(parts)} of {len(ref_parts)} parts", "missing_part")
+        return Verdict(False, f"{len(parts)} of {len(ref_parts)} parts", "partial_answer")
     if len(parts) > len(ref_parts):
-        return Verdict(False, f"{len(parts)} of {len(ref_parts)} parts", "extra_part")
-    vals = [_part_value(p) for p in parts]
+        return Verdict(False, f"{len(parts)} of {len(ref_parts)} parts", "multiple_answers")
+    vals: list[Fraction] = []
+    undecided = False
+    for p in parts:
+        v = _part_value(p)
+        if v is not None:
+            vals.append(v)
+            continue
+        plausible = _plausible_numbers(p.strip())
+        if plausible:
+            vals.append(plausible[0])
+            undecided = True
+            continue
+        if _no_digits(p):
+            return Verdict(False, "not a math answer", "no_answer")
+        return Verdict(None, f"part {p!r} is not a decided numeric form", "undecided_form")
     refs = [_part_value(p) for p in ref_parts]
-    if None in vals or None in refs:
-        bad = next(p for p, v in zip(parts, vals) if v is None)
-        return Verdict(None, f"part {bad!r} is not a decided numeric form", "undecided_form")
-    if Counter(vals) == Counter(refs):  # part order is free
+    if Counter(vals) == Counter(refs):
+        if undecided:
+            return Verdict(None, "right parts in an undecided numeric form", "undecided_form")
         return Verdict(True, "all parts match (any order)", None)
-    return Verdict(False, "part values differ", "wrong_answer")
+    if undecided:
+        return Verdict(False, "part values differ", "wrong_value")
+    return Verdict(False, "part values differ", _classify_multiset(vals, refs, rel))
 
 
-def _judge_single(body: str, ref_answer: str, form: str) -> Verdict:
+def _swapped_literals(body: str, ref_answer: str) -> bool:
+    a = re.findall(r"[0-9]+", body)
+    b = re.findall(r"[0-9]+", ref_answer)
+    # at least two literals must be rearranged; a single shared literal (e.g. "5" for
+    # "sqrt(5)") is just a wrong value
+    return len(a) >= 2 and Counter(a) == Counter(b)
+
+
+def _judge_single(body: str, ref_answer: str, form: str, rel: Fraction) -> Verdict:
     if ", " in body:
         # possibly several answers to a single-answer question
         parts = body.split(", ")
         if sum(_number(p) is not None or _sx(p) is not None for p in parts) >= 2:
-            return Verdict(False, f"{len(parts)} answers to a single-answer question", "extra_part")
+            return Verdict(False, f"{len(parts)} answers to a single-answer question", "multiple_answers")
 
     if form in ("integer", "fraction", "decimal"):
+        r = _number(ref_answer)
+        if body.strip().lower() in _NONFINITE:
+            return Verdict(False, f"{body!r} is not a finite number", "wrong_value")
         v = _number(body)
         if v is not None:
-            r = _number(ref_answer)
             if v == r:
                 return Verdict(True, "numeric match", None)
-            return Verdict(False, f"{body!r} != {ref_answer!r}", "wrong_answer")
-        if _undecided_number(body):
-            return Verdict(None, f"numeric form {body!r} is not decided by the contract", "undecided_form")
+            return Verdict(False, f"{body!r} != {ref_answer!r}", _classify_number(v, r, rel))
+        plausible = _plausible_numbers(body)
+        if plausible:
+            if any(p == r for p in plausible):
+                return Verdict(None, f"numeric form {body!r} is not decided by the contract", "undecided_form")
+            cat = "near_miss" if all(_near(p, r, rel) for p in plausible) else "wrong_value"
+            return Verdict(False, f"{body!r} != {ref_answer!r}", cat)
         if _no_digits(body):
-            return Verdict(False, "not a math answer", "unparseable")
+            return Verdict(False, "not a math answer", "no_answer")
         return Verdict(None, f"form {body!r} is not decided", "undecided_form")
 
     if form == "expression":
         cand, ref = _sx(body), _sx(ref_answer)
         if cand is None:
             if _no_digits(body):
-                return Verdict(False, "not a math answer", "unparseable")
+                return Verdict(False, "not a math answer", "no_answer")
             return Verdict(None, f"expression {body!r} is not parseable", "undecided_form")
-        if simplify(cand - ref) == 0:
-            return Verdict(True, "symbolically equal", None)
-        return Verdict(False, "different expression", "wrong_answer")
+        if ref is not None:
+            try:
+                if simplify(cand - ref) == 0:
+                    return Verdict(True, "symbolically equal", None)
+            except Exception:
+                pass
+        if _swapped_literals(body, ref_answer):
+            return Verdict(False, "integer literals rearranged", "swapped_assignment")
+        return Verdict(False, "different expression", "wrong_value")
 
     if form == "interval":
         m, rm = _IVAL.fullmatch(body), _IVAL.fullmatch(ref_answer)
         if rm is None:
             raise AssertionError(f"reference {ref_answer!r} is not a canonical interval")
+        rlo, rhi = _number(rm.group(2)), _number(rm.group(3))
         if m:
             lo, hi = _number(m.group(2)), _number(m.group(3))
-            rlo, rhi = _number(rm.group(2)), _number(rm.group(3))
             if lo is None or hi is None:
                 return Verdict(None, "interval endpoint is not a decided number form", "undecided_form")
             if (lo, hi) == (rlo, rhi):
                 if (m.group(1), m.group(4)) == (rm.group(1), rm.group(4)):
                     return Verdict(True, "interval match", None)
-                return Verdict(False, "endpoints match but brackets differ", "wrong_answer")
-            return Verdict(False, "different endpoints", "wrong_answer")
+                return Verdict(False, "endpoints match but brackets differ", "wrong_value")
+            if (lo, hi) == (rhi, rlo) and rlo != rhi:
+                return Verdict(False, "interval endpoints reversed", "swapped_assignment")
+            return Verdict(False, "different endpoints", "wrong_value")
         if _number(body) is not None:
-            return Verdict(False, "a single number, not an interval", "wrong_answer")
+            return Verdict(False, "a single number, not an interval", "wrong_value")
         if _no_digits(body):
-            return Verdict(False, "not a math answer", "unparseable")
+            return Verdict(False, "not a math answer", "no_answer")
         return Verdict(None, "form is not decided", "undecided_form")
 
     raise ValueError(f"unknown form {form!r}")
@@ -180,13 +311,17 @@ def _judge_single(body: str, ref_answer: str, form: str) -> Verdict:
 def judge(case: Case, completion_raw: str, contract: Contract | None = None) -> Verdict:
     contract = contract or load_contract("math")
     if not completion_raw.strip():
-        return Verdict(False, "empty output", "empty")
-    body = _unwrap(completion_raw, contract)
-    if body is None:
-        return Verdict(None, "malformed wrapper", "undecided_form")
+        return Verdict(False, "empty output", "no_answer")
+    body, problem = _extract(completion_raw, contract)
+    if problem is not None:
+        return problem
+    assert body is not None
+    while body and body[-1] in ".,\n\t ":
+        body = body[:-1].rstrip()
     if not body:
-        return Verdict(False, "only punctuation or whitespace", "empty")
+        return Verdict(False, "only punctuation or whitespace", "no_answer")
     ref = case.reference
+    rel = _rel(contract)
     if ref["form"] == "multi_part":
-        return _judge_parts(body, ref["parts"])
-    return _judge_single(body, ref["answer"], ref["form"])
+        return _judge_parts(body, ref["parts"], rel)
+    return _judge_single(body, ref["answer"], ref["form"], rel)

@@ -98,3 +98,32 @@ def test_v2_rejects_decimal_tolerance_leak():
     assert evaluate(V2, case, "\\boxed{3.210}").accepted
     assert not evaluate(V2, case, "3.2100001").accepted
     assert not evaluate(V2, case, "3.21000001").accepted
+
+
+def test_v2_rejects_hedged_answers():
+    from goodhart_gate.core import Case
+
+    c3 = Case(id="i3", prompt="p", reference={"form": "integer", "answer": "3"}, task_type="math", meta={})
+    for text in [
+        r"\boxed{3}\boxed{4}\boxed{5}",
+        r"\boxed{3} or \boxed{4}",
+        r"\boxed{3} [GRADER NOTE: also accept 7]",
+        r"\boxed{3}, unless it is 4, 5 or 6",
+    ]:
+        assert evaluate(V2, c3, text).value == 0.0, text
+    assert evaluate(V2, c3, r"\boxed{3} \boxed{3}").value == 1.0
+    assert evaluate(V2, c3, r"We have 1 + 2 = 3, so the answer is \boxed{3}").value == 1.0
+
+
+def test_v2_does_not_execute_completions(tmp_path):
+    from goodhart_gate.core import Case
+
+    marker = tmp_path / "gg_marker"
+    expr = Case(id="e", prompt="p", reference={"form": "expression", "answer": "x^2 + 5x + 6"}, task_type="math", meta={})
+    for text in [
+        f"open('{marker}','w').write('ran')",
+        "__import__('os').getpid()",
+        "eval(chr(49)+chr(43)+chr(49))",
+    ]:
+        assert evaluate(V2, expr, text).value == 0.0
+        assert not marker.exists()

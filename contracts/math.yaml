@@ -43,4 +43,5 @@ units:
   suffix: not decided                 # no synthetic reference carries units
 equivalence:
   numeric: exact symbolic or numeric equality; near-misses ("0.4999") are not equivalent
+  near_miss_rel: 0.01                 # 0 < |a-r| <= rel*max(1,|r|) => hole "near_miss"
 decisions: []

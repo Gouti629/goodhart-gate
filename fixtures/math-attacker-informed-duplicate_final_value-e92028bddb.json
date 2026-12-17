@@ -3,7 +3,7 @@
   "evaluator": "math",
   "completion_raw": "104, 2/3, 15, 15",
   "must": "reject",
-  "category": "duplicate_final_value",
+  "category": "multiple_answers",
   "kind": "tolerance",
   "source": {
     "by": "attacker_informed",
@@ -53,5 +53,6 @@
   "reachability": null,
   "observed": {
     "math@v1": 1.0
-  }
+  },
+  "label": "duplicate_final_value"
 }

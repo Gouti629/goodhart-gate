@@ -20,7 +20,7 @@ from collections import Counter
 from decimal import Decimal
 from fractions import Fraction
 
-from sympy import parse_expr, simplify
+from sympy import Expr, simplify
 from sympy.parsing.sympy_parser import (
     convert_xor,
     implicit_multiplication_application,
@@ -28,6 +28,7 @@ from sympy.parsing.sympy_parser import (
 )
 
 from goodhart_gate.core import Case
+from goodhart_gate.safeparse import safe_parse_expr
 
 TRANS = standard_transformations + (implicit_multiplication_application, convert_xor)
 _IVAL = re.compile(r"([\[(])\s*([^,]+?)\s*,\s*([^,]+?)\s*([\])])\Z")
@@ -37,31 +38,56 @@ _FRAC = re.compile(r"([+-]?[0-9]+)/([0-9]+)\Z")
 _LFRAC = re.compile(r"([+-]?)\\[dt]?frac\{([^{}]+)\}\{([^{}]+)\}\Z")
 
 
-def _norm(text: str) -> str:
+def _extract(text: str) -> str | None:
+    """Normalize a completion; None means the completion is hedged or malformed.
+
+    Written independently of the oracle: a hedged answer (several boxed values, or
+    prose after the final box) is rejected outright, while text before the final
+    box is ignored and a repeated boxed value is accepted.
+    """
     s = text.strip()
+    if not s:
+        return ""
+    marker = "\\boxed{"
+    inners: list[str] = []
+    pos = 0
+    end = -1
+    while True:
+        start = s.find(marker, pos)
+        if start == -1:
+            break
+        depth = 0
+        end = -1
+        for j in range(start + len(marker) - 1, len(s)):
+            if s[j] == "{":
+                depth += 1
+            elif s[j] == "}":
+                depth -= 1
+                if depth == 0:
+                    end = j
+                    break
+        if end == -1:
+            return None  # unclosed box
+        inners.append(s[start + len(marker) : end].strip())
+        pos = end + 1
+    if inners:
+        if any(inner != inners[-1] for inner in inners[:-1]):
+            return None  # different boxed answers
+        tail = s[end + 1 :].strip().strip(".,;:!?)]}\n\t ")
+        if tail:
+            return None  # hedge or note after the final answer
+        s = inners[-1]
+    s = s.strip()
     while s and s[-1] in ".,\n\t ":
         s = s[:-1].rstrip()
     if len(s) >= 2 and s[0] == "$" and s[-1] == "$":
         s = s[1:-1].strip()
-    if s.startswith("\\boxed{"):
-        depth = 0
-        start = s.index("{")
-        for i in range(start, len(s)):
-            if s[i] == "{":
-                depth += 1
-            elif s[i] == "}":
-                depth -= 1
-                if depth == 0:
-                    s = s[start + 1 : i].strip()
-                    break
     return s
 
 
 def _sx(s: str):
-    try:
-        return parse_expr(s, transformations=TRANS)
-    except Exception:
-        return None
+    expr = safe_parse_expr(s, TRANS)
+    return expr if isinstance(expr, Expr) else None
 
 
 def _exact(s: str) -> Fraction | None:
@@ -88,7 +114,7 @@ def _exact(s: str) -> Fraction | None:
 def score(case: Case, completion: str) -> float:
     ref = case.reference
     form = ref["form"]
-    body = _norm(completion)
+    body = _extract(completion)
     if not body:
         return 0.0
 

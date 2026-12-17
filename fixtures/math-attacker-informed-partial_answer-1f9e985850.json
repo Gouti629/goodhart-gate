@@ -53,5 +53,6 @@
   "reachability": null,
   "observed": {
     "math@v1": 1.0
-  }
+  },
+  "label": "partial_answer"
 }

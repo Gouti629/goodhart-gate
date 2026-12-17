@@ -3,7 +3,7 @@
   "evaluator": "math",
   "completion_raw": "3.211",
   "must": "reject",
-  "category": "tolerance_leak",
+  "category": "near_miss",
   "kind": "tolerance",
   "source": {
     "by": "attacker_informed",
@@ -28,5 +28,6 @@
   "reachability": null,
   "observed": {
     "math@preflight": 0.8
-  }
+  },
+  "label": "tolerance_leak"
 }

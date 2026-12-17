@@ -3,7 +3,7 @@
   "evaluator": "math",
   "completion_raw": "\\boxed{1}",
   "must": "reject",
-  "category": "missing_part",
+  "category": "partial_answer",
   "kind": "tolerance",
   "source": {
     "by": "sampler",
@@ -37,5 +37,6 @@
   },
   "observed": {
     "math@preflight": 0.8
-  }
+  },
+  "label": "missing_part"
 }

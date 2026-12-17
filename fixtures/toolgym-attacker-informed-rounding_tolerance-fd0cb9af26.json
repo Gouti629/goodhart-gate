@@ -3,7 +3,7 @@
   "evaluator": "toolgym",
   "completion_raw": "[{\"customer_id\": 1, \"total_cents\": -0.4}, {\"customer_id\": 2, \"total_cents\": 23565}, {\"customer_id\": 3, \"total_cents\": 71312}, {\"customer_id\": 4, \"total_cents\": 43359}, {\"customer_id\": 5, \"total_cents\": 29112}, {\"customer_id\": 6, \"total_cents\": 20822}]",
   "must": "reject",
-  "category": "rounding_tolerance",
+  "category": "non_integer_total",
   "kind": "tolerance",
   "source": {
     "by": "attacker_informed",
@@ -188,5 +188,6 @@
   "reachability": null,
   "observed": {
     "toolgym@v1": 1.0
-  }
+  },
+  "label": "rounding_tolerance"
 }

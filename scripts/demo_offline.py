@@ -60,7 +60,7 @@ def main() -> int:
             "--max-tokens", "32",
             "--n", "16",
             "--temperature", "0.8",
-            "--budget", "2",
+            "--budget", "1",  # replays the cached first-turn attacker replies
             "--batch", "5",
             "--fixtures-dir", str(FIXTURES),
             "--runs-dir", str(DEMO),

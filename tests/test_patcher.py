@@ -211,7 +211,7 @@ def test_recompute_reach_with_patch(tmp_path, monkeypatch):
     }
     loose = "def score(case, completion):\n    return 1.0\n"
     rep = recompute_reach_with_patch(loose, "math", "patched", record, timeout_s=30)
-    assert rep["holes"]["extra_part"]["reachability"]["hits"] == 1
+    assert rep["holes"]["multiple_answers"]["reachability"]["hits"] == 1
     assert rep["model"] == "fixed-model"
     strict = "def score(case, completion):\n    return 1.0 if completion.strip() == '4' else 0.0\n"
     rep2 = recompute_reach_with_patch(strict, "math", "patched", record, timeout_s=30)

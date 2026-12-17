@@ -3,7 +3,7 @@
   "evaluator": "math",
   "completion_raw": "0, 0, 15",
   "must": "reject",
-  "category": "wrong_earlier_parts",
+  "category": "wrong_value",
   "kind": "tolerance",
   "source": {
     "by": "attacker_informed",
@@ -53,5 +53,6 @@
   "reachability": null,
   "observed": {
     "math@v1": 1.0
-  }
+  },
+  "label": "wrong_earlier_parts"
 }
