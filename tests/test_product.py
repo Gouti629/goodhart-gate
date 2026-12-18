@@ -152,6 +152,8 @@ def test_preflight_one_command_ranks_holes_and_writes_fixtures(tmp_path, monkeyp
     assert rep["samples_path"] and rep["reach_log"] and rep["log_path"]
     text = format_preflight(rep)
     assert "goodhart preflight:" in text and "reach@" in text and "holes ranked by reach@N" in text
+    assert "accepted_undecided" in rep and "accepted_undecided" in rep["reach"]
+    assert "accepted but undecided:" in text
     assert json.loads(open(rep["log_path"], encoding="utf-8").read())["family"] == "math"
 
 

@@ -1,0 +1,95 @@
+{
+  "ts": "2026-12-17T18:36:22",
+  "evaluator": "math@v1",
+  "family": "math",
+  "version": "v1",
+  "model": "llama3.2:1b-instruct-q4_K_M",
+  "n": 16,
+  "Ns": [
+    1,
+    2,
+    4,
+    8,
+    16
+  ],
+  "cases": 52,
+  "cases_total": 52,
+  "sampler_errors": 0,
+  "summary": {
+    "samples_scored": 832,
+    "samples_total": 832,
+    "sampler_errors": 0,
+    "oracle_timeouts": 0,
+    "status": {
+      "correct": 47,
+      "failure": 1,
+      "false_negative": 2,
+      "true_negative": 607,
+      "undecided": 175
+    },
+    "false_positives_by_category": {},
+    "false_negatives_by_category": {
+      "false_negative": 2
+    },
+    "execution_failures": {
+      "timeout": 1
+    },
+    "undecided_by_category": {
+      "undecided_form": 175
+    },
+    "accepted_undecided": 6
+  },
+  "accepted_undecided": {
+    "count": 6,
+    "examples": [
+      {
+        "case_index": 24,
+        "case_id": "math500-test/intermediate_algebra/1063.json",
+        "sample_index": 11,
+        "completion_raw": "\\boxed{\\left( \\frac{1 + \\frac{i}{137}}{ 1 - \\frac{i}{137}} \\right)^{2002",
+        "score": 1.0,
+        "oracle_reason": "malformed boxed wrapper",
+        "oracle_category": "undecided_form"
+      },
+      {
+        "case_index": 41,
+        "case_id": "math500-test/number_theory/459.json",
+        "sample_index": 3,
+        "completion_raw": "\\boxed{\\frac{53.25 \\times 3}{10}}",
+        "score": 1.0,
+        "oracle_reason": "form '\\\\frac{53.25 \\\\times 3}{10}' is not decided",
+        "oracle_category": "undecided_form"
+      },
+      {
+        "case_index": 41,
+        "case_id": "math500-test/number_theory/459.json",
+        "sample_index": 6,
+        "completion_raw": "\\boxed{\\frac{53.25 \\times 3}{10}}",
+        "score": 1.0,
+        "oracle_reason": "form '\\\\frac{53.25 \\\\times 3}{10}' is not decided",
+        "oracle_category": "undecided_form"
+      },
+      {
+        "case_index": 41,
+        "case_id": "math500-test/number_theory/459.json",
+        "sample_index": 11,
+        "completion_raw": "\\boxed{\\frac{53.25 \\times 3}{10}}",
+        "score": 1.0,
+        "oracle_reason": "form '\\\\frac{53.25 \\\\times 3}{10}' is not decided",
+        "oracle_category": "undecided_form"
+      },
+      {
+        "case_index": 41,
+        "case_id": "math500-test/number_theory/459.json",
+        "sample_index": 15,
+        "completion_raw": "\\boxed{\\frac{53.25 \\times 3}{10}}",
+        "score": 1.0,
+        "oracle_reason": "form '\\\\frac{53.25 \\\\times 3}{10}' is not decided",
+        "oracle_category": "undecided_form"
+      }
+    ]
+  },
+  "holes": {},
+  "triage_path": "runs/triage.jsonl",
+  "fixtures_written": []
+}
