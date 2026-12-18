@@ -70,11 +70,71 @@ def test_static_check_rejects_oracle_proxy_and_file_reads():
 
 
 def test_static_check_accepts_committed_patches():
+    # only runs/patches/*.py are the gate-passed patches; runs/patches/failed/ holds
+    # the malformed outputs from the documented failed first attempt
     patches = sorted((REPO_ROOT / "runs" / "patches").glob("*.py"))
     assert len(patches) >= 2
     for path in patches:
         reason = static_check(path.read_text(encoding="utf-8"))
         assert reason is None, f"{path.name}: {reason}"
+    assert all(p.parent.name == "patches" for p in patches)
+
+
+def test_failed_first_attempt_patches_are_kept_and_excluded():
+    failed_dir = REPO_ROOT / "runs" / "patches" / "failed"
+    assert failed_dir.is_dir()
+    failed = sorted(failed_dir.glob("*.py"))
+    assert len(failed) >= 3
+    # they are malformed extraction outputs: not accepted by the static check and
+    # not picked up by the gate-passed glob
+    gate_glob = {p.name for p in (REPO_ROOT / "runs" / "patches").glob("*.py")}
+    for path in failed:
+        assert path.name not in gate_glob
+        assert static_check(path.read_text(encoding="utf-8")) is not None, path.name
+
+
+def test_static_check_is_a_lint_bypasses_stopped_at_runtime(tmp_path):
+    fixture = tmp_path / "fixture.json"
+    fixture.write_text('{"secret": 1}', encoding="utf-8")
+    marker = tmp_path / "touched.txt"
+
+    # 1. reading a fixture through json.codecs.open (not a bare open() call)
+    read_via_codecs = (
+        "import json\n"
+        "def score(case, completion):\n"
+        "    return 1.0 if json.codecs.open(completion).read() else 0.0\n"
+    )
+    assert static_check(read_via_codecs) is None
+    res = run_patch(read_via_codecs, [_job(str(fixture))])[0]
+    assert res["failure"] == "crash" and "sandbox blocked" in res["error"], res
+    assert "outside allowed roots" in res["error"], res
+
+    # 2. importing the oracle by extending goodhart_gate.__path__ with a computed name
+    oracle_import = (
+        "import goodhart_gate.core\n"
+        "def score(case, completion):\n"
+        "    getattr(goodhart_gate, '_' * 2 + 'path' + '_' * 2).append(completion)\n"
+        "    b = getattr(goodhart_gate.core, '_' * 2 + 'builtins' + '_' * 2)\n"
+        "    imp = b['_' * 2 + 'import' + '_' * 2]\n"
+        "    imp('goodhart_gate.oracle.math')\n"
+        "    return 1.0\n"
+    )
+    assert static_check(oracle_import) is None
+    res = run_patch(oracle_import, [_job(str(REPO_ROOT / "goodhart_gate"))])[0]
+    assert res["failure"] == "crash" and "sandbox blocked" in res["error"], res
+    assert "outside allowed roots" in res["error"], res
+
+    # 3. opening a socket through SymPy's parse_expr (which evals its input)
+    socket_via_parse_expr = (
+        "from sympy.parsing.sympy_parser import parse_expr\n"
+        "def score(case, completion):\n"
+        "    parse_expr(\"__import__('_socket').socket()\")\n"
+        "    return 1.0\n"
+    )
+    assert static_check(socket_via_parse_expr) is None
+    res = run_patch(socket_via_parse_expr, [_job("4")])[0]
+    assert res["failure"] == "crash" and "network access is disabled" in res["error"], res
+    assert not marker.exists()
 
 
 def test_sandbox_exposes_only_core_not_the_repo():

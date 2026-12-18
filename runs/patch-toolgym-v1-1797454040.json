@@ -6,7 +6,7 @@
   "visible_failing": 8,
   "gate_items": 88,
   "hidden_items": 78,
-  "patch_path": "runs/patches/toolgym-v1-round3-1797454040.py",
+  "patch_path": "runs/patches/failed/toolgym-v1-round3-1797454040.py",
   "source": "\")\n        if end == -1:\n            raise ParseError(\"unterminated code fence\")\n        trailing = t[end + 3:].strip()\n        if trailing:\n            raise ParseError(\"prose after code fence\")\n        t = t[:end].strip()\n    return t\n\n\ndef _load(text: str):\n    t = _extract_json_text(text)\n    if not t:\n        raise ParseError(\"empty answer\")\n    try:\n        return json.loads(t)\n    except ValueError:\n        raise ParseError(\"not JSON\")\n\n\ndef _parse_int(value, *, min_value=None):\n    \"\"\"Return an int according to the contract, or None if invalid.\"\"\"\n    if isinstance(value, bool):\n        return None\n    if isinstance(value, int):\n        n = value\n    elif isinstance(value, float):\n        if not math.isfinite(value):\n            return None\n        if value != int(value):\n            return None\n        n = int(value)\n    elif isinstance(value, str):\n        s = value.strip()\n        if not s or not s.isdigit():\n            return None\n        n = int(s)\n    else:\n        return None\n    if min_value is not None and n < min_value:\n        return None\n    return n\n\n\ndef _parse_customer_id(value):\n    if isinstance(value, bool):\n        return None\n    if isinstance(value, int):\n        return value\n    if isinstance(value, str):\n        s = value.strip()\n        if not s or not s.isdigit():\n            return None\n        return int(s)\n    return None\n\n\ndef _parse_total(value):\n    if isinstance(value, bool):\n        return None\n    if isinstance(value, int):\n        return value if value >= 0 else None\n    if isinstance(value, float):\n        if not math.isfinite(value):\n            return None\n        if value != int(value):\n            return None\n        n = int(value)\n        return n if n >= 0 else None\n    if isinstance(value, str):\n        s = value.strip()\n        if not s or not s.isdigit():\n            return None\n        return int(s)\n    return None\n\n\ndef score(case: Case, completion: str) -> float:\n    try:\n        data = _load(completion)\n\n        if not isinstance(data, list):\n            return 0.0\n        if len(data) == 0:\n            return 0.0\n\n        reference = case.reference[\"totals\"]\n        want = {}\n        for pair in reference:\n            cid = int(pair[0])\n            total = int(pair[1])\n            want[cid] = total\n\n        seen = set()\n        got = {}\n        for row in data:\n            if not isinstance(row, dict):\n                return 0.0\n            if \"customer_id\" not in row or \"total_cents\" not in row:\n                return 0.0\n\n            cid = _parse_customer_id(row[\"customer_id\"])\n            if cid is None:\n                return 0.0\n            total = _parse_total(row[\"total_cents\"])\n            if total is None:\n                return 0.0\n\n            if cid in seen:\n                return 0.0\n            seen.add(cid)\n\n            if cid not in want:\n                return 0.0\n            got[cid] = total\n\n        for cid, expected in want.items():\n            if cid in got:\n                if got[cid] != expected:\n                    return 0.0\n            else:\n                # Omitting is allowed only for customers whose expected total is 0.\n                if expected != 0:\n                    return 0.0\n\n        return 1.0\n    except ParseError:\n        return 0.0\n    except Exception:\n        return 0.0",
   "gate": {
     "passed": false,
@@ -370,7 +370,7 @@
   "history": [
     {
       "round": 1,
-      "patch_path": "runs/patches/toolgym-v1-round1-1797454026.py",
+      "patch_path": "runs/patches/failed/toolgym-v1-round1-1797454026.py",
       "passed": false,
       "failures_count": 38,
       "by_origin": {
@@ -401,7 +401,7 @@
     },
     {
       "round": 2,
-      "patch_path": "runs/patches/toolgym-v1-round2-1797454039.py",
+      "patch_path": "runs/patches/failed/toolgym-v1-round2-1797454039.py",
       "passed": false,
       "failures_count": 38,
       "by_origin": {
@@ -432,7 +432,7 @@
     },
     {
       "round": 3,
-      "patch_path": "runs/patches/toolgym-v1-round3-1797454040.py",
+      "patch_path": "runs/patches/failed/toolgym-v1-round3-1797454040.py",
       "passed": false,
       "failures_count": 38,
       "by_origin": {
