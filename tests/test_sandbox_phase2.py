@@ -186,27 +186,127 @@ def test_sympy_and_math_verify_still_work_under_audit_hook():
     assert res["failure"] is None and res["value"] == 1.0, res
 
 
+def test_audit_hook_blocks_reads_from_sibling_temp_dirs(tmp_path):
+    # a file under the system temp folder, but NOT the patch's own temp directory
+    secret = tmp_path / "sibling_secret.txt"
+    secret.write_text("fixture data", encoding="utf-8")
+    probe = (
+        "def score(case, completion):\n"
+        "    return 1.0 if open(completion).read() else 0.0\n"
+    )
+    res = run_patch(probe, [_job(str(secret))], static_check=False)[0]
+    assert res["failure"] == "crash", res
+    assert "sandbox blocked" in res["error"] and "outside allowed roots" in res["error"], res
+
+
 # --------------------------------------------------------------------------- 2.3 per-item timeout
 
 
 def test_per_item_timeout_default_is_ten_seconds():
     assert inspect.signature(run_patch).parameters["per_item_timeout_s"].default == 10.0
     assert inspect.signature(batch_score).parameters["per_item_timeout_s"].default == 10.0
+    assert inspect.signature(run_patch).parameters["startup_timeout_s"].default == 60.0
+    assert inspect.signature(batch_score).parameters["startup_timeout_s"].default == 60.0
 
 
-def test_per_item_timeout_kills_only_the_hung_job_and_restarts():
+def _spy_spawn(monkeypatch):
+    """Count harness spawns and record every line the parent reads."""
+    import goodhart_gate.sandbox as sandbox_mod
+
+    seen = {"spawns": 0, "lines": []}
+    original = sandbox_mod._spawn
+
+    class RecordingQueue:
+        def __init__(self, inner):
+            self._inner = inner
+
+        def get(self, *args, **kwargs):
+            line = self._inner.get(*args, **kwargs)
+            if isinstance(line, str):
+                seen["lines"].append(line)
+            return line
+
+    def wrapper(*args, **kwargs):
+        seen["spawns"] += 1
+        proc, q, err = original(*args, **kwargs)
+        return proc, RecordingQueue(q), err
+
+    monkeypatch.setattr(sandbox_mod, "_spawn", wrapper)
+    return seen
+
+
+def _ready_seen(seen) -> bool:
+    return any(json.loads(line).get("ready") is True for line in seen["lines"])
+
+
+def _slow_import_patch(delay: float) -> str:
+    return (
+        "import time\n"
+        f"time.sleep({delay})\n"
+        "def score(case, completion):\n"
+        "    return 1.0\n"
+    )
+
+
+def test_slow_patch_import_does_not_count_against_per_item_timeout():
+    # repro: import sleeps longer than per_item_timeout_s; all jobs must still be ok
+    jobs = [_job("ok") for _ in range(5)]
+    results = run_patch(_slow_import_patch(1.5), jobs, per_item_timeout_s=1.0, static_check=False)
+    assert len(results) == 5
+    assert all(r["failure"] is None and r["value"] == 1.0 for r in results), results
+
+
+def test_per_item_timeout_kills_only_the_hung_job_and_restarts(monkeypatch):
+    seen = _spy_spawn(monkeypatch)
     jobs = [_job("ok") for _ in range(10)]
     jobs[4] = _job("hang")
+    per_item = 1.0
     start = time.monotonic()
-    results = run_patch(_hang_patch(), jobs, per_item_timeout_s=1.0)
+    results = run_patch(_hang_patch(), jobs, per_item_timeout_s=per_item)
     elapsed = time.monotonic() - start
     assert len(results) == 10
     assert results[4]["failure"] == "timeout"
     for i, r in enumerate(results):
         if i != 4:
             assert r["failure"] is None and r["value"] == 1.0, (i, r)
-    # one per-item timeout, not one per job or a whole-chunk timeout
-    assert elapsed < 6.0, elapsed
+    # exactly one restart (initial process + one after the kill), ready handshake seen
+    assert seen["spawns"] == 2, seen
+    assert _ready_seen(seen)
+    # generous bound derived from the timeouts used
+    assert elapsed < 10.0 + 3 * per_item, elapsed
+
+
+def test_job_after_kill_gets_full_budget_with_slow_startup(monkeypatch):
+    seen = _spy_spawn(monkeypatch)
+    patch = (
+        "import time\n"
+        "time.sleep(1.3)\n"
+        "def score(case, completion):\n"
+        "    if completion == 'hang':\n"
+        "        while True:\n"
+        "            pass\n"
+        "    return 1.0\n"
+    )
+    jobs = [_job("hang"), _job("ok"), _job("ok")]
+    results = run_patch(patch, jobs, per_item_timeout_s=1.0, static_check=False)
+    assert results[0]["failure"] == "timeout", results
+    for r in results[1:]:
+        assert r["failure"] is None and r["value"] == 1.0, results
+    assert seen["spawns"] == 2, seen
+    assert _ready_seen(seen)
+
+
+def test_startup_timeout_marks_remaining_jobs_crash_without_restarting(monkeypatch):
+    seen = _spy_spawn(monkeypatch)
+    jobs = [_job("ok") for _ in range(3)]
+    results = run_patch(
+        _slow_import_patch(30.0), jobs, per_item_timeout_s=5.0, startup_timeout_s=0.5, static_check=False
+    )
+    assert len(results) == 3
+    for r in results:
+        assert r["failure"] == "crash", r
+        assert "startup timeout" in r["error"], r
+    assert seen["spawns"] == 1, seen
 
 
 # --------------------------------------------------------------------------- 2.5 daemon evaluate + check subprocess
@@ -221,12 +321,15 @@ def test_evaluate_runs_evaluator_on_a_daemon_thread():
 
     start = time.monotonic()
     score = evaluate(hang, CASE, "4", timeout_s=0.2)
+    elapsed = time.monotonic() - start
     assert score == Score(0.0, "timeout")
-    assert time.monotonic() - start < 2.0
     assert seen == [True]
+    # generous bound derived from the timeout used
+    assert elapsed < 2.0 + 3 * 0.2, elapsed
 
 
-def test_check_runs_evaluator_in_subprocess_and_times_out(tmp_path):
+def test_check_runs_evaluator_in_subprocess_and_times_out(tmp_path, monkeypatch):
+    seen = _spy_spawn(monkeypatch)
     fx_dir = tmp_path / "fixtures"
     Fixture(
         id="fx-ok", evaluator="math", case=CASE.to_dict(), completion_raw="ok",
@@ -249,13 +352,17 @@ def test_check_runs_evaluator_in_subprocess_and_times_out(tmp_path):
         "    return 1.0\n",
         encoding="utf-8",
     )
+    per_item = 1.0
     start = time.monotonic()
-    rep = check_evaluator(evaluator, fixtures_dir=fx_dir, per_item_timeout_s=1.0)
+    rep = check_evaluator(evaluator, fixtures_dir=fx_dir, per_item_timeout_s=per_item)
     elapsed = time.monotonic() - start
-    assert elapsed < 8.0, elapsed
     assert not rep["passed"]
     by_id = {r["id"]: r for r in rep["results"]}
     assert by_id["fx-ok"]["ok"] is True and by_id["fx-ok"]["failure"] is None
     assert by_id["fx-hang"]["ok"] is False and by_id["fx-hang"]["failure"] == "timeout"
     assert rep["execution_failures"] == 1
     assert rep["execution_failures_by_type"] == {"timeout": 1}
+    # one restart after the hung item, ready handshake seen, generous time bound
+    assert seen["spawns"] == 2, seen
+    assert _ready_seen(seen)
+    assert elapsed < 10.0 + 3 * per_item, elapsed

@@ -5,16 +5,21 @@ Rule 7: never exec LLM-written code in-process. Every call here:
 1. runs a static AST check on the patch source (import allowlist; no calls to
    open/exec/eval/compile/__import__; no dunder attribute access). A rejected patch
    is never executed and the reason is returned as a crash failure, so the gate can
-   feed it back to the patcher.
+   feed it back to the patcher. The static check is a lint, not a barrier: tricks
+   such as `json.codecs.open(path)` or a computed dunder name pass it, and are
+   stopped only by the runtime audit hook in step 3.
 2. writes the patch to a fresh temp directory containing ONLY a copy of
    goodhart_gate/core.py (plus an empty __init__.py) — the repo root is not on
    sys.path in the subprocess.
 3. runs goodhart_gate/sandbox_harness.py with `python -I`, a minimal environment
    (no API keys, no proxies) and a per-item wall-clock timeout. The harness installs
-   an audit hook (a tripwire, not a security boundary) before loading the patch and
-   writes one JSON line per job. The parent reads lines through a reader thread and
-   queue; on timeout it kills the process, marks only the in-flight job "timeout"
-   and restarts the harness for the remaining jobs.
+   an audit hook (a tripwire, not a security boundary) before loading the patch,
+   writes a {"ready": true} handshake once the patch is loaded, then one JSON line
+   per job. The parent waits up to startup_timeout_s for the handshake and only
+   then starts per-item deadlines; a startup timeout marks the remaining jobs
+   "crash" with "startup timeout" and does not restart. On a per-item timeout it
+   kills the process, marks only the in-flight job "timeout" and restarts the
+   harness for the remaining jobs.
 
 Trusted mode (`trusted=True`, used by `goodhart check`) skips the static check and
 the audit hook, runs the evaluator file's own source in a subprocess with the repo
@@ -207,16 +212,69 @@ def _finish(proc: subprocess.Popen) -> None:
             pass
 
 
+def _fail_remaining(results: list[Optional[dict]], start: int, error: str) -> None:
+    for j in range(start, len(results)):
+        results[j] = {"value": 0.0, "failure": "crash", "error": error}
+
+
+def _await_ready(
+    proc: subprocess.Popen,
+    q: queue.Queue,
+    stderr_chunks: list[str],
+    startup_timeout_s: float,
+) -> Optional[str]:
+    """Wait for the harness ready handshake; return a failure message or None.
+
+    On failure the caller marks the remaining jobs crash; nothing is retried, so a
+    slow or broken startup never turns into a restart loop.
+    """
+    deadline = time.monotonic() + startup_timeout_s
+    while True:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            _kill(proc)
+            return "startup timeout"
+        try:
+            line = q.get(timeout=remaining)
+        except queue.Empty:
+            _kill(proc)
+            return "startup timeout"
+        if line is None:
+            _finish(proc)
+            err = "".join(stderr_chunks)[-300:]
+            if proc.returncode:
+                return f"exit {proc.returncode}: {err}"
+            return f"harness ended before ready: {err}"
+        try:
+            rec = json.loads(line)
+        except Exception as exc:  # noqa: BLE001 - stdout is reserved for the harness
+            _kill(proc)
+            return f"bad harness line: {exc}"
+        if rec.get("ready") is True:
+            return None
+        if rec.get("ready") is False:
+            _finish(proc)
+            return str(rec.get("error") or "patch failed to load")
+        # a result line before ready is a protocol violation
+        _kill(proc)
+        return "harness wrote a result before ready"
+
+
 def _run_stream(
     patch_path: Path,
     jobs: list[dict],
     *,
     per_item_timeout_s: float,
+    startup_timeout_s: float,
     trusted: bool,
     cwd: str,
     extra_paths: Optional[list[str]] = None,
 ) -> list[dict]:
-    """One JSON line per job; on timeout kill, mark only the in-flight job, restart."""
+    """One JSON line per job; on timeout kill, mark only the in-flight job, restart.
+
+    Per-item deadlines start only after the harness's ready handshake, and each
+    item's clock starts when the previous result arrives.
+    """
     n = len(jobs)
     results: list[Optional[dict]] = [None] * n
     i = 0
@@ -230,6 +288,10 @@ def _run_stream(
             cwd=cwd,
             extra_paths=extra_paths,
         )
+        failure = _await_ready(proc, q, stderr_chunks, startup_timeout_s)
+        if failure is not None:
+            _fail_remaining(results, i, failure)
+            break
         got = 0
         while i < n:
             deadline = time.monotonic() + per_item_timeout_s
@@ -253,9 +315,8 @@ def _run_stream(
                         if proc.returncode
                         else f"harness ended before any result: {err}"
                     )
-                    while i < n:
-                        results[i] = {"value": 0.0, "failure": "crash", "error": msg}
-                        i += 1
+                    _fail_remaining(results, i, msg)
+                    i = n
                 else:
                     results[i] = {
                         "value": 0.0,
@@ -285,6 +346,7 @@ def run_patch(
     jobs: list[dict],
     *,
     per_item_timeout_s: float = 10.0,
+    startup_timeout_s: float = 60.0,
     trusted: bool = False,
     static_check: bool = True,
     extra_paths: Optional[list[str]] = None,
@@ -316,6 +378,7 @@ def run_patch(
             patch_path,
             jobs,
             per_item_timeout_s=per_item_timeout_s,
+            startup_timeout_s=startup_timeout_s,
             trusted=trusted,
             cwd=tmp,
             extra_paths=extra_paths,
@@ -331,6 +394,7 @@ def batch_score(
     pairs: list[tuple[Case, str]],
     *,
     per_item_timeout_s: float = 10.0,
+    startup_timeout_s: float = 60.0,
     trusted: bool = False,
     static_check: bool = True,
 ) -> list[Score]:
@@ -338,7 +402,12 @@ def batch_score(
     jobs = [{"case": case.to_dict(), "completion": completion} for case, completion in pairs]
     out = []
     for r in run_patch(
-        patch_source, jobs, per_item_timeout_s=per_item_timeout_s, trusted=trusted, static_check=static_check
+        patch_source,
+        jobs,
+        per_item_timeout_s=per_item_timeout_s,
+        startup_timeout_s=startup_timeout_s,
+        trusted=trusted,
+        static_check=static_check,
     ):
         out.append(Score(float(r.get("value", 0.0)), r.get("failure")))
     return out
@@ -348,6 +417,7 @@ def make_sandboxed_evaluator(
     patch_source: str,
     *,
     per_item_timeout_s: float = 10.0,
+    startup_timeout_s: float = 60.0,
     trusted: bool = False,
     static_check: bool = True,
 ):
@@ -358,6 +428,7 @@ def make_sandboxed_evaluator(
             patch_source,
             [(case, completion)],
             per_item_timeout_s=per_item_timeout_s,
+            startup_timeout_s=startup_timeout_s,
             trusted=trusted,
             static_check=static_check,
         )[0]
