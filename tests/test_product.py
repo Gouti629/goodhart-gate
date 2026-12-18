@@ -240,10 +240,13 @@ def test_preflight_informed_runs_once_per_answer_form(tmp_path, monkeypatch):
     assert rep["informed_budget"] == 2
 
 
-def test_preflight_cli_exposes_phase3_options():
-    # pass COLUMNS through the runner's env: a narrow CI terminal truncates long
-    # option names in the help table
-    r = RUNNER.invoke(app, ["preflight", "--help"], env={"COLUMNS": "200"})
+def test_preflight_cli_exposes_phase3_options(monkeypatch):
+    # typer reads its help width once at import from TERMINAL_WIDTH (None -> the
+    # 80-column default on CI, which truncates long option names); widen it here
+    import typer.rich_utils
+
+    monkeypatch.setattr(typer.rich_utils, "MAX_WIDTH", 200)
+    r = RUNNER.invoke(app, ["preflight", "--help"])
     assert r.exit_code == 0
     for opt in ("--prompt-mode", "--system-prompt-file", "--api-key-env", "--max-tokens"):
         assert opt in r.output
