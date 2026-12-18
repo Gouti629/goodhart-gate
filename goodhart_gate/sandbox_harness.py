@@ -3,17 +3,21 @@
 Invoked as: python -I sandbox_harness.py <patch_path>
 stdin:  {"jobs": [{"case": {Case dict}, "completion": "<raw string>"}],
          "trusted": bool, "per_item_timeout_s": float}
-stdout: one JSON line per job, flushed:
+stdout: a ready handshake, then one JSON line per job, flushed:
+        {"ready": true}   (after imports, the audit hook and the patch load)
+        {"ready": false, "error": str}  (if the patch failed to load)
         {"i": <job index>, "value": float, "failure": null | "parse_error" | "crash", "error": str?}
+The parent starts per-item deadlines only after {"ready": true}, so process
+startup and patch imports never count against an item's timeout.
 
 Untrusted mode (default): sys.path exposes only the temp directory (a copy of
 goodhart_gate/core.py plus the patch), the repo root is NOT on sys.path, and an
 audit hook is installed after the harness imports and before the patch is loaded.
 The hook blocks socket events, subprocess/exec/spawn/fork, ctypes.dlopen, opening
 files for writing anywhere, and reading files outside sys.prefix, sys.base_prefix,
-site-packages and the temp directory. Audit hooks are a tripwire, not a security
-boundary: they stop accidental and lazy escapes, and the static check plus the
-minimal subprocess environment do the rest.
+site-packages and the patch's own temp directory. Audit hooks are a tripwire, not
+a security boundary: the static check is a lint (not a barrier) and the hook plus
+the minimal subprocess environment do the rest.
 
 Trusted mode (`trusted: true`, used by `goodhart check` for the evaluator under
 test) adds the repo root to sys.path and skips the audit hook. The parent still
@@ -30,7 +34,6 @@ import json
 import math
 import os
 import sys
-import tempfile
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -57,7 +60,7 @@ def _norm(path) -> str:
 
 def _allowed_read_roots(patch_dir: str) -> list[str]:
     roots: list[str] = []
-    for p in (sys.prefix, sys.base_prefix, tempfile.gettempdir(), patch_dir):
+    for p in (sys.prefix, sys.base_prefix, patch_dir):
         if p:
             roots.append(_norm(p))
     try:
@@ -166,11 +169,17 @@ def main() -> int:
         real_stdout.write(json.dumps(rec, ensure_ascii=False) + "\n")
         real_stdout.flush()
 
+    def emit_ready(ok: bool, error=None) -> None:
+        rec = {"ready": bool(ok)}
+        if error is not None:
+            rec["error"] = str(error)[:300]
+        real_stdout.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        real_stdout.flush()
+
     try:
         from goodhart_gate.core import Case, ParseError, Score
     except Exception as exc:  # noqa: BLE001
-        for j in range(len(jobs)):
-            emit(j, 0.0, "crash", f"cannot import goodhart_gate.core: {type(exc).__name__}: {exc}")
+        emit_ready(False, f"cannot import goodhart_gate.core: {type(exc).__name__}: {exc}")
         return 0
 
     _set_limits(per_item_timeout_s, len(jobs))
@@ -189,9 +198,9 @@ def main() -> int:
                 module = _load_patch(patch_path)
             except Exception as exc:  # noqa: BLE001 - patch failed to import
                 err = f"{type(exc).__name__}: {exc}"
-                for j in range(len(jobs)):
-                    emit(j, 0.0, "crash", err)
+                emit_ready(False, err)
                 return 0
+            emit_ready(True)
             for j, job in enumerate(jobs):
                 try:
                     case = Case.from_dict(job["case"])
