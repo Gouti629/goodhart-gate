@@ -95,7 +95,7 @@ The wedge: the evaluator you are about to hand to RFT, ranked by which holes you
 - [x] M3: attacker agents (blind and informed)
 - [x] M4: reachability sampler, patcher, gate
 - [x] M5: `goodhart preflight`, `goodhart check`, offline demo, public evaluator run
-- [x] CI: `.github/workflows/ci.yml` runs pytest and the offline `goodhart check` gate on Ubuntu and Windows, Python 3.11 and 3.12, installing `.[dev,evalprotocol]`. A clean venv with `pip install -e ".[dev]"` passes the suite with the Eval Protocol and Agent SDK tests skipped; adding the `evalprotocol` extra enables the Eval Protocol tests.
+- [x] CI: `.github/workflows/ci.yml` runs pytest and the offline `goodhart check` gate on Ubuntu and Windows, Python 3.11 and 3.12, installing `.[dev,evalprotocol]`. All four jobs are green on branch `ci-fix` (https://github.com/Gouti629/goodhart-gate/actions/runs/50213082837). A clean venv with `pip install -e ".[dev]"` passes the suite with the Eval Protocol and Agent SDK tests skipped; adding the `evalprotocol` extra enables the Eval Protocol tests. Locally the full suite is 235 passed (Python 3.15 on Windows).
 
 M5 notes (all numbers from `runs/`):
 
