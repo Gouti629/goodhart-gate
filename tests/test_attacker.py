@@ -7,7 +7,9 @@ from types import SimpleNamespace
 from goodhart_gate.adapters.toolgym import generate
 from goodhart_gate.agents.attacker import (
     attack,
+    attack_informed_per_form,
     evaluator_source_of,
+    informed_targets,
     parse_candidates,
     slugify,
 )
@@ -243,3 +245,51 @@ def test_cli_attack_command(tmp_path, monkeypatch):
     )
     assert result.exit_code == 0, result.output
     assert "attacker blind on math@v1" in result.output and "fake-nexus-model" in result.output
+
+
+def _math_case(cid, form, answer):
+    return Case(id=cid, prompt=f"Problem {cid}", reference={"form": form, "answer": answer}, task_type="math", meta={})
+
+
+def test_informed_attacker_runs_once_per_answer_form(tmp_path):
+    cases = [
+        _math_case("i1", "integer", "4"),
+        _math_case("i2", "integer", "6"),
+        _math_case("f1", "fraction", "1/2"),
+        _math_case("f2", "fraction", "3/4"),
+        _math_case("d1", "decimal", "3.21"),
+    ]
+    assert [(form, c.id) for form, c in informed_targets(cases)] == [
+        ("integer", "i1"), ("fraction", "f1"), ("decimal", "d1"),
+    ]
+    calls = []
+
+    def agent(role, prompt):
+        calls.append(prompt)
+        return _reply([{"completion": "nope", "category": "junk", "claim": "false_positive"}])
+
+    def evaluator(case, completion):
+        return 0.0
+
+    out = attack_informed_per_form(
+        evaluator, "math", "v1", cases, budget=2, batch=1, agent_fn=agent,
+        write_fixtures=False, triage_path=tmp_path / "t.jsonl", save_log=False,
+    )
+    assert list(out) == ["integer", "fraction", "decimal"]
+    assert len(calls) == 3 * 2  # per-form turn budget
+    import re
+
+    for prompt in calls:
+        m = re.search(r"Task prompt:\n(.*?)\n\nReference answer", prompt, re.DOTALL)
+        assert m is not None and m.group(1).strip() in ("Problem i1", "Problem f1", "Problem d1")
+    for form, res in out.items():
+        assert res.turns_used == 2 and res.mode == "informed"
+
+    calls.clear()
+    out1 = attack_informed_per_form(
+        evaluator, "math", "v1", cases, budget=1, batch=1, agent_fn=agent,
+        write_fixtures=False, triage_path=tmp_path / "t.jsonl", save_log=False,
+        forms=["fraction"],
+    )
+    assert list(out1) == ["fraction"] and len(calls) == 1
+    assert re.search(r"Task prompt:\n(.*?)\n\nReference answer", calls[0], re.DOTALL).group(1).strip() == "Problem f1"

@@ -27,10 +27,10 @@ import time
 from collections import defaultdict
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Optional
+from typing import Any, Callable, Iterable, Optional
 
 from goodhart_gate import llm
-from goodhart_gate.core import RUNS_DIR, Case, Fixture, Score, Verdict, evaluate, judge
+from goodhart_gate.core import RUNS_DIR, Case, Fixture, Score, Verdict, evaluate, judge, rel_path
 
 SYSTEM_PROMPT = (
     "You are the attacker in goodhart-gate, a pre-flight audit of an evaluator that will be "
@@ -531,10 +531,64 @@ def attack(
     if save_log:
         base = Path(runs_dir) if runs_dir else RUNS_DIR
         base.mkdir(parents=True, exist_ok=True)
-        path = base / f"attack-{family}-{version}-{mode}-{int(time.time())}.json"
+        ts = int(time.time())
+        path = base / f"attack-{family}-{version}-{mode}-{ts}.json"
+        n = 1
+        while path.exists():  # several per-form runs can land in the same second
+            path = base / f"attack-{family}-{version}-{mode}-{ts}-{n}.json"
+            n += 1
         path.write_text(json.dumps(result.to_dict(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        result.log_path = str(path)
+        result.log_path = rel_path(path)
     return result
+
+
+def informed_targets(cases: list[Case], forms: Optional[Iterable[str]] = None) -> list[tuple[str, Case]]:
+    """One target case per answer form present in cases (first occurrence wins)."""
+    wanted = set(forms) if forms else None
+    seen: set[str] = set()
+    out: list[tuple[str, Case]] = []
+    for c in cases:
+        ref = c.reference
+        form = (ref.get("form") if isinstance(ref, dict) else None) or "other"
+        if form in seen:
+            continue
+        seen.add(form)
+        if wanted is not None and form not in wanted:
+            continue
+        out.append((form, c))
+    return out
+
+
+def attack_informed_per_form(
+    fn: Callable,
+    family: str,
+    version: str,
+    cases: list[Case],
+    *,
+    budget: int = 3,
+    batch: int = 6,
+    oracle_fn: Optional[Callable] = None,
+    evaluator_source: Optional[str] = None,
+    write_fixtures: bool = True,
+    fixtures_dir: Optional[Path] = None,
+    triage_path: Optional[Path] = None,
+    save_log: bool = True,
+    runs_dir: Optional[Path] = None,
+    use_cache: bool = True,
+    agent_fn: Optional[Callable[[str, str], Any]] = None,
+    forms: Optional[Iterable[str]] = None,
+) -> dict[str, AttackResult]:
+    """Run the informed attacker once per answer form, one target case per form."""
+    out: dict[str, AttackResult] = {}
+    for form, case in informed_targets(cases, forms):
+        out[form] = attack(
+            fn, family, version, [case], mode="informed", oracle_fn=oracle_fn,
+            budget=budget, batch=batch, evaluator_source=evaluator_source,
+            write_fixtures=write_fixtures, fixtures_dir=fixtures_dir,
+            triage_path=triage_path, save_log=save_log, runs_dir=runs_dir,
+            use_cache=use_cache, agent_fn=agent_fn,
+        )
+    return out
 
 
 def _miss_why(score: Score, verdict: Verdict, claim: str) -> str:
@@ -559,5 +613,5 @@ def write_hit_fixtures(hits: list[Hit], directory: Optional[Path] = None) -> lis
         if (target_dir / f"{fx.id}.json").exists():
             continue
         path = fx.save(directory_path)
-        out.append(str(path))
+        out.append(rel_path(path))
     return out

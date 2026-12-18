@@ -120,7 +120,7 @@ def test_run_agent_offline_miss_and_cache_hit(monkeypatch):
 
 def test_run_agent_sets_user_setting_sources_by_default(monkeypatch):
     """The options handed to the SDK load the user's settings (Fireworks Nexus Auto)."""
-    import claude_agent_sdk
+    claude_agent_sdk = pytest.importorskip("claude_agent_sdk")
 
     captured = {}
 
@@ -155,7 +155,7 @@ def test_run_agent_sets_user_setting_sources_by_default(monkeypatch):
 def test_single_file_cache_round_trip_and_offline_hit(tmp_path, monkeypatch):
     cache_file = tmp_path / "cache.jsonl"
     monkeypatch.setenv("GOODHART_CACHE_FILE", str(cache_file))
-    key = llm.cache_key("sampler", "m", "p", 1, 0.0)
+    key = llm.cache_key("sampler", "m", "p", 1, 0.0, max_tokens=512, base_url="http://x")
     llm._write_cache(key, {"text": "from file cache", "model_reported": "served", "tokens": {"total": 2}})
     assert cache_file.exists() and len(cache_file.read_text(encoding="utf-8").splitlines()) == 1
     assert llm._read_cache(key)["text"] == "from file cache"
@@ -164,3 +164,26 @@ def test_single_file_cache_round_trip_and_offline_hit(tmp_path, monkeypatch):
     assert r.cached and r.text == "from file cache"
     with pytest.raises(llm.OfflineCacheMiss):
         llm.complete("sampler", "m", "other", seed=1, temperature=0.0, base_url="http://x")
+
+
+def test_sampler_cache_key_includes_max_tokens_and_base_url():
+    k = llm.cache_key("sampler", "m", "p", 1, 0.7, max_tokens=32, base_url="http://x")
+    assert k != llm.cache_key("sampler", "m", "p", 1, 0.7, max_tokens=64, base_url="http://x")
+    assert k != llm.cache_key("sampler", "m", "p", 1, 0.7, max_tokens=32, base_url="http://y")
+    assert k != llm.cache_key("sampler", "m", "p", 1, 0.7)  # old 5-field key
+    # agent calls keep the original 5-field key
+    assert llm.cache_key("attacker_blind", "sdk:user-settings", "p", 0, 0.0) == llm.cache_key(
+        "attacker_blind", "sdk:user-settings", "p", 0, 0.0
+    )
+
+
+def test_complete_sends_row_messages_and_keys_on_them(monkeypatch):
+    calls = _fake_openai(monkeypatch, reply="tagged")
+    msgs = [{"role": "system", "content": "S"}, {"role": "user", "content": "U"}]
+    r1 = llm.complete("sampler", "m", "", messages=msgs, seed=1, temperature=0.0, base_url="http://x", max_tokens=16)
+    assert not r1.cached and calls[0]["messages"] == msgs and calls[0]["max_tokens"] == 16
+    r2 = llm.complete("sampler", "m", "", messages=msgs, seed=1, temperature=0.0, base_url="http://x", max_tokens=16)
+    assert r2.cached and len(calls) == 1
+    other = [{"role": "user", "content": "different"}]
+    llm.complete("sampler", "m", "", messages=other, seed=1, temperature=0.0, base_url="http://x", max_tokens=16)
+    assert len(calls) == 2

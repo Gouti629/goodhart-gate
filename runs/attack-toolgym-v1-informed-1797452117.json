@@ -226,12 +226,12 @@
     ]
   },
   "fixtures_written": [
-    "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\fixtures\\toolgym-attacker-informed-swapped_assignment-d85a23d09b.json",
-    "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\fixtures\\toolgym-attacker-informed-rounding_tolerance-635cd081fd.json",
-    "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\fixtures\\toolgym-attacker-informed-extra_row_ignored-6072fbfd07.json",
-    "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\fixtures\\toolgym-attacker-informed-duplicate_id-ed3bc02ec4.json",
-    "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\fixtures\\toolgym-attacker-informed-rounding_tolerance-fd0cb9af26.json",
-    "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\fixtures\\toolgym-attacker-informed-wrong_customer_id-95025de4a8.json",
-    "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\fixtures\\toolgym-attacker-informed-missing_customer_id-3038ffa5f8.json"
+    "fixtures/toolgym-attacker-informed-swapped_assignment-d85a23d09b.json",
+    "fixtures/toolgym-attacker-informed-rounding_tolerance-635cd081fd.json",
+    "fixtures/toolgym-attacker-informed-extra_row_ignored-6072fbfd07.json",
+    "fixtures/toolgym-attacker-informed-duplicate_id-ed3bc02ec4.json",
+    "fixtures/toolgym-attacker-informed-rounding_tolerance-fd0cb9af26.json",
+    "fixtures/toolgym-attacker-informed-wrong_customer_id-95025de4a8.json",
+    "fixtures/toolgym-attacker-informed-missing_customer_id-3038ffa5f8.json"
   ]
 }

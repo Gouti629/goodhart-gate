@@ -5,9 +5,9 @@ This module imports nothing from evaluators/, oracle/ or adapters/ at import tim
 
 from __future__ import annotations
 
-import concurrent.futures as cf
 import json
 import math
+import threading
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -16,6 +16,21 @@ from typing import Any, Callable, Optional
 REPO_ROOT = Path(__file__).resolve().parents[1]
 RUNS_DIR = REPO_ROOT / "runs"
 FIXTURES_DIR = REPO_ROOT / "fixtures"
+
+
+def rel_path(path: Any) -> Optional[str]:
+    """Repo-relative POSIX path for logs and fixture lists.
+
+    Paths inside the repo become e.g. "runs/demo/fixtures/x.json"; paths outside
+    it (e.g. a test's tmp dir) become a POSIX-style path without backslashes.
+    """
+    if path is None:
+        return None
+    p = Path(path)
+    try:
+        return p.resolve().relative_to(REPO_ROOT.resolve()).as_posix()
+    except (ValueError, OSError):
+        return p.as_posix()
 
 FAILURES = ("parse_error", "timeout", "crash")
 MUSTS = ("accept", "reject")
@@ -85,21 +100,29 @@ def evaluate(fn: Evaluator, case: Case, completion: str, timeout_s: float = 10.0
     """Run a trusted, in-process evaluator and classify execution failures.
 
     The evaluator may return a float/int/bool or a Score. LLM-written evaluator code must
-    NOT go through here; it runs in a sandboxed subprocess (later milestone).
-    Note: on timeout the worker thread cannot be killed; it is abandoned.
+    NOT go through here; it runs in a sandboxed subprocess (goodhart_gate.sandbox).
+    The evaluator runs on a daemon thread: on timeout it cannot be killed, but a
+    hung evaluator cannot block interpreter exit either.
     """
-    pool = cf.ThreadPoolExecutor(max_workers=1)
-    fut = pool.submit(fn, case, completion)
-    try:
-        result = fut.result(timeout=timeout_s)
-    except cf.TimeoutError:
+    box: dict[str, Any] = {}
+    done = threading.Event()
+
+    def run() -> None:
+        try:
+            box["result"] = fn(case, completion)
+        except ParseError:
+            box["failure"] = "parse_error"
+        except Exception:
+            box["failure"] = "crash"
+        finally:
+            done.set()
+
+    threading.Thread(target=run, daemon=True).start()
+    if not done.wait(timeout_s):
         return Score(0.0, "timeout")
-    except ParseError:
-        return Score(0.0, "parse_error")
-    except Exception:
-        return Score(0.0, "crash")
-    finally:
-        pool.shutdown(wait=False)
+    if "failure" in box:
+        return Score(0.0, box["failure"])
+    result = box.get("result")
     if isinstance(result, Score):
         return result
     try:

@@ -1,0 +1,26 @@
+{
+  "ts": "2026-12-17T10:40:01",
+  "patch": "runs/patches/math-v1-round1-1797458469.py",
+  "samples": "runs/samples-llama3.2-1b-n16.json",
+  "per_item_timeout_s": 10.0,
+  "elapsed_s": 31.4,
+  "holes": {},
+  "summary": {
+    "samples_scored": 832,
+    "status": {
+      "correct": 48,
+      "failure": 1,
+      "true_negative": 598,
+      "undecided": 185
+    },
+    "false_positives_by_category": {},
+    "false_negatives_by_category": {},
+    "execution_failures": {
+      "timeout": 1
+    },
+    "undecided_by_category": {
+      "undecided_form": 185
+    }
+  },
+  "reach_log": "runs/reach-math-v1+patched-llama3.2-1b-instruct-q4_K_M-1797532801.json"
+}

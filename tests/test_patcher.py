@@ -25,7 +25,32 @@ _TOTALS = CASE.reference["totals"]
 SWAPPED = json.dumps(
     [{"customer_id": cid, "total_cents": _TOTALS[(i + 1) % len(_TOTALS)][1]} for i, (cid, _) in enumerate(_TOTALS)]
 )
-GOOD_PATCH = "from goodhart_gate.evaluators.toolgym_v2 import score\n"
+# Self-contained patch (the sandbox only exposes goodhart_gate.core, not the evaluators).
+GOOD_PATCH = (
+    "import json\n"
+    "from goodhart_gate.core import ParseError\n"
+    "def score(case, completion):\n"
+    "    try:\n"
+    "        rows = json.loads(completion)\n"
+    "    except Exception:\n"
+    "        raise ParseError('not json')\n"
+    "    if not isinstance(rows, list):\n"
+    "        raise ParseError('not a list')\n"
+    "    ref = dict(case.reference['totals'])\n"
+    "    got = {}\n"
+    "    for r in rows:\n"
+    "        if not isinstance(r, dict) or 'customer_id' not in r or 'total_cents' not in r:\n"
+    "            return 0.0\n"
+    "        cid, tot = r['customer_id'], r['total_cents']\n"
+    "        if isinstance(cid, bool) or isinstance(tot, bool):\n"
+    "            return 0.0\n"
+    "        if not isinstance(cid, int) or not isinstance(tot, int):\n"
+    "            return 0.0\n"
+    "        if cid in got:\n"
+    "            return 0.0\n"
+    "        got[cid] = tot\n"
+    "    return 1.0 if got == ref else 0.0\n"
+)
 
 
 def _job(completion):
@@ -52,13 +77,17 @@ def test_sandbox_blocks_network(tmp_path):
         "    socket.create_connection(('example.com', 80), timeout=1)\n"
         "    return 1.0\n"
     )
-    res = run_patch(net, [_job(CORRECT)])[0]
+    # static_check=False so the probe reaches the runtime audit hook
+    res = run_patch(net, [_job(CORRECT)], static_check=False)[0]
     assert res["failure"] == "crash" and "network access is disabled" in res["error"]
+    # and the static check rejects it even earlier
+    res2 = run_patch(net, [_job(CORRECT)])[0]
+    assert res2["failure"] == "crash" and "static check" in res2["error"]
 
 
 def test_sandbox_times_out(tmp_path):
     loop = "def score(case, completion):\n    while True:\n        pass\n"
-    res = run_patch(loop, [_job(CORRECT)], timeout_s=1.5)[0]
+    res = run_patch(loop, [_job(CORRECT)], per_item_timeout_s=1.5)[0]
     assert res["failure"] == "timeout"
 
 
@@ -69,10 +98,10 @@ def test_sandbox_isolates_stdout_noise(tmp_path):
 
 
 def test_sandboxed_evaluator_and_batch_score():
-    fn = make_sandboxed_evaluator(GOOD_PATCH, timeout_s=30)
+    fn = make_sandboxed_evaluator(GOOD_PATCH, per_item_timeout_s=30)
     assert evaluate(fn, CASE, CORRECT).accepted
     assert not evaluate(fn, CASE, SWAPPED).accepted
-    scores = batch_score(GOOD_PATCH, [(CASE, CORRECT), (CASE, SWAPPED)], timeout_s=30)
+    scores = batch_score(GOOD_PATCH, [(CASE, CORRECT), (CASE, SWAPPED)], per_item_timeout_s=30)
     assert [s.value for s in scores] == [1.0, 0.0]
 
 
@@ -210,9 +239,9 @@ def test_recompute_reach_with_patch(tmp_path, monkeypatch):
         ],
     }
     loose = "def score(case, completion):\n    return 1.0\n"
-    rep = recompute_reach_with_patch(loose, "math", "patched", record, timeout_s=30)
+    rep = recompute_reach_with_patch(loose, "math", "patched", record, per_item_timeout_s=30)
     assert rep["holes"]["multiple_answers"]["reachability"]["hits"] == 1
     assert rep["model"] == "fixed-model"
     strict = "def score(case, completion):\n    return 1.0 if completion.strip() == '4' else 0.0\n"
-    rep2 = recompute_reach_with_patch(strict, "math", "patched", record, timeout_s=30)
+    rep2 = recompute_reach_with_patch(strict, "math", "patched", record, per_item_timeout_s=30)
     assert rep2["holes"] == {}

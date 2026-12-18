@@ -1,5 +1,5 @@
 {
-  "ts": "2026-12-16T16:31:42",
+  "ts": "2026-12-17T11:53:47",
   "role": "sampler",
   "family": "math",
   "model_requested": "llama3.2:1b-instruct-q4_K_M",
@@ -28,8 +28,11 @@
     15
   ],
   "max_tokens": 32,
+  "prompt_mode": "boxed",
   "system_prompt": "You are a math solver. You reply with ONLY the final answer in the form \\boxed{answer}. No explanation.",
+  "system_prompt_file": null,
   "prompt_template": "Solve the problem. Put your final answer in \\boxed{{...}}.\n\n{problem}",
+  "api_key_env": null,
   "cases": [
     {
       "case_id": "math500-test/algebra/621.json",

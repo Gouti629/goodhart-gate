@@ -12,10 +12,14 @@ dependencies = [
     "pyyaml",
     "sympy",
     "typer",
+    "math-verify",
+    "openai",
 ]
 
 [project.optional-dependencies]
 dev = ["pytest", "hypothesis"]
+agents = ["claude-agent-sdk"]
+evalprotocol = ["eval-protocol"]
 
 [project.scripts]
 goodhart = "goodhart_gate.cli:app"

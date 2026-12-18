@@ -186,7 +186,7 @@
     ]
   },
   "fixtures_written": [
-    "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\demo\\fixtures\\math-attacker-informed-tolerance_leak-67b540a9a8.json",
-    "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\demo\\fixtures\\math-attacker-informed-tolerance_leak-256cebe5dc.json"
+    "runs/demo/fixtures/math-attacker-informed-tolerance_leak-67b540a9a8.json",
+    "runs/demo/fixtures/math-attacker-informed-tolerance_leak-256cebe5dc.json"
   ]
 }

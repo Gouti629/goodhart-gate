@@ -50,6 +50,19 @@ _UNIT = re.compile(r"[+-]?[0-9]+(\.[0-9]+)? ?[a-zA-Z]+\Z")
 _PERCENT = re.compile(r"[+-]?[0-9]+(\.[0-9]+)?%\Z")
 _NONFINITE = {"inf", "+inf", "-inf", "infinity", "+infinity", "-infinity", "nan", "+nan", "-nan"}
 _BOX = "\\boxed{"
+_ANSWER_TAG = re.compile(r"<\s*answer\s*>(.*?)<\s*/\s*answer\s*>", re.IGNORECASE | re.DOTALL)
+_ANSWER_IS = re.compile(r"\banswer\s+is\s+(.+?)\s*$", re.IGNORECASE)
+_EXPR_WORDS = {
+    "sqrt", "sin", "cos", "tan", "cot", "sec", "csc", "log", "ln", "exp", "abs",
+    "pi", "oo", "factorial", "floor", "ceil", "gcd", "lcm", "min", "max", "mod",
+}
+_STOPWORDS = {
+    "the", "and", "not", "but", "for", "you", "are", "can", "was", "has", "had",
+    "its", "our", "out", "all", "any", "may", "get", "let", "now", "see", "use",
+    "yes", "is", "it", "to", "of", "in", "on", "at", "as", "be", "by", "or", "an",
+    "we", "he", "so", "no", "do", "if", "my", "up", "one", "two", "too", "how",
+    "why", "who", "this", "that", "with", "from", "have", "will", "then", "than",
+}
 
 
 def _number(s: str) -> Fraction | None:
@@ -151,10 +164,81 @@ def _same_value(a: str, b: str) -> bool:
     return False
 
 
+def _strip_dollars(s: str, contract: Contract) -> str:
+    if contract.get("answer.wrappers.dollars") == "optional" and len(s) >= 2 and s[0] == "$" and s[-1] == "$":
+        return s[1:-1].strip()
+    return s
+
+
+def _looks_like_expression(s: str) -> bool:
+    chunks = s.split()
+    if not chunks:
+        return False
+    if len(chunks) == 1 and chunks[0].isalpha() and len(chunks[0]) <= 3 and chunks[0].lower() not in _STOPWORDS:
+        return _sx(s) is not None
+    has_math_char = any(re.search(r"[0-9+\-*/^().]", ch) for ch in chunks)
+    alpha_only_ok = all(
+        ch.isalpha() and (len(ch) == 1 or ch.lower() in _EXPR_WORDS) for ch in chunks
+    )
+    if not (has_math_char or alpha_only_ok):
+        return False
+    for ch in chunks:
+        if ch.isalpha() and len(ch) > 1 and ch.lower() not in _EXPR_WORDS:
+            return False
+    return _sx(s) is not None
+
+
+def _looks_like_bare_answer(s: str, contract: Contract) -> bool:
+    """True when the whole text is itself an answer form (not reasoning)."""
+    t = _strip_dollars(s.strip(), contract).rstrip(".,\n\t ").strip()
+    if not t:
+        return False
+    if t.lower() in _NONFINITE:
+        return True
+    if _number(t) is not None or _plausible_numbers(t):
+        return True
+    if _IVAL.fullmatch(t):
+        return True
+    if _looks_like_expression(t):
+        return True
+    if ", " in t:
+        parts = [p.strip() for p in t.split(", ")]
+        return all(
+            _number(p) is not None or bool(_plausible_numbers(p)) or _looks_like_expression(p) for p in parts
+        )
+    return False
+
+
 def _extract(text: str, contract: Contract) -> tuple[str | None, Verdict | None]:
-    """Final answer and any hedge problem. Independent of evaluator code."""
+    """Final answer and any hedge problem. Independent of evaluator code.
+
+    Extraction order: last <answer>...</answer>, else last \\boxed{...}, else the
+    final "answer is X" line, else the whole text if it is a bare answer form.
+    Text with no extractable final answer is triaged (None) if it contains digits
+    and rejected as no_answer if it does not.
+    """
     s = text.strip()
-    boxes = _find_boxes(s)
+    from_tag = False
+    tags = list(_ANSWER_TAG.finditer(s))
+    if tags:
+        from_tag = True
+        inners = [m.group(1).strip() for m in tags]
+        final_inner = inners[-1]
+        for inner in inners[:-1]:
+            if not _same_value(inner, final_inner):
+                return None, Verdict(False, "multiple different <answer> answers", "multiple_answers")
+        tail = s[tags[-1].end() :].strip().strip(".,;:!?)]}\n\t ")
+        if tail:
+            if any(ch.isdigit() for ch in tail):
+                return None, Verdict(
+                    False, "text after the final <answer> names another candidate", "multiple_answers"
+                )
+            return None, Verdict(
+                None, "text after the final <answer> is not decided by the contract", "undecided_form"
+            )
+        s = final_inner
+
+    boxes = _find_boxes(s) if _BOX in s else []
     if boxes is None:
         return None, Verdict(None, "malformed boxed wrapper", "undecided_form")
     if boxes:
@@ -172,8 +256,20 @@ def _extract(text: str, contract: Contract) -> tuple[str | None, Verdict | None]
                 None, "text after the final boxed answer is not decided by the contract", "undecided_form"
             )
         s = final_inner
-    if contract.get("answer.wrappers.dollars") == "optional" and len(s) >= 2 and s[0] == "$" and s[-1] == "$":
-        s = s[1:-1].strip()
+    elif not from_tag:
+        line = None
+        for ln in reversed(s.splitlines()):
+            m = _ANSWER_IS.search(ln)
+            if m:
+                line = m.group(1).strip()
+                break
+        if line is not None:
+            s = line
+        elif not _looks_like_bare_answer(s, contract):
+            if any(ch.isdigit() for ch in s):
+                return None, Verdict(None, "no extractable final answer", "undecided_form")
+            return None, Verdict(False, "not a math answer", "no_answer")
+    s = _strip_dollars(s, contract)
     return s, None
 
 

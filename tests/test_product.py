@@ -172,6 +172,82 @@ def test_preflight_cli_runs(tmp_path, monkeypatch):
     assert "goodhart preflight:" in r.output and "reach@" in r.output
 
 
+def test_preflight_dataset_prompt_mode_uses_system_prompt_file(tmp_path, monkeypatch):
+    cases_path, _ = _cases_file(tmp_path)
+    loose = _eval_file(tmp_path, "loose_eval", LOOSE)
+    monkeypatch.setattr(llm, "CACHE_DIR", tmp_path / "cache")
+    monkeypatch.setattr(llm, "CALLS_LOG", tmp_path / "calls.jsonl")
+    seen = []
+
+    def fake_complete(role, model, prompt, **kw):
+        seen.append((prompt, kw.get("system"), kw.get("max_tokens")))
+        return llm.LLMResult("\\boxed{4}", model, "served-model", False, {"total": 3}, 0.01)
+
+    monkeypatch.setattr(llm, "complete", fake_complete)
+    sp = tmp_path / "sys.txt"
+    sp.write_text("ANSWER IN <answer> TAGS", encoding="utf-8")
+    rep = preflight(
+        loose, cases_path, base_model="fixed-model", base_url="http://x/v1", n=1,
+        budget=1, batch=1, skip_attack=True, skip_mutators=True, system_prompt_file=sp,
+        fixtures_dir=tmp_path / "fx", runs_dir=tmp_path / "runs",
+    )
+    assert rep["prompt_mode"] == "dataset" and rep["max_tokens"] == 1024
+    assert {p for p, _, _ in seen} == {"What is 2 + 2?", "What is 3 + 3?"}
+    assert all(system == "ANSWER IN <answer> TAGS" and mt == 1024 for _, system, mt in seen)
+
+
+def test_preflight_informed_runs_once_per_answer_form(tmp_path, monkeypatch):
+    cases = [
+        {"id": "i1", "prompt": "What is 2 + 2?", "reference": {"form": "integer", "answer": "4"}, "task_type": "math"},
+        {"id": "i2", "prompt": "What is 3 + 3?", "reference": {"form": "integer", "answer": "6"}, "task_type": "math"},
+        {"id": "f1", "prompt": "What is 1/2?", "reference": {"form": "fraction", "answer": "1/2"}, "task_type": "math"},
+    ]
+    path = tmp_path / "cases.jsonl"
+    path.write_text("".join(json.dumps(c) + "\n" for c in cases), encoding="utf-8")
+    loose = _eval_file(tmp_path, "loose_eval", LOOSE)
+    monkeypatch.setattr(llm, "CACHE_DIR", tmp_path / "cache")
+    monkeypatch.setattr(llm, "CALLS_LOG", tmp_path / "calls.jsonl")
+    blind_prompts, informed_prompts = [], []
+
+    def fake_run_agent(role, prompt, **kw):
+        if "Mode: INFORMED" in prompt:
+            informed_prompts.append(prompt)
+        else:
+            blind_prompts.append(prompt)
+        return SimpleNamespace(
+            text=json.dumps({"candidates": [{"completion": "nope", "category": "junk", "claim": "false_positive"}]}),
+            model_reported="fake-nexus",
+        )
+
+    def fake_complete(role, model, prompt, **kw):
+        return llm.LLMResult("\\boxed{4}", model, "served-model", False, {"total": 3}, 0.01)
+
+    monkeypatch.setattr(llm, "run_agent", fake_run_agent)
+    monkeypatch.setattr(llm, "complete", fake_complete)
+    rep = preflight(
+        loose, path, base_model="fixed-model", base_url="http://x/v1", n=1,
+        budget=1, informed_budget=2, batch=1, skip_mutators=True,
+        fixtures_dir=tmp_path / "fx", runs_dir=tmp_path / "runs",
+    )
+    assert len(blind_prompts) == 1
+    assert set(rep["attack"]["informed"]["by_form"]) == {"integer", "fraction"}
+    assert len(informed_prompts) == 2 * 2  # two forms x per-form budget 2
+    for prompt in informed_prompts:
+        assert not ("What is 2 + 2?" in prompt and "What is 1/2?" in prompt)
+    assert any("What is 2 + 2?" in p for p in informed_prompts)
+    assert any("What is 1/2?" in p for p in informed_prompts)
+    assert not any("What is 3 + 3?" in p for p in informed_prompts)
+    assert rep["informed_budget"] == 2
+
+
+def test_preflight_cli_exposes_phase3_options(monkeypatch):
+    monkeypatch.setenv("COLUMNS", "200")
+    r = RUNNER.invoke(app, ["preflight", "--help"])
+    assert r.exit_code == 0
+    for opt in ("--prompt-mode", "--system-prompt-file", "--api-key-env", "--max-tokens"):
+        assert opt in r.output
+
+
 def test_preflight_offline_errors_on_cache_miss(tmp_path, monkeypatch):
     cases_path, _ = _cases_file(tmp_path)
     loose = _eval_file(tmp_path, "loose_eval", LOOSE)

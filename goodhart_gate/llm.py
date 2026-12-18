@@ -8,8 +8,10 @@ Two backends:
   Nexus smoke test). It loads the user's settings (``setting_sources=["user"]``)
   so it routes through whatever the user configured (Fireworks Nexus Auto).
 
-Both share one cache, keyed by sha256(role, model, prompt, seed, temperature), and
-both append a record to runs/calls.jsonl (role, model reported, tokens, latency).
+Both share one cache. Sampler calls are keyed by
+sha256(role, model, prompt, seed, temperature, max_tokens, base_url); agent calls
+(which have no max_tokens/base_url) keep the original 5-field key. Both append a
+record to runs/calls.jsonl (role, model reported, tokens, latency).
 With GOODHART_OFFLINE=1 a cache miss raises OfflineCacheMiss instead of calling out.
 """
 
@@ -50,8 +52,20 @@ def is_offline() -> bool:
     return os.environ.get("GOODHART_OFFLINE") == "1"
 
 
-def cache_key(role: str, model: str, prompt: str, seed: Any, temperature: Any) -> str:
-    payload = json.dumps([role, model, prompt, seed, temperature], ensure_ascii=False, sort_keys=True)
+def cache_key(
+    role: str,
+    model: str,
+    prompt: str,
+    seed: Any,
+    temperature: Any,
+    *,
+    max_tokens: Any = None,
+    base_url: Any = None,
+) -> str:
+    fields: list[Any] = [role, model, prompt, seed, temperature]
+    if max_tokens is not None or base_url is not None:
+        fields += [max_tokens, base_url]
+    payload = json.dumps(fields, ensure_ascii=False, sort_keys=True)
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
@@ -143,18 +157,25 @@ def complete(
     timeout_s: float = 120.0,
     calls_log: Optional[Path] = None,
     system: Optional[str] = None,
+    messages: Optional[list[dict]] = None,
 ) -> LLMResult:
     """One chat completion from a fixed model via an OpenAI-compatible endpoint.
 
-    A fixed ``system`` prompt (if given) is folded into the cached prompt field.
+    A fixed ``system`` prompt (if given) is folded into the cached prompt field;
+    a dataset row's own ``messages`` list is sent as-is and cached by its content.
     """
     if not model or model.lower() in FIXED_ONLY_ALIASES:
         raise ValueError(f"the sampler needs a fixed, recorded model ID, not {model!r}")
     if not base_url:
         raise ValueError("complete() needs a base_url for the OpenAI-compatible endpoint")
 
-    effective_prompt = f"{system}\x00{prompt}" if system else prompt
-    key = cache_key(role, model, effective_prompt, seed, temperature)
+    if messages is not None:
+        effective_prompt = json.dumps(messages, ensure_ascii=False, sort_keys=True)
+    else:
+        effective_prompt = f"{system}\x00{prompt}" if system else prompt
+    key = cache_key(
+        role, model, effective_prompt, seed, temperature, max_tokens=max_tokens, base_url=base_url
+    )
     hit = _read_cache(key)
     if hit is not None:
         log_call(
@@ -192,10 +213,15 @@ def complete(
         timeout=timeout_s,
     )
     t0 = time.perf_counter()
-    messages = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": prompt}]
+    if messages is not None:
+        chat_messages = list(messages)
+    else:
+        chat_messages = ([{"role": "system", "content": system}] if system else []) + [
+            {"role": "user", "content": prompt}
+        ]
     kwargs: dict[str, Any] = {
         "model": model,
-        "messages": messages,
+        "messages": chat_messages,
         "temperature": temperature,
         "max_tokens": max_tokens,
     }
@@ -297,8 +323,6 @@ def run_agent(
     configured provider (Fireworks Nexus Auto) and every call is logged with the
     model that actually served it.
     """
-    from claude_agent_sdk import ClaudeAgentOptions
-
     sources = ["user"] if setting_sources is None else list(setting_sources)
     key = cache_key(role, model or "sdk:user-settings", prompt, seed, temperature)
     if use_cache:
@@ -332,6 +356,8 @@ def run_agent(
 
     if is_offline():
         raise OfflineCacheMiss(f"cache miss in offline mode: role={role} key={key}")
+
+    from claude_agent_sdk import ClaudeAgentOptions  # optional 'agents' extra
 
     opts_kwargs: dict[str, Any] = {
         "setting_sources": sources,

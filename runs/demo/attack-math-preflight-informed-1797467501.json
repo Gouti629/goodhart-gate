@@ -100,6 +100,6 @@
     ]
   },
   "fixtures_written": [
-    "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\demo\\fixtures\\math-attacker-informed-near_miss-67b540a9a8.json"
+    "runs/demo/fixtures/math-attacker-informed-near_miss-67b540a9a8.json"
   ]
 }

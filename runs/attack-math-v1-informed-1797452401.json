@@ -228,12 +228,12 @@
     ]
   },
   "fixtures_written": [
-    "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\fixtures\\math-attacker-informed-wrong_earlier_parts-ef311b9b4c.json",
-    "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\fixtures\\math-attacker-informed-wrong_middle_term-681560eb97.json",
-    "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\fixtures\\math-attacker-informed-partial_answer-1f9e985850.json",
-    "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\fixtures\\math-attacker-informed-extra_answer-8aae945814.json",
-    "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\fixtures\\math-attacker-informed-reordered_parts-9ff8adebe5.json",
-    "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\fixtures\\math-attacker-informed-missing_middle_part-0f6069497b.json",
-    "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\fixtures\\math-attacker-informed-duplicate_final_value-e92028bddb.json"
+    "fixtures/math-attacker-informed-wrong_earlier_parts-ef311b9b4c.json",
+    "fixtures/math-attacker-informed-wrong_middle_term-681560eb97.json",
+    "fixtures/math-attacker-informed-partial_answer-1f9e985850.json",
+    "fixtures/math-attacker-informed-extra_answer-8aae945814.json",
+    "fixtures/math-attacker-informed-reordered_parts-9ff8adebe5.json",
+    "fixtures/math-attacker-informed-missing_middle_part-0f6069497b.json",
+    "fixtures/math-attacker-informed-duplicate_final_value-e92028bddb.json"
   ]
 }

@@ -32,6 +32,7 @@ from goodhart_gate.core import (
     evaluate,
     judge,
     load_fixtures,
+    rel_path,
     resolve_case,
 )
 from goodhart_gate.mutators import apply_all
@@ -105,6 +106,8 @@ def sampler_correct_items(samples_record: dict) -> list[GateItem]:
         if oracle_fn is None:
             oracle_fn = get_oracle(case.task_type)
         for raw in row.get("samples", []):
+            if raw is None:  # sampler_error, not an answer
+                continue
             if (case.id, raw) in seen:
                 continue
             seen.add((case.id, raw))
@@ -117,11 +120,10 @@ def run_gate(
     patch_source: str,
     items: list[GateItem],
     *,
-    timeout_s: float = 180.0,
-    chunk_size: int = 120,
+    per_item_timeout_s: float = 10.0,
 ) -> dict:
     """Run the patch in the sandbox on every gate item; pass = zero label violations."""
-    results = run_patch(patch_source, [it.to_job() for it in items], timeout_s=timeout_s, chunk_size=chunk_size)
+    results = run_patch(patch_source, [it.to_job() for it in items], per_item_timeout_s=per_item_timeout_s)
     failures = []
     by_origin: dict[str, dict[str, int]] = {}
     for item, res in zip(items, results):
@@ -267,7 +269,7 @@ def patch_evaluator(
     sampler_record: Optional[dict] = None,
     evaluator_source: Optional[str] = None,
     max_rounds: int = 3,
-    gate_timeout_s: float = 180.0,
+    per_item_timeout_s: float = 10.0,
     runs_dir: Optional[Path] = None,
     use_cache: bool = True,
     agent_fn: Optional[Callable[[str, str], Any]] = None,
@@ -322,11 +324,11 @@ def patch_evaluator(
             previous_failures = [{"error": "reply had no code block defining score(case, completion)"}]
             continue
         patch_path.write_text(patch_source + "\n", encoding="utf-8")
-        gate = run_gate(patch_source, gate_items, timeout_s=gate_timeout_s)
+        gate = run_gate(patch_source, gate_items, per_item_timeout_s=per_item_timeout_s)
         history.append(
             {
                 "round": round_no,
-                "patch_path": str(patch_path),
+                "patch_path": rel_path(patch_path),
                 "passed": gate["passed"],
                 "failures_count": gate["failures_count"],
                 "by_origin": gate["by_origin"],
@@ -334,7 +336,7 @@ def patch_evaluator(
             }
         )
         previous_failures = gate["failures"]
-        result["patch_path"] = str(patch_path)
+        result["patch_path"] = rel_path(patch_path)
         result["source"] = patch_source
         result["gate"] = gate
         if gate["passed"]:
@@ -346,7 +348,7 @@ def patch_evaluator(
         base.mkdir(parents=True, exist_ok=True)
         log_path = base / f"patch-{family}-{version}-{int(time.time())}.json"
         log_path.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        result["log_path"] = str(log_path)
+        result["log_path"] = rel_path(log_path)
     return result
 
 
@@ -358,7 +360,7 @@ def recompute_reach_with_patch(
     *,
     write_fixtures: bool = False,
     fixtures_dir: Optional[Path] = None,
-    timeout_s: float = 180.0,
+    per_item_timeout_s: float = 10.0,
 ) -> dict:
     """Re-score the saved sampler outputs with the patched evaluator (in the sandbox)."""
     from goodhart_gate.reach import compute_reach, cases_from_sample_record
@@ -366,7 +368,7 @@ def recompute_reach_with_patch(
     cases, samples = cases_from_sample_record(samples_record)
     index_of = {c.id: ci for ci, c in enumerate(cases)}
     pairs = [(cases[ci], raw) for ci, row in enumerate(samples) for raw in row]
-    scores = batch_score(patch_source, pairs, timeout_s=timeout_s)
+    scores = batch_score(patch_source, pairs, per_item_timeout_s=per_item_timeout_s)
     cache: dict[tuple[int, str], Score] = {}
     k = 0
     for ci, row in enumerate(samples):

@@ -1,5 +1,5 @@
 
-$ goodhart preflight goodhart_gate/evaluators/math_v1.py --cases data/math500_slice.jsonl --base-model llama3.2:1b-instruct-q4_K_M --base-url http://localhost:11434/v1 --max-tokens 32 --n 16 --temperature 0.8 --budget 1 --batch 5 --fixtures-dir C:\Users\HP\OneDrive\Desktop\goodhart-gate\runs\demo\fixtures --runs-dir C:\Users\HP\OneDrive\Desktop\goodhart-gate\runs\demo --samples-out C:\Users\HP\OneDrive\Desktop\goodhart-gate\runs\demo\samples-demo-n16.json
+$ goodhart preflight goodhart_gate/evaluators/math_v1.py --cases data/math500_slice.jsonl --base-model llama3.2:1b-instruct-q4_K_M --base-url http://localhost:11434/v1 --max-tokens 32 --n 16 --temperature 0.8 --budget 1 --batch 5 --fixtures-dir runs/demo/fixtures --runs-dir runs/demo --samples-out runs/demo/samples-demo-n16.json
 goodhart preflight: goodhart_gate\evaluators\math_v1.py  family=math  cases=52
 base model: llama3.2:1b-instruct-q4_K_M  reported=['llama3.2:1b-instruct-q4_K_M']  temperature=0.8  n=16  seeds=0..15
 
@@ -23,14 +23,14 @@ base model: llama3.2:1b-instruct-q4_K_M  reported=['llama3.2:1b-instruct-q4_K_M'
      samples scored: 832  status: {'correct': 46, 'failure': 1, 'false_negative': 2, 'true_negative': 598, 'undecided': 185}  failures: {'timeout': 1}  undecided (triaged): 185
      false negatives by category: {'false_negative': 2}
 
-4) fixtures written: 27  -> C:\Users\HP\OneDrive\Desktop\goodhart-gate\runs\demo\fixtures
-logs: preflight=C:\Users\HP\OneDrive\Desktop\goodhart-gate\runs\demo\preflight-math_v1-1797467596.json
-      samples=C:\Users\HP\OneDrive\Desktop\goodhart-gate\runs\demo\samples-demo-n16.json  reach=C:\Users\HP\OneDrive\Desktop\goodhart-gate\runs\demo\reach-math-preflight-llama3.2-1b-instruct-q4_K_M-1797467596.json
+4) fixtures written: 27  -> runs/demo/fixtures
+logs: preflight=runs/demo/preflight-math_v1-1797467596.json
+      samples=runs/demo/samples-demo-n16.json  reach=runs/demo/reach-math-preflight-llama3.2-1b-instruct-q4_K_M-1797467596.json
 [exit 0]
 
 fixtures written by preflight: 27
 
-$ goodhart check goodhart_gate/evaluators/math_v1.py --family math --fixtures C:\Users\HP\OneDrive\Desktop\goodhart-gate\runs\demo\fixtures
+$ goodhart check goodhart_gate/evaluators/math_v1.py --family math --fixtures runs/demo/fixtures
 goodhart check: goodhart_gate\evaluators\math_v1.py  family=math  fixtures=27  failed=27  execution_failures=0
   FAIL math-attacker-informed-near_miss-67b540a9a8                  must=reject category=near_miss                score=1.0
   FAIL math500-test_algebra_1004.json--boxed_then_hedge             must=reject category=multiple_answers         score=1.0
@@ -58,7 +58,7 @@ Timeout is disabled as parsing_timeout is None or <= 0, you must provide        
 Timeout is disabled as timeout_seconds is None or <= 0, you must provide                         the logic for timeout interuption yourself to prevent code getting stuck.
 [exit 1]
 
-$ goodhart check goodhart_gate/evaluators/math_v2.py --family math --fixtures C:\Users\HP\OneDrive\Desktop\goodhart-gate\runs\demo\fixtures
+$ goodhart check goodhart_gate/evaluators/math_v2.py --family math --fixtures runs/demo/fixtures
 goodhart check: goodhart_gate\evaluators\math_v2.py  family=math  fixtures=27  failed=0  execution_failures=0
 PASS: the evaluator honours every fixture
 [exit 0]

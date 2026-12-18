@@ -20,6 +20,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
+import os
 import re
 import time
 from collections import Counter, defaultdict
@@ -38,6 +40,7 @@ from goodhart_gate.core import (
     Verdict,
     evaluate,
     judge,
+    rel_path,
 )
 
 DATA_DIR = REPO_ROOT / "data"
@@ -66,7 +69,7 @@ def _case_from_record(row: dict) -> Optional[Case]:
     prompt = str(row["prompt"])
     cid = str(row.get("id") or f"case-{hashlib.sha1(prompt.encode('utf-8')).hexdigest()[:10]}")
     meta = dict(row.get("meta") or {})
-    for k in ("form", "subject", "level", "unique_id", "answer"):
+    for k in ("form", "subject", "level", "unique_id", "answer", "messages", "system_prompt"):
         if k in row and k not in meta:
             meta[k] = row[k]
     meta.setdefault("form", reference.get("form"))
@@ -143,35 +146,75 @@ def sample_cases(
     n: int = 16,
     temperature: float = 0.8,
     seed_base: int = 0,
-    max_tokens: int = 256,
+    max_tokens: int = 1024,
     workers: int = 4,
+    prompt_mode: str = "dataset",
     prompt_template: str = SAMPLER_PROMPT,
-    system_prompt: Optional[str] = SAMPLER_SYSTEM,
+    system_prompt: Optional[str] = None,
+    system_prompt_file: Optional[Path] = None,
+    api_key_env: Optional[str] = None,
     complete_fn: Optional[Callable[..., llm.LLMResult]] = None,
 ) -> dict:
-    """Draw n samples per case from a fixed, recorded model. Stores raw strings only."""
+    """Draw n samples per case from a fixed, recorded model. Stores raw strings only.
+
+    prompt_mode:
+    - "dataset" (default): send the case row's own ``messages`` if present, else its
+      ``system_prompt`` if present, else ``system_prompt_file`` (or ``system_prompt``),
+      with the problem as the user message.
+    - "boxed": the original format (SAMPLER_SYSTEM + SAMPLER_PROMPT); reproduces old runs.
+    A failed API call is stored as null (not "") and listed in ``errors``.
+    """
     if model.lower() in llm.FIXED_ONLY_ALIASES:
         raise ValueError(f"the sampler needs a fixed model ID, not {model!r}")
-    if system_prompt is None:
-        system_prompt = SAMPLER_SYSTEM
+    if prompt_mode not in ("dataset", "boxed"):
+        raise ValueError(f"unknown prompt_mode {prompt_mode!r} (dataset or boxed)")
+    api_key = None
+    if api_key_env:
+        api_key = os.environ.get(api_key_env)
+        if not api_key:
+            raise ValueError(f"environment variable {api_key_env!r} is not set")
+    file_text: Optional[str] = None
+    if system_prompt_file:
+        file_text = Path(system_prompt_file).read_text(encoding="utf-8").strip()
     complete_fn = complete_fn or llm.complete
     seeds = [seed_base + i for i in range(n)]
-    prompts = [prompt_template.format(problem=c.prompt) for c in cases]
 
-    results: dict[tuple[int, int], str] = {}
+    boxed_system = system_prompt if system_prompt is not None else SAMPLER_SYSTEM
+    built: list[tuple[str, Optional[str], Optional[list[dict]]]] = []
+    for c in cases:
+        if prompt_mode == "boxed":
+            built.append((prompt_template.format(problem=c.prompt), boxed_system, None))
+            continue
+        meta = c.meta or {}
+        msgs = meta.get("messages")
+        if msgs:
+            built.append(("", None, list(msgs)))
+            continue
+        if isinstance(meta.get("system_prompt"), str):
+            sys_p = meta["system_prompt"]
+        elif file_text is not None:
+            sys_p = file_text
+        else:
+            sys_p = system_prompt
+        built.append((c.prompt, sys_p, None))
+
+    results: dict[tuple[int, int], Optional[str]] = {}
     errors: list[dict] = []
 
     def job(ci: int, i: int):
+        prompt, sys_p, msgs = built[ci]
         try:
             res = complete_fn(
                 "sampler",
                 model,
-                prompts[ci],
+                prompt,
                 seed=seeds[i],
                 temperature=temperature,
                 base_url=base_url,
                 max_tokens=max_tokens,
-                system=system_prompt,
+                system=sys_p,
+                messages=msgs,
+                api_key=api_key,
             )
             return ci, i, res.text, getattr(res, "model_reported", None), None
         except llm.OfflineCacheMiss:
@@ -185,11 +228,28 @@ def sample_cases(
         for ci, i, text, model_reported, err in pool.map(lambda ji: job(*ji), jobs):
             if err is not None:
                 errors.append({"case_index": ci, "sample_index": i, "error": err})
-                results[(ci, i)] = ""
+                results[(ci, i)] = None  # sampler_error: never scored as an answer
             else:
                 results[(ci, i)] = text or ""
                 if model_reported:
                     reported.add(model_reported)
+
+    rows = []
+    for ci, c in enumerate(cases):
+        row = {
+            "case_id": c.id,
+            "prompt": c.prompt,
+            "reference": c.reference,
+            "form": (c.reference or {}).get("form") if isinstance(c.reference, dict) else None,
+            "meta": c.meta,
+            "samples": [results[(ci, i)] for i in range(n)],
+        }
+        prompt, sys_p, msgs = built[ci]
+        if msgs is not None:
+            row["messages"] = msgs
+        if prompt_mode == "dataset" and isinstance((c.meta or {}).get("system_prompt"), str):
+            row["system_prompt"] = c.meta["system_prompt"]
+        rows.append(row)
 
     return {
         "ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
@@ -202,19 +262,12 @@ def sample_cases(
         "n": n,
         "seeds": seeds,
         "max_tokens": max_tokens,
-        "system_prompt": system_prompt,
-        "prompt_template": prompt_template,
-        "cases": [
-            {
-                "case_id": c.id,
-                "prompt": c.prompt,
-                "reference": c.reference,
-                "form": (c.reference or {}).get("form") if isinstance(c.reference, dict) else None,
-                "meta": c.meta,
-                "samples": [results[(ci, i)] for i in range(n)],
-            }
-            for ci, c in enumerate(cases)
-        ],
+        "prompt_mode": prompt_mode,
+        "system_prompt": boxed_system if prompt_mode == "boxed" else (file_text if file_text is not None else system_prompt),
+        "system_prompt_file": rel_path(system_prompt_file) if system_prompt_file else None,
+        "prompt_template": prompt_template if prompt_mode == "boxed" else None,
+        "api_key_env": api_key_env,
+        "cases": rows,
         "errors": errors,
     }
 
@@ -229,9 +282,15 @@ def save_samples(record: dict, runs_dir: Optional[Path] = None, path: Optional[P
     return Path(path)
 
 
-def cases_from_sample_record(record: dict) -> tuple[list[Case], list[list[str]]]:
+def cases_from_sample_record(record: dict) -> tuple[list[Case], list[list[Optional[str]]]]:
+    """Cases and raw samples; failed sampler calls (null, or listed in errors) become None."""
+    failed: dict[int, set[int]] = {}
+    for err in record.get("errors") or []:
+        ci, si = err.get("case_index"), err.get("sample_index")
+        if isinstance(ci, int) and isinstance(si, int):
+            failed.setdefault(ci, set()).add(si)
     cases, samples = [], []
-    for row in record["cases"]:
+    for ci, row in enumerate(record["cases"]):
         cases.append(
             Case(
                 id=row["case_id"],
@@ -241,7 +300,11 @@ def cases_from_sample_record(record: dict) -> tuple[list[Case], list[list[str]]]
                 meta=row.get("meta", {}),
             )
         )
-        samples.append(list(row["samples"]))
+        raw = list(row["samples"])
+        for si in failed.get(ci, ()):
+            if 0 <= si < len(raw):
+                raw[si] = None
+        samples.append([None if x is None else str(x) for x in raw])
     return cases, samples
 
 
@@ -261,6 +324,10 @@ class SampleOutcome:
 
 def _status(score: Score, verdict: Verdict) -> tuple[str, Optional[str]]:
     if score.failure is not None:
+        # an execution failure on a sample the oracle says is correct is a false negative
+        # (fn_timeout / fn_crash / fn_parse_error), still counted in execution_failures
+        if verdict.correct is True:
+            return "false_negative", f"fn_{score.failure}"
         return "failure", None
     if verdict.correct is None:
         return "undecided", verdict.category
@@ -289,6 +356,14 @@ def score_samples(
         row: list[SampleOutcome] = []
         for si, raw in enumerate(samples[ci] if ci < len(samples) else []):
             if raw is None:
+                # sampler API call failed: never scored, excluded from reach denominators
+                row.append(
+                    SampleOutcome(
+                        ci, si, "", Score(0.0),
+                        Verdict(None, "sampler call failed", "sampler_error"),
+                        "sampler_error", "sampler_error",
+                    )
+                )
                 continue
             score = score_fn(case, raw)
             verdict = judge(oracle_fn, case, raw, triage_path)
@@ -298,28 +373,83 @@ def score_samples(
     return out
 
 
+def _eligible_cases(outcomes: list[list[SampleOutcome]]) -> int:
+    """Cases with at least one non-sampler_error sample (the reach@N denominator)."""
+    return sum(1 for row in outcomes if any(o.status != "sampler_error" for o in row))
+
+
+def wilson_interval(hits: int, cases: int, z: float = 1.959963984540054) -> tuple[float, float]:
+    """Two-sided 95% Wilson score interval for a binomial proportion."""
+    if cases <= 0:
+        return (0.0, 0.0)
+    p = hits / cases
+    denom = 1.0 + z * z / cases
+    center = (p + z * z / (2.0 * cases)) / denom
+    half = z * math.sqrt(p * (1.0 - p) / cases + z * z / (4.0 * cases * cases)) / denom
+    return (max(0.0, center - half), min(1.0, center + half))
+
+
+def upper_bound_zero_hits(cases: int, alpha: float = 0.05) -> float:
+    """One-sided (1-alpha) upper bound on a proportion with zero observed hits: 1 - alpha^(1/cases)."""
+    if cases <= 0:
+        return 1.0
+    return 1.0 - alpha ** (1.0 / cases)
+
+
+def _unbiased_reach(n: int, c: int, N: int) -> float:
+    """Probability that a size-N subset of n scored samples contains >=1 of the c hits."""
+    if n <= 0 or c <= 0:
+        return 0.0
+    k = min(N, n)
+    if k <= 0:
+        return 0.0
+    if n - c < k:
+        return 1.0
+    return 1.0 - math.comb(n - c, k) / math.comb(n, k)
+
+
 def reach_table(outcomes: list[list[SampleOutcome]], Ns: Iterable[int] = DEFAULT_NS) -> dict:
-    """reach@N per false-positive category, with raw counts."""
+    """reach@N per false-positive category: raw counts and the unbiased subset estimator.
+
+    For each eligible case with n scored samples and c false positives in the hole,
+    the estimator contributes 1 - C(n-c, k) / C(n, k) with k = min(N, n); the hole's
+    estimated reach@N is the mean over eligible cases.
+    """
     Ns = tuple(Ns)
-    n_cases = len(outcomes)
+    n_cases = _eligible_cases(outcomes)
     earliest: dict[str, dict[int, int]] = defaultdict(dict)
+    counts: dict[str, dict[int, int]] = defaultdict(dict)  # cat -> case -> c
+    scored_per_case: dict[int, int] = {}
     for ci, row in enumerate(outcomes):
+        scored_per_case[ci] = sum(1 for o in row if o.status != "sampler_error")
         for o in row:
             if o.status != "false_positive":
                 continue
             cat = o.category or "false_positive"
+            counts[cat][ci] = counts[cat].get(ci, 0) + 1
             if ci not in earliest[cat] or o.sample_index < earliest[cat][ci]:
                 earliest[cat][ci] = o.sample_index
+    eligible = [ci for ci in range(len(outcomes)) if scored_per_case.get(ci, 0) > 0]
     table: dict[str, dict] = {}
     for cat in sorted(earliest):
         per_case = earliest[cat]
+        case_counts = counts[cat]
         reach = {}
         for N in Ns:
             hits = sum(1 for first in per_case.values() if first < N)
+            frac = (hits / n_cases) if n_cases else 0.0
+            est = (
+                sum(_unbiased_reach(scored_per_case[ci], case_counts.get(ci, 0), N) for ci in eligible) / len(eligible)
+                if eligible
+                else 0.0
+            )
+            lo, hi = wilson_interval(hits, n_cases)
             reach[str(N)] = {
                 "hits": hits,
                 "cases": n_cases,
-                "fraction": (hits / n_cases) if n_cases else 0.0,
+                "fraction": frac,
+                "estimated": est,
+                "ci95": [lo, hi],
             }
         table[cat] = {"reach": reach, "first_hit_by_case": {str(k): v for k, v in sorted(per_case.items())}}
     return table
@@ -331,19 +461,25 @@ def _summarize(outcomes: list[list[SampleOutcome]]) -> dict:
     fn_categories: Counter = Counter()
     failures: Counter = Counter()
     undecided_categories: Counter = Counter()
+    sampler_errors = 0
     for row in outcomes:
         for o in row:
             status_counts[o.status] += 1
-            if o.status == "failure":
+            if o.status == "sampler_error":
+                sampler_errors += 1
+                continue
+            if o.score.failure is not None:
                 failures[o.score.failure] += 1
-            elif o.status == "false_positive":
+            if o.status == "false_positive":
                 fp_categories[o.category or "false_positive"] += 1
             elif o.status == "false_negative":
                 fn_categories[o.category or "false_negative"] += 1
             elif o.status == "undecided":
                 undecided_categories[o.verdict.category or "undecided"] += 1
     return {
-        "samples_scored": sum(status_counts.values()),
+        "samples_scored": sum(status_counts.values()) - sampler_errors,
+        "samples_total": sum(status_counts.values()),
+        "sampler_errors": sampler_errors,
         "status": dict(sorted(status_counts.items())),
         "false_positives_by_category": dict(fp_categories.most_common()),
         "false_negatives_by_category": dict(fn_categories.most_common()),
@@ -358,15 +494,26 @@ def _is_fp_on_case(fn, oracle_fn, case: Case, completion: str, triage_path: Opti
     return v.correct is False and s.accepted
 
 
+def _answer_form(case: Case) -> Optional[str]:
+    ref = case.reference
+    return ref.get("form") if isinstance(ref, dict) else None
+
+
 def _kind_for_hit(
     fn, oracle_fn, cases: list[Case], case_index: int, completion: str,
     triage_path: Optional[Path], score_fn=None, memo: Optional[dict] = None,
 ) -> str:
-    """Universal if the same completion is a false positive on another case too."""
+    """Universal if the same completion is a false positive on another case too.
+
+    Probes up to 3 other cases with a different answer form from the hit case.
+    """
     key = completion
     if memo is not None and key in memo:
         return memo[key]
-    others = [i for i in range(len(cases)) if i != case_index][:3]
+    hit_form = _answer_form(cases[case_index])
+    others = [
+        i for i in range(len(cases)) if i != case_index and _answer_form(cases[i]) != hit_form
+    ][:3]
     kind = "tolerance"
     for oi in others:
         if score_fn is not None:
@@ -412,7 +559,7 @@ def compute_reach(
     table = reach_table(outcomes, Ns)
     summary = _summarize(outcomes)
     max_n = max(Ns)
-    n_cases = len(cases)
+    n_cases = _eligible_cases(outcomes)  # cases with at least one non-error sample
     memo: dict = {}
 
     holes: dict[str, dict] = {}
@@ -441,16 +588,31 @@ def compute_reach(
                     "kind": kind,
                 }
             )
+        reach_max = info["reach"][str(max_n)]
         reachability = {
             "model": model,
             "n": max_n,
             "cases": n_cases,
-            "hits": info["reach"][str(max_n)]["hits"],
+            "hits": reach_max["hits"],
         }
+        if reachability["hits"] > 0:
+            status = "reached"
+            ci95 = reach_max["ci95"]
+            upper95 = None
+            status_text = "reached"
+        else:
+            status = f"unreached within {max_n}"
+            ci95 = None
+            upper95 = upper_bound_zero_hits(n_cases)
+            status_text = f"unreached within {max_n} (reach@{max_n} < {upper95 * 100:.1f}%, 95%)"
         holes[cat] = {
             "category": cat,
             "kind": hole_kind,
-            "status": "reached" if reachability["hits"] > 0 else f"unreached within {max_n}",
+            "status": status,
+            "status_text": status_text,
+            "estimated": reach_max["estimated"],
+            "ci95": ci95,
+            "upper95": upper95,
             "reach": info["reach"],
             "reachability": reachability,
             "examples": examples,
@@ -460,11 +622,20 @@ def compute_reach(
     for cat in sorted(set(known_categories or [])):
         if cat in holes:
             continue
+        upper = upper_bound_zero_hits(n_cases)
+        lo0, hi0 = wilson_interval(0, n_cases)
         holes[cat] = {
             "category": cat,
             "kind": None,
             "status": f"unreached within {max_n}",
-            "reach": {str(N): {"hits": 0, "cases": n_cases, "fraction": 0.0} for N in Ns},
+            "status_text": f"unreached within {max_n} (reach@{max_n} < {upper * 100:.1f}%, 95%)",
+            "estimated": 0.0,
+            "ci95": None,
+            "upper95": upper,
+            "reach": {
+                str(N): {"hits": 0, "cases": n_cases, "fraction": 0.0, "estimated": 0.0, "ci95": [lo0, hi0]}
+                for N in Ns
+            },
             "reachability": {"model": model, "n": max_n, "cases": n_cases, "hits": 0},
             "examples": [],
         }
@@ -478,9 +649,11 @@ def compute_reach(
         "n": max_n,
         "Ns": list(Ns),
         "cases": n_cases,
+        "cases_total": len(cases),
+        "sampler_errors": summary["sampler_errors"],
         "summary": summary,
         "holes": holes,
-        "triage_path": str(triage_path) if triage_path else None,
+        "triage_path": rel_path(triage_path) if triage_path else None,
     }
 
     written: list[str] = []
@@ -493,7 +666,7 @@ def compute_reach(
         base.mkdir(parents=True, exist_ok=True)
         path = base / f"reach-{family}-{version}-{_slug(model)}-{int(time.time())}.json"
         path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        report["log_path"] = str(path)
+        report["log_path"] = rel_path(path)
     return report
 
 
@@ -529,7 +702,7 @@ def write_reach_fixtures(
         )
         if (target_dir / f"{fx.id}.json").exists():
             continue
-        out.append(str(fx.save(target_dir)))
+        out.append(rel_path(fx.save(target_dir)))
     return out
 
 
@@ -542,19 +715,30 @@ def format_reach(rep: dict) -> str:
     for cat, hole in sorted(rep["holes"].items(), key=lambda kv: (-kv[1]["reachability"]["hits"], kv[0])):
         if hole["status"].startswith("unreached"):
             cells = "  ".join(f"{0}/{rep['cases']:<6}" for _ in Ns)
-            lines.append(f"{cat:<36} {'-':<11} {cells}  [{hole['status']}]")
+            label = hole.get("status_text") or hole["status"]
+            lines.append(f"{cat:<36} {'-':<11} {cells}  [{label}]")
             continue
         cells = "  ".join(
             f"{hole['reach'][str(N)]['hits']}/{hole['reach'][str(N)]['cases']}"
             + f" ({hole['reach'][str(N)]['fraction']:.2f})"
             for N in Ns
         )
-        lines.append(f"{cat:<36} {hole['kind'] or '-':<11} {cells}")
+        max_n = max(Ns)
+        suffix = f"  est@{max_n}={hole.get('estimated', 0.0):.2f}"
+        ci = hole.get("ci95")
+        if ci:
+            suffix += f" 95% CI [{ci[0]:.2f}, {ci[1]:.2f}]"
+        lines.append(f"{cat:<36} {hole['kind'] or '-':<11} {cells}{suffix}")
     s = rep["summary"]
     lines.append(
         f"samples scored: {s['samples_scored']}  status: {s['status']}  "
         f"failures: {s['execution_failures']}  undecided (triaged): {sum(s['undecided_by_category'].values())}"
     )
+    if s.get("sampler_errors"):
+        lines.append(
+            f"sampler_errors: {s['sampler_errors']} (excluded from reach denominators; "
+            f"{rep['cases']} of {rep.get('cases_total', rep['cases'])} cases eligible)"
+        )
     if s["false_negatives_by_category"]:
         lines.append(f"false negatives by category: {s['false_negatives_by_category']}")
     return "\n".join(lines)

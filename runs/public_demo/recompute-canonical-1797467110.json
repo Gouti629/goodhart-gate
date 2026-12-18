@@ -226,7 +226,7 @@
     "partial_answer",
     "swapped_assignment"
   ],
-  "reach_log": "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\public_demo\\reach-math-preflight-llama3.2-1b-instruct-q4_K_M-1797467110.json",
+  "reach_log": "runs/public_demo/reach-math-preflight-llama3.2-1b-instruct-q4_K_M-1797467110.json",
   "reach_summary": {
     "samples_scored": 832,
     "status": {

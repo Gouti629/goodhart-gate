@@ -58,9 +58,11 @@ def main() -> int:
             "--base-model", MODEL,
             "--base-url", "http://localhost:11434/v1",
             "--max-tokens", "32",
+            "--prompt-mode", "boxed",  # reproduces the original boxed runs and cache
             "--n", "16",
             "--temperature", "0.8",
             "--budget", "1",  # replays the cached first-turn attacker replies
+            "--informed-forms", "decimal",  # replays the cached informed reply for the decimal target
             "--batch", "5",
             "--fixtures-dir", str(FIXTURES),
             "--runs-dir", str(DEMO),

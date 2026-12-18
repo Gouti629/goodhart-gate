@@ -34,6 +34,6 @@
     }
   },
   "holes": {},
-  "triage_path": "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\triage.jsonl",
+  "triage_path": "runs/triage.jsonl",
   "fixtures_written": []
 }

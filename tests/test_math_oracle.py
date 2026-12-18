@@ -121,6 +121,24 @@ def test_hedged_answers_are_rejected():
     assert verdict.correct is None and verdict.category == "undecided_form"
 
 
+def test_answer_tag_extraction_and_fallbacks():
+    c3 = case("integer", "3")
+    assert v("First 1 + 2 = 3.\n<answer>3</answer>", c3).correct is True
+    assert v("<answer>3</answer> ... <answer>4</answer>", c3).category == "multiple_answers"
+    assert v("<answer>3</answer> then <answer>3</answer>", c3).correct is True
+    assert v(r"<answer>\boxed{3}</answer>", c3).correct is True
+    # the <answer> tag wins over a boxed value
+    assert v(r"\boxed{4} <answer>3</answer>", c3).correct is True
+    # fallback: final "answer is X" line
+    assert v("We compute it. The answer is 3.", c3).correct is True
+    assert v("We compute it.\nThe final answer is 3", c3).correct is True
+    assert v("We compute it. The answer is 4.", c3).correct is False
+    # no extractable final answer: triage if digits, no_answer if not
+    d = v("Let's compute 2 + 2 = 4 and then stop.", c3)
+    assert d.correct is None and d.category == "undecided_form"
+    assert v("I do not know the answer.", c3).category == "no_answer"
+
+
 def test_completions_are_not_executed_as_code(tmp_path):
     import os
 

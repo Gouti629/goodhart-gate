@@ -1,12 +1,25 @@
 """Subprocess harness for LLM-written evaluator code. Never imported by the parent.
 
 Invoked as: python -I sandbox_harness.py <patch_path>
-stdin:  {"jobs": [{"case": {Case dict}, "completion": "<raw string>"}]}
-stdout: {"results": [{"value": float, "failure": null | "parse_error" | "crash", "error": str?}]}
+stdin:  {"jobs": [{"case": {Case dict}, "completion": "<raw string>"}],
+         "trusted": bool, "per_item_timeout_s": float}
+stdout: one JSON line per job, flushed:
+        {"i": <job index>, "value": float, "failure": null | "parse_error" | "crash", "error": str?}
 
-Network access is blocked before the patch is loaded: socket creation, DNS lookup
-and outbound connections raise. Any output the patch prints is redirected to stderr
-so stdout stays clean JSON.
+Untrusted mode (default): sys.path exposes only the temp directory (a copy of
+goodhart_gate/core.py plus the patch), the repo root is NOT on sys.path, and an
+audit hook is installed after the harness imports and before the patch is loaded.
+The hook blocks socket events, subprocess/exec/spawn/fork, ctypes.dlopen, opening
+files for writing anywhere, and reading files outside sys.prefix, sys.base_prefix,
+site-packages and the temp directory. Audit hooks are a tripwire, not a security
+boundary: they stop accidental and lazy escapes, and the static check plus the
+minimal subprocess environment do the rest.
+
+Trusted mode (`trusted: true`, used by `goodhart check` for the evaluator under
+test) adds the repo root to sys.path and skips the audit hook. The parent still
+enforces the per-item timeout and kills the process.
+
+Any output the patch prints is redirected to stderr so stdout stays clean JSON.
 """
 
 from __future__ import annotations
@@ -15,28 +28,98 @@ import contextlib
 import importlib.util
 import json
 import math
-import socket
+import os
 import sys
+import tempfile
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
+_PROCESS_EVENTS = frozenset(
+    {
+        "subprocess.Popen",
+        "os.system",
+        "os.posix_spawn",
+        "os.fork",
+        "os.forkpty",
+        "ctypes.dlopen",
+    }
+)
 
-class _NetworkBlocked(OSError):
+
+class SandboxViolation(OSError):
     pass
 
 
-def _block_network() -> None:
-    def blocked(*args, **kwargs):
-        raise _NetworkBlocked("network access is disabled in the evaluator sandbox")
+def _norm(path) -> str:
+    return os.path.normcase(os.path.realpath(os.fspath(path)))
 
-    socket.socket = blocked  # type: ignore[assignment]
-    socket.create_connection = blocked  # type: ignore[assignment]
-    socket.getaddrinfo = blocked  # type: ignore[assignment]
-    socket.gethostbyname = blocked  # type: ignore[assignment]
+
+def _allowed_read_roots(patch_dir: str) -> list[str]:
+    roots: list[str] = []
+    for p in (sys.prefix, sys.base_prefix, tempfile.gettempdir(), patch_dir):
+        if p:
+            roots.append(_norm(p))
     try:
-        socket.socketpair = blocked  # type: ignore[assignment]
-    except Exception:
+        import site
+
+        for p in list(site.getsitepackages()) + [site.getusersitepackages()]:
+            if p and os.path.isdir(p):
+                roots.append(_norm(p))
+    except Exception:  # noqa: BLE001
+        pass
+    return roots
+
+
+def _install_audit_hook(patch_dir: str) -> None:
+    roots = _allowed_read_roots(patch_dir)
+    write_flags = 0
+    for name in ("O_WRONLY", "O_RDWR", "O_CREAT", "O_TRUNC", "O_APPEND"):
+        write_flags |= getattr(os, name, 0)
+
+    def _within(path: str, root: str) -> bool:
+        return path == root or path.startswith(root.rstrip(os.sep) + os.sep)
+
+    def hook(event, args):
+        if event.startswith("socket."):
+            raise SandboxViolation(f"network access is disabled in the evaluator sandbox ({event})")
+        if event in _PROCESS_EVENTS or event.startswith("os.exec") or event.startswith("os.spawn"):
+            raise SandboxViolation(f"sandbox blocked {event}: process access is disabled")
+        if event == "open":
+            path, mode, flags = (tuple(args) + (None, None, None))[:3]
+            writing = (isinstance(mode, str) and any(c in mode for c in "wax+")) or (
+                isinstance(flags, int) and bool(flags & write_flags)
+            )
+            if writing:
+                raise SandboxViolation(f"sandbox blocked write open({path!r})")
+            if isinstance(path, int):
+                return
+            try:
+                real = _norm(path)
+            except Exception:  # noqa: BLE001
+                raise SandboxViolation(f"sandbox blocked open({path!r})")
+            if not any(_within(real, r) for r in roots):
+                raise SandboxViolation(f"sandbox blocked read of {path!r}: outside allowed roots")
+
+    sys.addaudithook(hook)
+
+
+def _set_limits(per_item_timeout_s: float, n_jobs: int) -> None:
+    if os.name != "posix":
+        return
+    try:
+        import resource
+    except Exception:  # noqa: BLE001
+        return
+    try:
+        mem = 2 * 1024**3
+        resource.setrlimit(resource.RLIMIT_AS, (mem, mem))
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        cpu = int(max(30, min(3600, per_item_timeout_s * max(1, n_jobs) + 30)))
+        resource.setrlimit(resource.RLIMIT_CPU, (cpu, cpu + 5))
+    except Exception:  # noqa: BLE001
         pass
 
 
@@ -56,38 +139,79 @@ def main() -> int:
         sys.stderr.write("usage: sandbox_harness.py <patch_path>\n")
         return 2
     real_stdout = sys.stdout
-    sys.path.insert(0, str(REPO_ROOT))
+    patch_path = Path(sys.argv[1])
     payload = json.loads(sys.stdin.read() or "{}")
     jobs = payload.get("jobs", [])
+    trusted = bool(payload.get("trusted", False))
+    per_item_timeout_s = float(payload.get("per_item_timeout_s", 10.0))
 
-    _block_network()
-    results = []
+    if trusted:
+        sys.path.insert(0, str(REPO_ROOT))
+        for extra in payload.get("extra_paths") or []:
+            sys.path.insert(0, str(extra))
+        sys.path.insert(0, str(patch_path.parent))
+    else:
+        # the temp dir holds only goodhart_gate/core.py and the patch; drop any
+        # editable-install / third-party meta-path finders that could reach the repo
+        import importlib.machinery as _machinery
+
+        _keep = (_machinery.BuiltinImporter, _machinery.FrozenImporter, _machinery.PathFinder)
+        sys.meta_path[:] = [f for f in sys.meta_path if f in _keep]
+        sys.path.insert(0, str(patch_path.parent))
+
+    def emit(i: int, value: float = 0.0, failure=None, error=None) -> None:
+        rec = {"i": i, "value": float(value), "failure": failure}
+        if error is not None:
+            rec["error"] = str(error)[:300]
+        real_stdout.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        real_stdout.flush()
+
+    try:
+        from goodhart_gate.core import Case, ParseError, Score
+    except Exception as exc:  # noqa: BLE001
+        for j in range(len(jobs)):
+            emit(j, 0.0, "crash", f"cannot import goodhart_gate.core: {type(exc).__name__}: {exc}")
+        return 0
+
+    _set_limits(per_item_timeout_s, len(jobs))
+    if not trusted:
+        # sympy imports ctypes, and ctypes' own import dlopens kernel32 on Windows;
+        # preload it before the hook so only patch-initiated dlopen is blocked
+        try:
+            import ctypes  # noqa: F401
+        except Exception:  # noqa: BLE001
+            pass
+        _install_audit_hook(str(patch_path.parent))
+
     try:
         with contextlib.redirect_stdout(sys.stderr):
-            module = _load_patch(Path(sys.argv[1]))
-            from goodhart_gate.core import Case, ParseError, Score
-
-            for job in jobs:
+            try:
+                module = _load_patch(patch_path)
+            except Exception as exc:  # noqa: BLE001 - patch failed to import
+                err = f"{type(exc).__name__}: {exc}"
+                for j in range(len(jobs)):
+                    emit(j, 0.0, "crash", err)
+                return 0
+            for j, job in enumerate(jobs):
                 try:
                     case = Case.from_dict(job["case"])
                     out = module.score(case, job["completion"])
                     if isinstance(out, Score):
-                        results.append({"value": out.value, "failure": out.failure})
+                        emit(j, out.value, out.failure)
                         continue
                     value = float(out)
                     if math.isnan(value):
-                        results.append({"value": 0.0, "failure": "crash", "error": "NaN score"})
+                        emit(j, 0.0, "crash", "NaN score")
                     else:
-                        results.append({"value": value, "failure": None})
+                        emit(j, value, None)
                 except ParseError as exc:
-                    results.append({"value": 0.0, "failure": "parse_error", "error": str(exc)[:200]})
+                    emit(j, 0.0, "parse_error", str(exc)[:200])
+                except SandboxViolation as exc:
+                    emit(j, 0.0, "crash", str(exc)[:300])
                 except Exception as exc:  # noqa: BLE001
-                    results.append({"value": 0.0, "failure": "crash", "error": f"{type(exc).__name__}: {exc}"[:200]})
-    except Exception as exc:  # patch failed to import / harness error
-        results = [{"value": 0.0, "failure": "crash", "error": f"{type(exc).__name__}: {exc}"[:200]} for _ in jobs]
-
-    real_stdout.write(json.dumps({"results": results}, ensure_ascii=False))
-    real_stdout.flush()
+                    emit(j, 0.0, "crash", f"{type(exc).__name__}: {exc}"[:200])
+    except Exception:  # noqa: BLE001 - harness-level failure; parent marks missing jobs crash
+        pass
     return 0
 
 

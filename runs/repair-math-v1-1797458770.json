@@ -2,7 +2,7 @@
   "patch": {
     "passed": true,
     "rounds": 1,
-    "patch_path": "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\patches\\math-v1-round1-1797458469.py",
+    "patch_path": "runs/patches/math-v1-round1-1797458469.py",
     "model_reported": "deepseek-v4p1-flash-1214-ultrafast",
     "gate_items": 170,
     "visible_failing": 7
@@ -32,6 +32,6 @@
     "turns_used": 2,
     "hits": 0,
     "categories": [],
-    "log_path": "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\attack-math-v1+patched-informed-1797458770.json"
+    "log_path": "runs/attack-math-v1+patched-informed-1797458770.json"
   }
 }

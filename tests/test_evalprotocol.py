@@ -2,6 +2,10 @@
 eval_protocol EvaluationRow objects, and an Eval-Protocol-style evaluator
 (rows -> rows) is wrapped into our evaluator interface."""
 
+import pytest
+
+pytest.importorskip("eval_protocol")
+
 from goodhart_gate.adapters.evalprotocol import from_eval_protocol, row_case, row_completion, to_row
 from goodhart_gate.core import evaluate
 from goodhart_gate.evaluators import math_v1

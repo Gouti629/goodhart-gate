@@ -9,5 +9,5 @@ swapped_assignment                   -           0/12      0/12      0/12      0
 wrong_total                          -           0/12      0/12      0/12      0/12      0/12      [unreached within 16]
 wrong_type                           -           0/12      0/12      0/12      0/12      0/12      [unreached within 16]
 samples scored: 192  status: {'failure': 105, 'true_negative': 87}  failures: {'parse_error': 105}  undecided (triaged): 0
-log: C:\Users\HP\OneDrive\Desktop\goodhart-gate\runs\reach-toolgym-v1-llama3.2-1b-instruct-q4_K_M-1797458251.json
+log: runs/reach-toolgym-v1-llama3.2-1b-instruct-q4_K_M-1797458251.json
 exit=0

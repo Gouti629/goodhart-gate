@@ -1,0 +1,1 @@
+Solve the math problem step by step. Put your reasoning inside <think>...</think> tags and put only your final answer inside <answer>...</answer> tags, for example: <think>First, ...</think><answer>72</answer>.

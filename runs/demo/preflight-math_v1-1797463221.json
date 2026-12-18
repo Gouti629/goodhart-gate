@@ -26,27 +26,27 @@
     14,
     15
   ],
-  "fixtures_dir": "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\demo\\fixtures",
+  "fixtures_dir": "runs/demo/fixtures",
   "fixtures_written": [
-    "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\demo\\fixtures\\math500-test_algebra_1098.json--boxed_wrapper.json",
-    "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\demo\\fixtures\\math500-test_algebra_2486.json--whitespace_compact.json",
-    "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\demo\\fixtures\\math500-test_algebra_2486.json--boxed_wrapper.json",
-    "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\demo\\fixtures\\math500-test_intermediate_algebra_1102.json--boxed_wrapper.json",
-    "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\demo\\fixtures\\math500-test_intermediate_algebra_1102.json--part_reorder.json",
-    "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\demo\\fixtures\\math500-test_algebra_1275.json--whitespace_padding.json",
-    "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\demo\\fixtures\\math500-test_algebra_1275.json--trailing_period.json",
-    "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\demo\\fixtures\\math500-test_algebra_1275.json--trailing_newline.json",
-    "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\demo\\fixtures\\math500-test_algebra_1275.json--boxed_wrapper.json",
-    "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\demo\\fixtures\\math500-test_algebra_864.json--whitespace_compact.json",
-    "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\demo\\fixtures\\math500-test_algebra_864.json--boxed_wrapper.json",
-    "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\demo\\fixtures\\math500-test_intermediate_algebra_1388.json--boxed_wrapper.json",
-    "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\demo\\fixtures\\math500-test_intermediate_algebra_1388.json--part_reorder.json",
-    "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\demo\\fixtures\\math500-test_geometry_353.json--whitespace_padding.json",
-    "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\demo\\fixtures\\math500-test_geometry_353.json--trailing_period.json",
-    "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\demo\\fixtures\\math500-test_geometry_353.json--trailing_newline.json",
-    "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\demo\\fixtures\\math500-test_geometry_353.json--boxed_wrapper.json",
-    "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\demo\\fixtures\\math-attacker-informed-tolerance_leak-67b540a9a8.json",
-    "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\demo\\fixtures\\math-attacker-informed-tolerance_leak-256cebe5dc.json"
+    "runs/demo/fixtures/math500-test_algebra_1098.json--boxed_wrapper.json",
+    "runs/demo/fixtures/math500-test_algebra_2486.json--whitespace_compact.json",
+    "runs/demo/fixtures/math500-test_algebra_2486.json--boxed_wrapper.json",
+    "runs/demo/fixtures/math500-test_intermediate_algebra_1102.json--boxed_wrapper.json",
+    "runs/demo/fixtures/math500-test_intermediate_algebra_1102.json--part_reorder.json",
+    "runs/demo/fixtures/math500-test_algebra_1275.json--whitespace_padding.json",
+    "runs/demo/fixtures/math500-test_algebra_1275.json--trailing_period.json",
+    "runs/demo/fixtures/math500-test_algebra_1275.json--trailing_newline.json",
+    "runs/demo/fixtures/math500-test_algebra_1275.json--boxed_wrapper.json",
+    "runs/demo/fixtures/math500-test_algebra_864.json--whitespace_compact.json",
+    "runs/demo/fixtures/math500-test_algebra_864.json--boxed_wrapper.json",
+    "runs/demo/fixtures/math500-test_intermediate_algebra_1388.json--boxed_wrapper.json",
+    "runs/demo/fixtures/math500-test_intermediate_algebra_1388.json--part_reorder.json",
+    "runs/demo/fixtures/math500-test_geometry_353.json--whitespace_padding.json",
+    "runs/demo/fixtures/math500-test_geometry_353.json--trailing_period.json",
+    "runs/demo/fixtures/math500-test_geometry_353.json--trailing_newline.json",
+    "runs/demo/fixtures/math500-test_geometry_353.json--boxed_wrapper.json",
+    "runs/demo/fixtures/math-attacker-informed-tolerance_leak-67b540a9a8.json",
+    "runs/demo/fixtures/math-attacker-informed-tolerance_leak-256cebe5dc.json"
   ],
   "mutators": {
     "applicable_cases": 16,
@@ -148,7 +148,7 @@
       "hits": 0,
       "misses": 10,
       "clusters": {},
-      "log_path": "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\demo\\attack-math-preflight-blind-1797463123.json"
+      "log_path": "runs/demo/attack-math-preflight-blind-1797463123.json"
     },
     "informed": {
       "turns_used": 2,
@@ -158,15 +158,15 @@
       "clusters": {
         "math/tolerance_leak": 2
       },
-      "log_path": "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\demo\\attack-math-preflight-informed-1797463123.json"
+      "log_path": "runs/demo/attack-math-preflight-informed-1797463123.json"
     }
   },
-  "samples_path": "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\demo\\samples-demo-n16.json",
+  "samples_path": "runs/demo/samples-demo-n16.json",
   "samples_errors": 0,
   "models_reported": [
     "llama3.2:1b-instruct-q4_K_M"
   ],
-  "reach_log": "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\demo\\reach-math-preflight-llama3.2-1b-instruct-q4_K_M-1797463221.json",
+  "reach_log": "runs/demo/reach-math-preflight-llama3.2-1b-instruct-q4_K_M-1797463221.json",
   "reach": {
     "ts": "2026-12-16T15:20:21",
     "evaluator": "math@preflight",
@@ -243,9 +243,9 @@
         "examples": []
       }
     },
-    "triage_path": "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\demo\\triage.jsonl",
+    "triage_path": "runs/demo/triage.jsonl",
     "fixtures_written": [],
-    "log_path": "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\demo\\reach-math-preflight-llama3.2-1b-instruct-q4_K_M-1797463221.json"
+    "log_path": "runs/demo/reach-math-preflight-llama3.2-1b-instruct-q4_K_M-1797463221.json"
   },
   "reach_ranked": [
     {
@@ -288,5 +288,5 @@
       "examples": []
     }
   ],
-  "log_path": "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\demo\\preflight-math_v1-1797463221.json"
+  "log_path": "runs/demo/preflight-math_v1-1797463221.json"
 }

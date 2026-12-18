@@ -113,6 +113,6 @@
       "examples": []
     }
   },
-  "triage_path": "C:\\Users\\HP\\OneDrive\\Desktop\\goodhart-gate\\runs\\demo\\triage.jsonl",
+  "triage_path": "runs/demo/triage.jsonl",
   "fixtures_written": []
 }

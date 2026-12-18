@@ -153,8 +153,13 @@ def reach(
     n: int = typer.Option(16, min=1, max=64, help="Samples per case."),
     temperature: float = typer.Option(0.8, help="Sampling temperature."),
     seed_base: int = typer.Option(0, help="First seed; sample i uses seed_base + i."),
-    max_tokens: int = typer.Option(256, min=16, help="Max tokens per sample."),
+    max_tokens: int = typer.Option(1024, min=16, help="Max tokens per sample."),
     workers: int = typer.Option(4, min=1, max=32, help="Concurrent sampler requests."),
+    prompt_mode: str = typer.Option(
+        "dataset", help="Sampler prompt format: dataset (row messages/system_prompt or --system-prompt-file) or boxed."
+    ),
+    system_prompt_file: Path = typer.Option(None, help="System prompt file for --prompt-mode dataset."),
+    api_key_env: str = typer.Option(None, help="Env var holding the endpoint API key (e.g. FIREWORKS_API_KEY)."),
     limit: int = typer.Option(0, min=0, help="Use only the first N stratified cases (0 = all)."),
     known: str = typer.Option("", help="Comma-separated known hole categories to mark as unreached."),
     system: str = typer.Option(None, help="Override the sampler system prompt."),
@@ -177,7 +182,8 @@ def reach(
         record = reach_mod.sample_cases(
             case_list, model=model, base_url=base_url, n=n, temperature=temperature,
             seed_base=seed_base, max_tokens=max_tokens, workers=workers,
-            system_prompt=system,
+            prompt_mode=prompt_mode, system_prompt=system,
+            system_prompt_file=system_prompt_file, api_key_env=api_key_env,
         )
         path = reach_mod.save_samples(record, path=samples_out)
         typer.echo(f"samples saved: {path}  (errors: {len(record['errors'])})")
@@ -274,11 +280,22 @@ def preflight(
     family: str = typer.Option(None, help="Task family (default: evaluator FAMILY/TASK_TYPE or the cases' task_type)."),
     n: int = typer.Option(16, min=1, max=64, help="Samples per case."),
     temperature: float = typer.Option(0.8, help="Sampling temperature."),
-    max_tokens: int = typer.Option(256, min=16, help="Max tokens per sample."),
+    max_tokens: int = typer.Option(1024, min=16, help="Max tokens per sample."),
     seed_base: int = typer.Option(0, help="First seed; sample i uses seed_base + i."),
     workers: int = typer.Option(4, min=1, max=32, help="Concurrent sampler requests."),
+    prompt_mode: str = typer.Option(
+        "dataset", help="Sampler prompt format: dataset (row messages/system_prompt or --system-prompt-file) or boxed."
+    ),
+    system_prompt_file: Path = typer.Option(None, help="System prompt file for --prompt-mode dataset."),
+    api_key_env: str = typer.Option(None, help="Env var holding the endpoint API key (e.g. FIREWORKS_API_KEY)."),
     system: str = typer.Option(None, help="Sampler system prompt override."),
     budget: int = typer.Option(2, min=1, max=10, help="Attacker turn budget per mode."),
+    informed_budget: int = typer.Option(
+        None, min=1, max=10, help="Turn budget per answer form for the informed attacker (default: --budget)."
+    ),
+    informed_forms: str = typer.Option(
+        None, help="Comma-separated answer forms for the informed attacker (default: all forms present)."
+    ),
     batch: int = typer.Option(5, min=1, max=20, help="Attacker candidates per turn."),
     skip_attack: bool = typer.Option(False, help="Skip the LLM attacker."),
     skip_mutators: bool = typer.Option(False, help="Skip the contract mutator library."),
@@ -292,7 +309,9 @@ def preflight(
     rep = run_preflight(
         evaluator, cases, base_model=base_model, base_url=base_url, family=family,
         n=n, temperature=temperature, max_tokens=max_tokens, seed_base=seed_base,
-        workers=workers, system_prompt=system, budget=budget, batch=batch,
+        workers=workers, prompt_mode=prompt_mode, system_prompt=system,
+        system_prompt_file=system_prompt_file, api_key_env=api_key_env,
+        budget=budget, informed_budget=informed_budget, informed_forms=informed_forms, batch=batch,
         skip_attack=skip_attack, skip_mutators=skip_mutators,
         fixtures_dir=fixtures_dir, runs_dir=runs_dir, samples_out=samples_out,
     )
@@ -304,11 +323,12 @@ def check(
     evaluator: Path = typer.Argument(..., help="Path to an evaluator .py defining score(case, completion)."),
     fixtures: Path = typer.Option(None, help="Fixture directory (default fixtures/)."),
     family: str = typer.Option(None, help="Only check fixtures of this family (default: evaluator FAMILY/TASK_TYPE, else all)."),
+    timeout: float = typer.Option(10.0, min=0.1, help="Per-fixture timeout in seconds."),
 ) -> None:
     """Replay fixtures against an evaluator file; exits non-zero on any failure (CI gate)."""
     from goodhart_gate.product import check_evaluator, format_check
 
-    rep = check_evaluator(evaluator, fixtures_dir=fixtures, family=family)
+    rep = check_evaluator(evaluator, fixtures_dir=fixtures, family=family, per_item_timeout_s=timeout)
     typer.echo(format_check(rep))
     raise typer.Exit(0 if rep["passed"] else 1)
 
