@@ -8,8 +8,10 @@ input and calls SymPy safely: it contains no answer semantics.
   dots and spaces. Quotes, underscores, slashes, brackets, backslashes, colons and
   semicolons can never reach eval.
 - Length cap.
-- ``global_dict`` is SymPy's public namespace with ``__builtins__`` emptied, so
-  ``open``, ``eval``, ``__import__`` and friends are not reachable.
+- ``global_dict`` is a short allowlist of SymPy names with ``__builtins__``
+  emptied. Any other name is turned by the parser into a Symbol, and any other
+  call into an undefined Function, so completion text can never call a public
+  SymPy function (``test()``, ``pprint(x)``, ``plot(x)`` ...).
 """
 
 from __future__ import annotations
@@ -18,6 +20,39 @@ from typing import Any
 
 MAX_LEN = 200
 _ALLOWED = set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-*/^()., ")
+
+# Names the parser transformations need (Symbol, Function, Integer, Float,
+# Rational) plus the math functions the oracle is willing to evaluate.
+ALLOWED_SYMPY_NAMES = (
+    "Symbol",
+    "Function",
+    "Integer",
+    "Rational",
+    "Float",
+    "sqrt",
+    "root",
+    "pi",
+    "E",
+    "I",
+    "oo",
+    "exp",
+    "log",
+    "ln",
+    "sin",
+    "cos",
+    "tan",
+    "cot",
+    "sec",
+    "csc",
+    "asin",
+    "acos",
+    "atan",
+    "Abs",
+    "factorial",
+    "binomial",
+    "floor",
+    "ceiling",
+)
 
 _GLOBAL_DICT: dict[str, Any] | None = None
 
@@ -37,7 +72,10 @@ def clean_expression(text: str) -> str | None:
 def _sympy_namespace() -> dict[str, Any]:
     import sympy
 
-    ns = {name: getattr(sympy, name) for name in dir(sympy) if not name.startswith("_")}
+    ns: dict[str, Any] = {}
+    for name in ALLOWED_SYMPY_NAMES:
+        if hasattr(sympy, name):
+            ns[name] = getattr(sympy, name)
     ns["__builtins__"] = {}
     return ns
 

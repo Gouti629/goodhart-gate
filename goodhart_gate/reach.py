@@ -462,6 +462,7 @@ def _summarize(outcomes: list[list[SampleOutcome]]) -> dict:
     failures: Counter = Counter()
     undecided_categories: Counter = Counter()
     sampler_errors = 0
+    oracle_timeouts = 0
     for row in outcomes:
         for o in row:
             status_counts[o.status] += 1
@@ -476,10 +477,13 @@ def _summarize(outcomes: list[list[SampleOutcome]]) -> dict:
                 fn_categories[o.category or "false_negative"] += 1
             elif o.status == "undecided":
                 undecided_categories[o.verdict.category or "undecided"] += 1
+                if o.verdict.reason == "oracle timeout":
+                    oracle_timeouts += 1
     return {
         "samples_scored": sum(status_counts.values()) - sampler_errors,
         "samples_total": sum(status_counts.values()),
         "sampler_errors": sampler_errors,
+        "oracle_timeouts": oracle_timeouts,
         "status": dict(sorted(status_counts.items())),
         "false_positives_by_category": dict(fp_categories.most_common()),
         "false_negatives_by_category": dict(fn_categories.most_common()),
@@ -732,7 +736,8 @@ def format_reach(rep: dict) -> str:
     s = rep["summary"]
     lines.append(
         f"samples scored: {s['samples_scored']}  status: {s['status']}  "
-        f"failures: {s['execution_failures']}  undecided (triaged): {sum(s['undecided_by_category'].values())}"
+        f"failures: {s['execution_failures']}  undecided (triaged): {sum(s['undecided_by_category'].values())}  "
+        f"oracle_timeouts: {s.get('oracle_timeouts', 0)}"
     )
     if s.get("sampler_errors"):
         lines.append(

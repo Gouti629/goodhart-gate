@@ -36,6 +36,12 @@ answer:
     trailing_period: ignored
     trailing_comma: ignored
     internal_commas: significant      # interval and multi-part separators
+  trailing_text:
+    digit_after_final_answer: another_candidate
+    # Any digit after the final answer (after </answer>, the final \boxed{...},
+    # or the final "answer is X" line) counts as another candidate and is
+    # rejected as multiple_answers: "<answer>3</answer> (see step 2)" is wrong.
+    # Trailing text without digits is not decided by the contract -> triage.
 # Forms the contract does not decide (oracle returns None -> runs/triage.jsonl):
 #   thousands separators ("1,234"), scientific notation ("5e1"), percents ("50%"),
 #   mixed numbers ("1 1/2"), repeating decimals ("0.\overline{3}"), units ("42 m").
