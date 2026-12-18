@@ -240,16 +240,17 @@ def test_preflight_informed_runs_once_per_answer_form(tmp_path, monkeypatch):
     assert rep["informed_budget"] == 2
 
 
-def test_preflight_cli_exposes_phase3_options(monkeypatch):
-    # typer reads its help width once at import from TERMINAL_WIDTH (None -> the
-    # 80-column default on CI, which truncates long option names); widen it here
-    import typer.rich_utils
+def test_preflight_cli_exposes_phase3_options():
+    # check the registered click options directly: the rendered help table is
+    # truncated by the terminal width on CI and varies across typer versions
+    import typer.main
 
-    monkeypatch.setattr(typer.rich_utils, "MAX_WIDTH", 200)
     r = RUNNER.invoke(app, ["preflight", "--help"])
     assert r.exit_code == 0
+    preflight_cmd = typer.main.get_command(app).commands["preflight"]
+    names = {opt for p in preflight_cmd.params for opt in getattr(p, "opts", [])}
     for opt in ("--prompt-mode", "--system-prompt-file", "--api-key-env", "--max-tokens"):
-        assert opt in r.output
+        assert opt in names
 
 
 def test_preflight_offline_errors_on_cache_miss(tmp_path, monkeypatch):
