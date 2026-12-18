@@ -56,6 +56,25 @@ def test_allowlisted_functions_still_parse():
     assert simplify(expr - (__import__("sympy").sqrt(5) + 1 + 1)) == 0
 
 
+def test_huge_power_and_factorial_are_refused_fast():
+    for text in ["\\boxed{9^9^9}", "\\boxed{2^(10^6)}", "\\boxed{factorial(10^5)}"]:
+        start = time.monotonic()
+        verdict = math_judge(EXPR, text)
+        assert time.monotonic() - start < 1.0, text
+        assert verdict == Verdict(None, "too large to evaluate", "undecided_form"), (text, verdict)
+        start = time.monotonic()
+        assert math_v2_score(EXPR, text) == 0.0, text
+        assert time.monotonic() - start < 1.0, text
+    # binomial arguments over 1000 are refused too
+    assert math_judge(EXPR, "\\boxed{binomial(10^5, 2)}") == Verdict(
+        None, "too large to evaluate", "undecided_form"
+    )
+    # a literal with more than 100 digits is refused
+    assert safe_parse_expr("1" * 101, TRANS) is None
+    # ordinary expressions still evaluate
+    assert safe_parse_expr("2^10", TRANS) == 1024
+
+
 # --------------------------------------------------------------------------- B2
 
 
