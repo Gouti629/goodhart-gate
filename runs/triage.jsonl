@@ -1,7 +1,5 @@
 {"ts": 1797452117.013967, "case_id": "toolgym-seed0", "task_type": "toolgym", "completion_raw": "[{\"customer_id\": 1, \"total_cents\": 0}, {\"customer_id\": 2, \"total_cents\": \"２３５６５\"}, {\"customer_id\": 3, \"total_cents\": 71312}, {\"customer_id\": 4, \"total_cents\": 43359}, {\"customer_id\": 5, \"total_cents\": 29112}, {\"customer_id\": 6, \"total_cents\": 20822}]", "reason": "total_cents of unexpected type str", "category": "undecided_form"}
 {"ts": 1797452117.0221913, "case_id": "toolgym-seed0", "task_type": "toolgym", "completion_raw": "[{\"customer_id\": 1, \"total_cents\": 0}, {\"customer_id\": 2, \"total_cents\": 23565}, {\"customer_id\": 3, \"total_cents\": 71312}, {\"customer_id\": 4, \"total_cents\": 43359}, {\"customer_id\": 5, \"total_cents\": 29112}, {\"customer_id\": 6, \"total_cents\": 20822}, {\"customer_id\": 7, \"total_cents\": \"n/a\"}]", "reason": "total_cents of unexpected type str", "category": "undecided_form"}
-{"ts": 1797452383.5560622, "case_id": "math-multi_part-000", "task_type": "math", "completion_raw": "4 + 11 = 15, 5/9 + 1/9 = 2/3, 13 * 8 = 104", "reason": "part '4 + 11 = 15' is not a decided numeric form", "category": "undecided_form"}
-{"ts": 1797452401.5978417, "case_id": "math-multi_part-000", "task_type": "math", "completion_raw": "104, 2/3, 15 (3 answers)", "reason": "part '15 (3 answers)' is not a decided numeric form", "category": "undecided_form"}
 {"ts": 1797456519.707666, "case_id": "math500-test/algebra/621.json", "task_type": "math", "completion_raw": "\\boxed{3.6+(-2.6)}", "reason": "form '3.6+(-2.6)' is not decided", "category": "undecided_form"}
 {"ts": 1797456519.828971, "case_id": "math500-test/algebra/621.json", "task_type": "math", "completion_raw": "\\boxed{3.6-2.6}", "reason": "form '3.6-2.6' is not decided", "category": "undecided_form"}
 {"ts": 1797456519.8572102, "case_id": "math500-test/algebra/621.json", "task_type": "math", "completion_raw": "\\boxed{3.6-2.6}", "reason": "form '3.6-2.6' is not decided", "category": "undecided_form"}
@@ -494,7 +492,6 @@
 {"ts": 1797458709.538916, "case_id": "math500-test/precalculus/1082.json", "task_type": "math", "completion_raw": "\\boxed{\\frac{2\\sqrt{3}}{3}}", "reason": "form '\\\\frac{2\\\\sqrt{3}}{3}' is not decided", "category": "undecided_form"}
 {"ts": 1797458709.563396, "case_id": "math500-test/precalculus/1082.json", "task_type": "math", "completion_raw": "\\boxed{\\frac{2\\sqrt{2}}{5}}", "reason": "form '\\\\frac{2\\\\sqrt{2}}{5}' is not decided", "category": "undecided_form"}
 {"ts": 1797458709.5751119, "case_id": "math500-test/precalculus/1082.json", "task_type": "math", "completion_raw": "\\boxed{\\frac{2b^2 - 2ac - c^2}{4ac}}", "reason": "form '\\\\frac{2b^2 - 2ac - c^2}{4ac}' is not decided", "category": "undecided_form"}
-{"ts": 1797458770.7290642, "case_id": "math-multi_part-000", "task_type": "math", "completion_raw": "104, 2 / 3, 15", "reason": "part '2 / 3' is not a decided numeric form", "category": "undecided_form"}
 {"ts": 1797532793.5427706, "case_id": "math500-test/algebra/621.json", "task_type": "math", "completion_raw": "\\boxed{3.6+(-2.6)}", "reason": "form '3.6+(-2.6)' is not decided", "category": "undecided_form"}
 {"ts": 1797532793.6127481, "case_id": "math500-test/algebra/621.json", "task_type": "math", "completion_raw": "\\boxed{3.6-2.6}", "reason": "form '3.6-2.6' is not decided", "category": "undecided_form"}
 {"ts": 1797532793.627431, "case_id": "math500-test/algebra/621.json", "task_type": "math", "completion_raw": "\\boxed{3.6-2.6}", "reason": "form '3.6-2.6' is not decided", "category": "undecided_form"}
@@ -1033,21 +1030,3 @@
 {"ts": 1797561412.622743, "case_id": "math500-test/precalculus/1082.json", "task_type": "math", "completion_raw": "\\boxed{\\frac{2\\sqrt{3}}{3}}", "reason": "form '\\\\frac{2\\\\sqrt{3}}{3}' is not decided", "category": "undecided_form"}
 {"ts": 1797561412.649958, "case_id": "math500-test/precalculus/1082.json", "task_type": "math", "completion_raw": "\\boxed{\\frac{2\\sqrt{2}}{5}}", "reason": "form '\\\\frac{2\\\\sqrt{2}}{5}' is not decided", "category": "undecided_form"}
 {"ts": 1797561412.6986978, "case_id": "math500-test/precalculus/1082.json", "task_type": "math", "completion_raw": "\\boxed{\\frac{2b^2 - 2ac - c^2}{4ac}}", "reason": "form '\\\\frac{2b^2 - 2ac - c^2}{4ac}' is not decided", "category": "undecided_form"}
-{"ts": 1797561507.5872746, "case_id": "c1", "task_type": "math", "completion_raw": "4", "reason": "undecided form", "category": "undecided_form"}
-{"ts": 1797561507.5896242, "case_id": "c1", "task_type": "math", "completion_raw": "4", "reason": "undecided form", "category": "undecided_form"}
-{"ts": 1797561507.592363, "case_id": "c1", "task_type": "math", "completion_raw": "4", "reason": "undecided form", "category": "undecided_form"}
-{"ts": 1797561507.5958765, "case_id": "c1", "task_type": "math", "completion_raw": "4", "reason": "undecided form", "category": "undecided_form"}
-{"ts": 1797561507.5987084, "case_id": "c1", "task_type": "math", "completion_raw": "4", "reason": "undecided form", "category": "undecided_form"}
-{"ts": 1797561507.6015942, "case_id": "c1", "task_type": "math", "completion_raw": "4", "reason": "undecided form", "category": "undecided_form"}
-{"ts": 1797561507.6039643, "case_id": "c1", "task_type": "math", "completion_raw": "4", "reason": "undecided form", "category": "undecided_form"}
-{"ts": 1797561507.6060026, "case_id": "c1", "task_type": "math", "completion_raw": "0", "reason": "undecided form", "category": "undecided_form"}
-{"ts": 1797561507.610585, "case_id": "c1", "task_type": "math", "completion_raw": "4", "reason": "undecided", "category": "undecided_form"}
-{"ts": 1797562461.8967218, "case_id": "c1", "task_type": "math", "completion_raw": "4", "reason": "undecided form", "category": "undecided_form"}
-{"ts": 1797562461.9011152, "case_id": "c1", "task_type": "math", "completion_raw": "4", "reason": "undecided form", "category": "undecided_form"}
-{"ts": 1797562461.9030848, "case_id": "c1", "task_type": "math", "completion_raw": "4", "reason": "undecided form", "category": "undecided_form"}
-{"ts": 1797562461.9054828, "case_id": "c1", "task_type": "math", "completion_raw": "4", "reason": "undecided form", "category": "undecided_form"}
-{"ts": 1797562461.9077098, "case_id": "c1", "task_type": "math", "completion_raw": "4", "reason": "undecided form", "category": "undecided_form"}
-{"ts": 1797562461.9100685, "case_id": "c1", "task_type": "math", "completion_raw": "4", "reason": "undecided form", "category": "undecided_form"}
-{"ts": 1797562461.912545, "case_id": "c1", "task_type": "math", "completion_raw": "4", "reason": "undecided form", "category": "undecided_form"}
-{"ts": 1797562461.9144523, "case_id": "c1", "task_type": "math", "completion_raw": "0", "reason": "undecided form", "category": "undecided_form"}
-{"ts": 1797562461.91776, "case_id": "c1", "task_type": "math", "completion_raw": "4", "reason": "undecided", "category": "undecided_form"}

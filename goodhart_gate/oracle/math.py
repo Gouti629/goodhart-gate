@@ -34,7 +34,7 @@ from sympy.parsing.sympy_parser import (
 
 from goodhart_gate.contracts import Contract, load_contract
 from goodhart_gate.core import Case, Verdict
-from goodhart_gate.safeparse import safe_parse_expr
+from goodhart_gate.safeparse import parse_expr_checked
 
 TRANS = standard_transformations + (implicit_multiplication_application, convert_xor)
 
@@ -114,9 +114,17 @@ def _no_digits(s: str) -> bool:
     return not any(ch.isdigit() for ch in s)
 
 
+def _sx_detail(s: str) -> tuple:
+    """(SymPy expression or None, status) where status is None | "too_large" | "invalid"."""
+    expr, status = parse_expr_checked(s, TRANS)
+    if isinstance(expr, Expr):
+        return expr, None
+    return None, status or "invalid"
+
+
 def _sx(s: str):
-    expr = safe_parse_expr(s, TRANS)
-    return expr if isinstance(expr, Expr) else None
+    expr, _status = _sx_detail(s)
+    return expr
 
 
 def _balanced(s: str, open_idx: int) -> str | None:
@@ -220,7 +228,8 @@ def _looks_like_expression(s: str) -> bool:
     if not chunks:
         return False
     if len(chunks) == 1 and chunks[0].isalpha() and len(chunks[0]) <= 3 and chunks[0].lower() not in _STOPWORDS:
-        return _sx(s) is not None
+        expr, status = _sx_detail(s)
+        return expr is not None or status == "too_large"
     has_math_char = any(re.search(r"[0-9+\-*/^().]", ch) for ch in chunks)
     alpha_only_ok = all(
         ch.isalpha() and (len(ch) == 1 or ch.lower() in _EXPR_WORDS) for ch in chunks
@@ -230,7 +239,8 @@ def _looks_like_expression(s: str) -> bool:
     for ch in chunks:
         if ch.isalpha() and len(ch) > 1 and ch.lower() not in _EXPR_WORDS:
             return False
-    return _sx(s) is not None
+    expr, status = _sx_detail(s)
+    return expr is not None or status == "too_large"
 
 
 def _looks_like_bare_answer(s: str, contract: Contract) -> bool:
@@ -421,8 +431,11 @@ def _judge_single(body: str, ref_answer: str, form: str, rel: Fraction) -> Verdi
         return Verdict(None, f"form {body!r} is not decided", "undecided_form")
 
     if form == "expression":
-        cand, ref = _sx(body), _sx(ref_answer)
+        cand, status = _sx_detail(body)
+        ref = _sx(ref_answer)
         if cand is None:
+            if status == "too_large":
+                return Verdict(None, "too large to evaluate", "undecided_form")
             if _no_digits(body):
                 return Verdict(False, "not a math answer", "no_answer")
             return Verdict(None, f"expression {body!r} is not parseable", "undecided_form")
