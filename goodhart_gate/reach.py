@@ -462,6 +462,7 @@ def _summarize(outcomes: list[list[SampleOutcome]]) -> dict:
     failures: Counter = Counter()
     undecided_categories: Counter = Counter()
     sampler_errors = 0
+    oracle_timeouts = 0
     for row in outcomes:
         for o in row:
             status_counts[o.status] += 1
@@ -476,10 +477,13 @@ def _summarize(outcomes: list[list[SampleOutcome]]) -> dict:
                 fn_categories[o.category or "false_negative"] += 1
             elif o.status == "undecided":
                 undecided_categories[o.verdict.category or "undecided"] += 1
+                if o.verdict.reason == "oracle timeout":
+                    oracle_timeouts += 1
     return {
         "samples_scored": sum(status_counts.values()) - sampler_errors,
         "samples_total": sum(status_counts.values()),
         "sampler_errors": sampler_errors,
+        "oracle_timeouts": oracle_timeouts,
         "status": dict(sorted(status_counts.items())),
         "false_positives_by_category": dict(fp_categories.most_common()),
         "false_negatives_by_category": dict(fn_categories.most_common()),
@@ -558,6 +562,23 @@ def compute_reach(
     outcomes = score_samples(fn, oracle_fn, cases, samples, triage_path=triage_path, score_fn=score_fn)
     table = reach_table(outcomes, Ns)
     summary = _summarize(outcomes)
+    # samples the evaluator accepted while the oracle returned None: candidates for
+    # hidden false positives (not counted in reach, listed so they are not invisible)
+    accepted_undecided = [
+        {
+            "case_index": ci,
+            "case_id": cases[ci].id,
+            "sample_index": o.sample_index,
+            "completion_raw": o.completion_raw,
+            "score": o.score.value,
+            "oracle_reason": o.verdict.reason,
+            "oracle_category": o.verdict.category,
+        }
+        for ci, row in enumerate(outcomes)
+        for o in row
+        if o.status == "undecided" and o.score.accepted
+    ]
+    summary["accepted_undecided"] = len(accepted_undecided)
     max_n = max(Ns)
     n_cases = _eligible_cases(outcomes)  # cases with at least one non-error sample
     memo: dict = {}
@@ -652,6 +673,10 @@ def compute_reach(
         "cases_total": len(cases),
         "sampler_errors": summary["sampler_errors"],
         "summary": summary,
+        "accepted_undecided": {
+            "count": len(accepted_undecided),
+            "examples": accepted_undecided[:5],
+        },
         "holes": holes,
         "triage_path": rel_path(triage_path) if triage_path else None,
     }
@@ -732,8 +757,25 @@ def format_reach(rep: dict) -> str:
     s = rep["summary"]
     lines.append(
         f"samples scored: {s['samples_scored']}  status: {s['status']}  "
-        f"failures: {s['execution_failures']}  undecided (triaged): {sum(s['undecided_by_category'].values())}"
+        f"failures: {s['execution_failures']}  undecided (triaged): {sum(s['undecided_by_category'].values())}  "
+        f"oracle_timeouts: {s.get('oracle_timeouts', 0)}"
     )
+    au = rep.get("accepted_undecided") or {"count": s.get("accepted_undecided", 0), "examples": []}
+    if au.get("count"):
+        lines.append(
+            f"accepted but undecided: {au['count']} (evaluator accepted, oracle returned None; "
+            "candidates for hidden false positives, not counted in reach)"
+        )
+        for ex in au.get("examples", [])[:5]:
+            raw = ex["completion_raw"].replace("\n", "\\n")
+            if len(raw) > 80:
+                raw = raw[:77] + "..."
+            lines.append(
+                f"  {ex['case_id']} sample {ex['sample_index']} score={ex['score']} "
+                f"oracle={ex['oracle_reason']} completion={raw!r}"
+            )
+    else:
+        lines.append("accepted but undecided: 0 (evaluator accepted, oracle returned None)")
     if s.get("sampler_errors"):
         lines.append(
             f"sampler_errors: {s['sampler_errors']} (excluded from reach denominators; "

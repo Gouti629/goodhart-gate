@@ -119,7 +119,8 @@ def score(case: Case, completion: str) -> float:
         return 0.0
 
     if form == "multi_part":
-        parts = body.split(", ")
+        # parts may be joined by "," with or without surrounding whitespace
+        parts = [p.strip() for p in re.split(r"[ \t]*,[ \t]*", body)]
         if len(parts) != len(ref["parts"]):
             return 0.0
         got = [_exact(p) for p in parts]

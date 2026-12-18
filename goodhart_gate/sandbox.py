@@ -6,8 +6,11 @@ Rule 7: never exec LLM-written code in-process. Every call here:
    open/exec/eval/compile/__import__; no dunder attribute access). A rejected patch
    is never executed and the reason is returned as a crash failure, so the gate can
    feed it back to the patcher. The static check is a lint, not a barrier: tricks
-   such as `json.codecs.open(path)` or a computed dunder name pass it, and are
-   stopped only by the runtime audit hook in step 3.
+   such as `json.codecs.open(path)`, a computed dunder name
+   (`getattr(pkg, "_" * 2 + "path" + "_" * 2)`) to extend `goodhart_gate.__path__`
+   and import the oracle, or `parse_expr("__import__('_socket').socket()")` all pass
+   it; they are stopped only by the runtime audit hook in step 3 (see the
+   regressions in tests/test_sandbox_phase2.py).
 2. writes the patch to a fresh temp directory containing ONLY a copy of
    goodhart_gate/core.py (plus an empty __init__.py) — the repo root is not on
    sys.path in the subprocess.

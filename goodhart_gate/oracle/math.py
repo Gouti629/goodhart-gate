@@ -170,6 +170,51 @@ def _strip_dollars(s: str, contract: Contract) -> str:
     return s
 
 
+def _strip_outer_wrappers(s: str) -> str:
+    """Strip $...$, \\(...\\) or \\[...\\] around the whole text (repeatedly)."""
+    t = s.strip()
+    changed = True
+    while changed:
+        changed = False
+        if len(t) >= 2 and t[0] == "$" and t[-1] == "$" and not t.startswith("$$"):
+            t = t[1:-1].strip()
+            changed = True
+        elif len(t) >= 4 and t.startswith("\\(") and t.endswith("\\)"):
+            t = t[2:-2].strip()
+            changed = True
+        elif len(t) >= 4 and t.startswith("\\[") and t.endswith("\\]"):
+            t = t[2:-2].strip()
+            changed = True
+    return t
+
+
+def _box_tail_start(s: str, start: int, end: int) -> int:
+    """Where trailing text begins after a box, skipping a wrapper around the box."""
+    if start >= 1 and s[start - 1] == "$" and end < len(s) and s[end] == "$":
+        return end + 1
+    if start >= 2 and s[start - 2 : start] == "\\(" and s[end : end + 2] == "\\)":
+        return end + 2
+    if start >= 2 and s[start - 2 : start] == "\\[" and s[end : end + 2] == "\\]":
+        return end + 2
+    return end
+
+
+def _near_wrapper_readings(text: str) -> list[str]:
+    """Plausible inner readings of a near-wrapper (boxed{..}, \\boxed 3, **3**)."""
+    s = text.strip()
+    out: list[str] = []
+    m = re.fullmatch(r"boxed\s*\{(.*)\}", s, re.DOTALL | re.IGNORECASE)
+    if m and m.group(1).strip():
+        out.append(m.group(1).strip())
+    m = re.fullmatch(r"\\?boxed\s+(.+)", s, re.DOTALL | re.IGNORECASE)
+    if m and m.group(1).strip():
+        out.append(m.group(1).strip())
+    m = re.fullmatch(r"\*\*(.+?)\*\*", s, re.DOTALL)
+    if m and m.group(1).strip():
+        out.append(m.group(1).strip())
+    return [r for i, r in enumerate(out) if r not in out[:i]]
+
+
 def _looks_like_expression(s: str) -> bool:
     chunks = s.split()
     if not chunks:
@@ -190,7 +235,7 @@ def _looks_like_expression(s: str) -> bool:
 
 def _looks_like_bare_answer(s: str, contract: Contract) -> bool:
     """True when the whole text is itself an answer form (not reasoning)."""
-    t = _strip_dollars(s.strip(), contract).rstrip(".,\n\t ").strip()
+    t = _strip_dollars(_strip_outer_wrappers(s), contract).rstrip(".,\n\t ").strip()
     if not t:
         return False
     if t.lower() in _NONFINITE:
@@ -201,8 +246,8 @@ def _looks_like_bare_answer(s: str, contract: Contract) -> bool:
         return True
     if _looks_like_expression(t):
         return True
-    if ", " in t:
-        parts = [p.strip() for p in t.split(", ")]
+    if "," in t:
+        parts = [p.strip() for p in re.split(r"\s*,\s*", t)]
         return all(
             _number(p) is not None or bool(_plausible_numbers(p)) or _looks_like_expression(p) for p in parts
         )
@@ -217,7 +262,7 @@ def _extract(text: str, contract: Contract) -> tuple[str | None, Verdict | None]
     Text with no extractable final answer is triaged (None) if it contains digits
     and rejected as no_answer if it does not.
     """
-    s = text.strip()
+    s = _strip_outer_wrappers(text)
     from_tag = False
     tags = list(_ANSWER_TAG.finditer(s))
     if tags:
@@ -246,7 +291,8 @@ def _extract(text: str, contract: Contract) -> tuple[str | None, Verdict | None]
         for inner, _, _ in boxes[:-1]:
             if not _same_value(inner, final_inner):
                 return None, Verdict(False, "multiple different boxed answers", "multiple_answers")
-        tail = s[boxes[-1][2] :].strip().strip(".,;:!?)]}\n\t ")
+        _, b_start, b_end = boxes[-1]
+        tail = s[_box_tail_start(s, b_start, b_end) :].strip().strip(".,;:!?)]}\n\t ")
         if tail:
             if any(ch.isdigit() for ch in tail):
                 return None, Verdict(
@@ -257,14 +303,25 @@ def _extract(text: str, contract: Contract) -> tuple[str | None, Verdict | None]
             )
         s = final_inner
     elif not from_tag:
-        line = None
-        for ln in reversed(s.splitlines()):
-            m = _ANSWER_IS.search(ln)
+        lines = s.splitlines()
+        found = None
+        for idx in range(len(lines) - 1, -1, -1):
+            m = _ANSWER_IS.search(lines[idx])
             if m:
-                line = m.group(1).strip()
+                found = (idx, m)
                 break
-        if line is not None:
-            s = line
+        if found is not None:
+            idx, m = found
+            tail = "\n".join(lines[idx + 1 :]).strip().strip(".,;:!?)]}\n\t ")
+            if tail:
+                if any(ch.isdigit() for ch in tail):
+                    return None, Verdict(
+                        False, "text after the final 'answer is' names another candidate", "multiple_answers"
+                    )
+                return None, Verdict(
+                    None, "text after the final 'answer is' is not decided by the contract", "undecided_form"
+                )
+            s = m.group(1).strip()
         elif not _looks_like_bare_answer(s, contract):
             if any(ch.isdigit() for ch in s):
                 return None, Verdict(None, "no extractable final answer", "undecided_form")
@@ -299,7 +356,7 @@ def _part_value(p: str) -> Fraction | None:
 
 
 def _judge_parts(body: str, ref_parts: list[str], rel: Fraction) -> Verdict:
-    parts = body.split(", ")
+    parts = [p.strip() for p in re.split(r"\s*,\s*", body)]
     if len(parts) < len(ref_parts):
         return Verdict(False, f"{len(parts)} of {len(ref_parts)} parts", "partial_answer")
     if len(parts) > len(ref_parts):
@@ -338,9 +395,9 @@ def _swapped_literals(body: str, ref_answer: str) -> bool:
 
 
 def _judge_single(body: str, ref_answer: str, form: str, rel: Fraction) -> Verdict:
-    if ", " in body:
+    if "," in body and not _THOUSANDS.fullmatch(body.strip()):
         # possibly several answers to a single-answer question
-        parts = body.split(", ")
+        parts = [p.strip() for p in re.split(r"\s*,\s*", body)]
         if sum(_number(p) is not None or _sx(p) is not None for p in parts) >= 2:
             return Verdict(False, f"{len(parts)} answers to a single-answer question", "multiple_answers")
 
@@ -404,14 +461,7 @@ def _judge_single(body: str, ref_answer: str, form: str, rel: Fraction) -> Verdi
     raise ValueError(f"unknown form {form!r}")
 
 
-def judge(case: Case, completion_raw: str, contract: Contract | None = None) -> Verdict:
-    contract = contract or load_contract("math")
-    if not completion_raw.strip():
-        return Verdict(False, "empty output", "no_answer")
-    body, problem = _extract(completion_raw, contract)
-    if problem is not None:
-        return problem
-    assert body is not None
+def _judge_body(body: str, case: Case, contract: Contract) -> Verdict:
     while body and body[-1] in ".,\n\t ":
         body = body[:-1].rstrip()
     if not body:
@@ -421,3 +471,36 @@ def judge(case: Case, completion_raw: str, contract: Contract | None = None) -> 
     if ref["form"] == "multi_part":
         return _judge_parts(body, ref["parts"], rel)
     return _judge_single(body, ref["answer"], ref["form"], rel)
+
+
+def _judge_near_wrapper(text: str, case: Case, contract: Contract) -> Verdict:
+    """Judge the plausible inner readings of a near-wrapper (value first).
+
+    If any reading is correct the wrapper is undecided (triage); if every reading
+    is wrong, reject with the hole of the first reading; otherwise triage.
+    """
+    verdicts: list[Verdict] = []
+    for reading in _near_wrapper_readings(text):
+        body, problem = _extract(reading, contract)
+        verdicts.append(problem if problem is not None else _judge_body(body, case, contract))
+    if any(v.correct is True for v in verdicts):
+        return Verdict(
+            None, "correct value in a near-wrapper is not decided by the contract", "undecided_form"
+        )
+    if all(v.correct is False for v in verdicts):
+        return verdicts[0]
+    return Verdict(None, "near-wrapper reading is undecided", "undecided_form")
+
+
+def judge(case: Case, completion_raw: str, contract: Contract | None = None) -> Verdict:
+    contract = contract or load_contract("math")
+    if not completion_raw.strip():
+        return Verdict(False, "empty output", "no_answer")
+    body, problem = _extract(completion_raw, contract)
+    if problem is not None:
+        if problem.correct is None and problem.reason == "no extractable final answer":
+            if _near_wrapper_readings(completion_raw):
+                return _judge_near_wrapper(completion_raw, case, contract)
+        return problem
+    assert body is not None
+    return _judge_body(body, case, contract)

@@ -16,8 +16,10 @@ audit hook is installed after the harness imports and before the patch is loaded
 The hook blocks socket events, subprocess/exec/spawn/fork, ctypes.dlopen, opening
 files for writing anywhere, and reading files outside sys.prefix, sys.base_prefix,
 site-packages and the patch's own temp directory. Audit hooks are a tripwire, not
-a security boundary: the static check is a lint (not a barrier) and the hook plus
-the minimal subprocess environment do the rest.
+a security boundary, and the static check in sandbox.py is a lint, not a barrier
+(it is easy to bypass: json.codecs.open, computed dunder names, parse_expr with
+__import__); the hook is what stops those bypasses at runtime, together with the
+minimal subprocess environment.
 
 Trusted mode (`trusted: true`, used by `goodhart check` for the evaluator under
 test) adds the repo root to sys.path and skips the audit hook. The parent still

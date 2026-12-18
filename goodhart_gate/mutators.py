@@ -17,7 +17,7 @@ from decimal import Decimal
 from fractions import Fraction
 from typing import Callable, Optional
 
-from goodhart_gate.core import Case, Fixture, Score, evaluate
+from goodhart_gate.core import Case, Fixture, Score, evaluate, judge_with_timeout
 
 MUTATORS: list["Mutator"] = []
 
@@ -528,7 +528,7 @@ def evaluate_all(fn, cases: list[Case]) -> list[Finding]:
             hole = None
             if m.must == "reject" and oracle_fn is not None:
                 try:
-                    verdict = oracle_fn(case, text)
+                    verdict = judge_with_timeout(oracle_fn, case, text)
                     if verdict.correct is False and verdict.category:
                         hole = verdict.category
                 except Exception:

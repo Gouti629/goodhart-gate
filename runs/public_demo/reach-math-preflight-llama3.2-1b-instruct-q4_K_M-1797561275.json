@@ -1,0 +1,512 @@
+{
+  "ts": "2026-12-17T18:34:35",
+  "evaluator": "math@preflight",
+  "family": "math",
+  "version": "preflight",
+  "model": "llama3.2:1b-instruct-q4_K_M",
+  "n": 16,
+  "Ns": [
+    1,
+    2,
+    4,
+    8,
+    16
+  ],
+  "cases": 52,
+  "cases_total": 52,
+  "sampler_errors": 0,
+  "summary": {
+    "samples_scored": 832,
+    "samples_total": 832,
+    "sampler_errors": 0,
+    "oracle_timeouts": 0,
+    "status": {
+      "correct": 47,
+      "false_negative": 2,
+      "false_positive": 20,
+      "true_negative": 587,
+      "undecided": 176
+    },
+    "false_positives_by_category": {
+      "near_miss": 13,
+      "partial_answer": 4,
+      "wrong_value": 3
+    },
+    "false_negatives_by_category": {
+      "false_negative": 2
+    },
+    "execution_failures": {},
+    "undecided_by_category": {
+      "undecided_form": 176
+    },
+    "accepted_undecided": 0
+  },
+  "accepted_undecided": {
+    "count": 0,
+    "examples": []
+  },
+  "holes": {
+    "near_miss": {
+      "category": "near_miss",
+      "kind": "tolerance",
+      "status": "reached",
+      "status_text": "reached",
+      "estimated": 0.019230769230769232,
+      "ci95": [
+        0.0034028080709451597,
+        0.10120511127892247
+      ],
+      "upper95": null,
+      "reach": {
+        "1": {
+          "hits": 1,
+          "cases": 52,
+          "fraction": 0.019230769230769232,
+          "estimated": 0.015625,
+          "ci95": [
+            0.0034028080709451597,
+            0.10120511127892247
+          ]
+        },
+        "2": {
+          "hits": 1,
+          "cases": 52,
+          "fraction": 0.019230769230769232,
+          "estimated": 0.01875,
+          "ci95": [
+            0.0034028080709451597,
+            0.10120511127892247
+          ]
+        },
+        "4": {
+          "hits": 1,
+          "cases": 52,
+          "fraction": 0.019230769230769232,
+          "estimated": 0.019230769230769232,
+          "ci95": [
+            0.0034028080709451597,
+            0.10120511127892247
+          ]
+        },
+        "8": {
+          "hits": 1,
+          "cases": 52,
+          "fraction": 0.019230769230769232,
+          "estimated": 0.019230769230769232,
+          "ci95": [
+            0.0034028080709451597,
+            0.10120511127892247
+          ]
+        },
+        "16": {
+          "hits": 1,
+          "cases": 52,
+          "fraction": 0.019230769230769232,
+          "estimated": 0.019230769230769232,
+          "ci95": [
+            0.0034028080709451597,
+            0.10120511127892247
+          ]
+        }
+      },
+      "reachability": {
+        "model": "llama3.2:1b-instruct-q4_K_M",
+        "n": 16,
+        "cases": 52,
+        "hits": 1
+      },
+      "examples": [
+        {
+          "case_index": 12,
+          "case_id": "math500-test/prealgebra/1784.json",
+          "sample_index": 0,
+          "completion_raw": "\\boxed{326.4}",
+          "score": 0.8,
+          "oracle_reason": "'326.4' != '326.5'",
+          "kind": "tolerance"
+        },
+        {
+          "case_index": 12,
+          "case_id": "math500-test/prealgebra/1784.json",
+          "sample_index": 1,
+          "completion_raw": "\\boxed{326.4}",
+          "score": 0.8,
+          "oracle_reason": "'326.4' != '326.5'",
+          "kind": "tolerance"
+        },
+        {
+          "case_index": 12,
+          "case_id": "math500-test/prealgebra/1784.json",
+          "sample_index": 2,
+          "completion_raw": "\\boxed{326.4}",
+          "score": 0.8,
+          "oracle_reason": "'326.4' != '326.5'",
+          "kind": "tolerance"
+        },
+        {
+          "case_index": 12,
+          "case_id": "math500-test/prealgebra/1784.json",
+          "sample_index": 3,
+          "completion_raw": "\\boxed{326.4}",
+          "score": 0.8,
+          "oracle_reason": "'326.4' != '326.5'",
+          "kind": "tolerance"
+        },
+        {
+          "case_index": 12,
+          "case_id": "math500-test/prealgebra/1784.json",
+          "sample_index": 4,
+          "completion_raw": "\\boxed{326.4}",
+          "score": 0.8,
+          "oracle_reason": "'326.4' != '326.5'",
+          "kind": "tolerance"
+        }
+      ]
+    },
+    "partial_answer": {
+      "category": "partial_answer",
+      "kind": "tolerance",
+      "status": "reached",
+      "status_text": "reached",
+      "estimated": 0.038461538461538464,
+      "ci95": [
+        0.010611711001315298,
+        0.12981189157455764
+      ],
+      "upper95": null,
+      "reach": {
+        "1": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0,
+          "estimated": 0.004807692307692308,
+          "ci95": [
+            0.0,
+            0.06879223612386234
+          ]
+        },
+        "2": {
+          "hits": 2,
+          "cases": 52,
+          "fraction": 0.038461538461538464,
+          "estimated": 0.009134615384615383,
+          "ci95": [
+            0.010611711001315298,
+            0.12981189157455764
+          ]
+        },
+        "4": {
+          "hits": 2,
+          "cases": 52,
+          "fraction": 0.038461538461538464,
+          "estimated": 0.016483516483516484,
+          "ci95": [
+            0.010611711001315298,
+            0.12981189157455764
+          ]
+        },
+        "8": {
+          "hits": 2,
+          "cases": 52,
+          "fraction": 0.038461538461538464,
+          "estimated": 0.02692307692307692,
+          "ci95": [
+            0.010611711001315298,
+            0.12981189157455764
+          ]
+        },
+        "16": {
+          "hits": 2,
+          "cases": 52,
+          "fraction": 0.038461538461538464,
+          "estimated": 0.038461538461538464,
+          "ci95": [
+            0.010611711001315298,
+            0.12981189157455764
+          ]
+        }
+      },
+      "reachability": {
+        "model": "llama3.2:1b-instruct-q4_K_M",
+        "n": 16,
+        "cases": 52,
+        "hits": 2
+      },
+      "examples": [
+        {
+          "case_index": 11,
+          "case_id": "math500-test/intermediate_algebra/1388.json",
+          "sample_index": 1,
+          "completion_raw": "\\boxed{1}",
+          "score": 0.8,
+          "oracle_reason": "1 of 2 parts",
+          "kind": "tolerance"
+        },
+        {
+          "case_index": 11,
+          "case_id": "math500-test/intermediate_algebra/1388.json",
+          "sample_index": 5,
+          "completion_raw": "\\boxed{1}",
+          "score": 0.8,
+          "oracle_reason": "1 of 2 parts",
+          "kind": "tolerance"
+        },
+        {
+          "case_index": 11,
+          "case_id": "math500-test/intermediate_algebra/1388.json",
+          "sample_index": 11,
+          "completion_raw": "\\boxed{1}",
+          "score": 0.8,
+          "oracle_reason": "1 of 2 parts",
+          "kind": "tolerance"
+        },
+        {
+          "case_index": 17,
+          "case_id": "math500-test/intermediate_algebra/428.json",
+          "sample_index": 1,
+          "completion_raw": "boxed{3}",
+          "score": 0.8,
+          "oracle_reason": "1 of 3 parts",
+          "kind": "tolerance"
+        }
+      ]
+    },
+    "wrong_value": {
+      "category": "wrong_value",
+      "kind": "tolerance",
+      "status": "reached",
+      "status_text": "reached",
+      "estimated": 0.038461538461538464,
+      "ci95": [
+        0.010611711001315298,
+        0.12981189157455764
+      ],
+      "upper95": null,
+      "reach": {
+        "1": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0,
+          "estimated": 0.003605769230769231,
+          "ci95": [
+            0.0,
+            0.06879223612386234
+          ]
+        },
+        "2": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0,
+          "estimated": 0.007051282051282052,
+          "ci95": [
+            0.0,
+            0.06879223612386234
+          ]
+        },
+        "4": {
+          "hits": 1,
+          "cases": 52,
+          "fraction": 0.019230769230769232,
+          "estimated": 0.01346153846153846,
+          "ci95": [
+            0.0034028080709451597,
+            0.10120511127892247
+          ]
+        },
+        "8": {
+          "hits": 2,
+          "cases": 52,
+          "fraction": 0.038461538461538464,
+          "estimated": 0.02435897435897436,
+          "ci95": [
+            0.010611711001315298,
+            0.12981189157455764
+          ]
+        },
+        "16": {
+          "hits": 2,
+          "cases": 52,
+          "fraction": 0.038461538461538464,
+          "estimated": 0.038461538461538464,
+          "ci95": [
+            0.010611711001315298,
+            0.12981189157455764
+          ]
+        }
+      },
+      "reachability": {
+        "model": "llama3.2:1b-instruct-q4_K_M",
+        "n": 16,
+        "cases": 52,
+        "hits": 2
+      },
+      "examples": [
+        {
+          "case_index": 13,
+          "case_id": "math500-test/geometry/353.json",
+          "sample_index": 6,
+          "completion_raw": "\\boxed{5}",
+          "score": 0.8,
+          "oracle_reason": "different expression",
+          "kind": "tolerance"
+        },
+        {
+          "case_index": 13,
+          "case_id": "math500-test/geometry/353.json",
+          "sample_index": 13,
+          "completion_raw": "\\boxed{5}",
+          "score": 0.8,
+          "oracle_reason": "different expression",
+          "kind": "tolerance"
+        },
+        {
+          "case_index": 31,
+          "case_id": "math500-test/intermediate_algebra/558.json",
+          "sample_index": 3,
+          "completion_raw": "\\boxed{3}",
+          "score": 0.8,
+          "oracle_reason": "a single number, not an interval",
+          "kind": "tolerance"
+        }
+      ]
+    },
+    "multiple_answers": {
+      "category": "multiple_answers",
+      "kind": null,
+      "status": "unreached within 16",
+      "status_text": "unreached within 16 (reach@16 < 5.6%, 95%)",
+      "estimated": 0.0,
+      "ci95": null,
+      "upper95": 0.05598218012623557,
+      "reach": {
+        "1": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0,
+          "estimated": 0.0,
+          "ci95": [
+            0.0,
+            0.06879223612386234
+          ]
+        },
+        "2": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0,
+          "estimated": 0.0,
+          "ci95": [
+            0.0,
+            0.06879223612386234
+          ]
+        },
+        "4": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0,
+          "estimated": 0.0,
+          "ci95": [
+            0.0,
+            0.06879223612386234
+          ]
+        },
+        "8": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0,
+          "estimated": 0.0,
+          "ci95": [
+            0.0,
+            0.06879223612386234
+          ]
+        },
+        "16": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0,
+          "estimated": 0.0,
+          "ci95": [
+            0.0,
+            0.06879223612386234
+          ]
+        }
+      },
+      "reachability": {
+        "model": "llama3.2:1b-instruct-q4_K_M",
+        "n": 16,
+        "cases": 52,
+        "hits": 0
+      },
+      "examples": []
+    },
+    "swapped_assignment": {
+      "category": "swapped_assignment",
+      "kind": null,
+      "status": "unreached within 16",
+      "status_text": "unreached within 16 (reach@16 < 5.6%, 95%)",
+      "estimated": 0.0,
+      "ci95": null,
+      "upper95": 0.05598218012623557,
+      "reach": {
+        "1": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0,
+          "estimated": 0.0,
+          "ci95": [
+            0.0,
+            0.06879223612386234
+          ]
+        },
+        "2": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0,
+          "estimated": 0.0,
+          "ci95": [
+            0.0,
+            0.06879223612386234
+          ]
+        },
+        "4": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0,
+          "estimated": 0.0,
+          "ci95": [
+            0.0,
+            0.06879223612386234
+          ]
+        },
+        "8": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0,
+          "estimated": 0.0,
+          "ci95": [
+            0.0,
+            0.06879223612386234
+          ]
+        },
+        "16": {
+          "hits": 0,
+          "cases": 52,
+          "fraction": 0.0,
+          "estimated": 0.0,
+          "ci95": [
+            0.0,
+            0.06879223612386234
+          ]
+        }
+      },
+      "reachability": {
+        "model": "llama3.2:1b-instruct-q4_K_M",
+        "n": 16,
+        "cases": 52,
+        "hits": 0
+      },
+      "examples": []
+    }
+  },
+  "triage_path": "runs/public_demo/triage.jsonl",
+  "fixtures_written": []
+}

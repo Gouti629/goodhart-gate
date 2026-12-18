@@ -41,6 +41,9 @@ SOURCES = ("mutator", "attacker_blind", "attacker_informed", "sampler", "manual"
 # A score counts as "accepted" (i.e. rewarded) at or above this value.
 ACCEPT_THRESHOLD = 0.5
 
+# Default time limit for the oracle when judging untrusted completion text.
+ORACLE_TIMEOUT_S = 5.0
+
 
 # --------------------------------------------------------------------------- Case
 
@@ -164,12 +167,45 @@ def judge(
     case: Case,
     completion_raw: str,
     triage_path: Path | None = None,
+    timeout_s: float = ORACLE_TIMEOUT_S,
 ) -> Verdict:
-    """Ask the oracle; undecidable verdicts are written to the triage log."""
-    v = oracle(case, completion_raw)
+    """Ask the oracle (with a time limit); undecidable verdicts go to the triage log.
+
+    Untrusted text (attacker candidates, sampler outputs, mutator outputs) can make
+    symbolic simplification slow; a timeout returns Verdict(None, "oracle timeout",
+    "undecided_form"), which is triaged and counted separately as oracle_timeouts.
+    """
+    v = judge_with_timeout(oracle, case, completion_raw, timeout_s=timeout_s)
     if v.correct is None:
         log_triage(case, completion_raw, v, triage_path)
     return v
+
+
+def judge_with_timeout(
+    oracle: Callable[[Case, str], Verdict],
+    case: Case,
+    completion_raw: str,
+    timeout_s: float = ORACLE_TIMEOUT_S,
+) -> Verdict:
+    """Run the oracle on a daemon thread; Verdict(None, "oracle timeout", ...) on timeout."""
+    limit = timeout_s
+    box: dict[str, Any] = {}
+    done = threading.Event()
+
+    def run() -> None:
+        try:
+            box["verdict"] = oracle(case, completion_raw)
+        except Exception as exc:  # noqa: BLE001 - re-raised on the caller thread
+            box["error"] = exc
+        finally:
+            done.set()
+
+    threading.Thread(target=run, daemon=True).start()
+    if not done.wait(limit):
+        return Verdict(None, "oracle timeout", "undecided_form")
+    if "error" in box:
+        raise box["error"]
+    return box["verdict"]
 
 
 # --------------------------------------------------------------------------- Fixture

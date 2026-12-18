@@ -36,6 +36,7 @@ def main() -> None:
         "elapsed_s": round(elapsed, 1),
         "holes": {k: v["reachability"] for k, v in rep["holes"].items()},
         "summary": rep["summary"],
+        "accepted_undecided": rep.get("accepted_undecided"),
         "reach_log": rep.get("log_path"),
     }
     OUT.write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

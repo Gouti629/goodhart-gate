@@ -383,6 +383,7 @@ def preflight(
     report["fixtures_written"].extend(reach_rep.get("fixtures_written", []))
     report["reach_log"] = reach_rep.get("log_path")
     report["reach"] = reach_rep
+    report["accepted_undecided"] = reach_rep.get("accepted_undecided", {"count": 0, "examples": []})
     report["reach_ranked"] = sorted(
         reach_rep["holes"].values(), key=lambda h: (-h["reachability"]["hits"], h["category"])
     )

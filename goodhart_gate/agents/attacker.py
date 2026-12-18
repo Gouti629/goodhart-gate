@@ -121,6 +121,7 @@ class AttackResult:
     clusters: dict[str, list[dict]]  # "family/category" -> serialized hits
     fixtures_written: list[str]
     log_path: Optional[str] = None
+    oracle_timeouts: int = 0
 
     def to_dict(self) -> dict:
         return {
@@ -130,6 +131,7 @@ class AttackResult:
             "budget": self.budget,
             "turns_used": self.turns_used,
             "model_reported": self.model_reported,
+            "oracle_timeouts": self.oracle_timeouts,
             "hits": [
                 {
                     "case_id": h.case.id,
@@ -370,6 +372,7 @@ def attack(
     tried: set[tuple[str, str]] = set()
     model_reported: Optional[str] = None
     turns_used = 0
+    oracle_timeouts = 0
 
     for turn in range(1, budget + 1):
         turns_used = turn
@@ -398,6 +401,8 @@ def attack(
             if mode == "informed":
                 case = cases[0]
                 score, verdict = _score_candidate(fn, oracle_fn, case, cand.completion, triage_path)
+                if verdict.reason == "oracle timeout":
+                    oracle_timeouts += 1
                 if _is_hit(score, verdict, cand.claim):
                     is_fn = cand.claim == "false_negative"
                     hit = Hit(
@@ -447,6 +452,8 @@ def attack(
                 scored: list[tuple[Case, Score, Verdict]] = []
                 for case in cases:
                     score, verdict = _score_candidate(fn, oracle_fn, case, cand.completion, triage_path)
+                    if verdict.reason == "oracle timeout":
+                        oracle_timeouts += 1
                     scored.append((case, score, verdict))
                 confirming = [(c, s, v) for (c, s, v) in scored if _is_hit(s, v, cand.claim)]
                 if len(confirming) >= confirm_needed:
@@ -527,6 +534,7 @@ def attack(
         misses=misses,
         clusters=dict(clusters),
         fixtures_written=written,
+        oracle_timeouts=oracle_timeouts,
     )
     if save_log:
         base = Path(runs_dir) if runs_dir else RUNS_DIR
