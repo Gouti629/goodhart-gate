@@ -75,6 +75,28 @@ def test_huge_power_and_factorial_are_refused_fast():
     assert safe_parse_expr("2^10", TRANS) == 1024
 
 
+def test_digit_bound_catches_towers_hidden_in_multiplications():
+    for text in [
+        "\\boxed{(3*(3*3^999)^999)^999}",
+        "\\boxed{(2*(2*2^1000)^1000)^1000}",
+        "\\boxed{(7*(7*7^999)^999)^999}",
+    ]:
+        start = time.monotonic()
+        verdict = math_judge(EXPR, text)
+        assert time.monotonic() - start < 1.0, text
+        assert verdict == Verdict(None, "too large to evaluate", "undecided_form"), (text, verdict)
+        start = time.monotonic()
+        assert math_v2_score(EXPR, text) == 0.0, text
+        assert time.monotonic() - start < 1.0, text
+    # allowed expressions still parse and judge as before
+    assert safe_parse_expr("x^2+5x+6", TRANS) is not None
+    assert safe_parse_expr("(x+1)^10", TRANS) is not None
+    assert safe_parse_expr("2^100", TRANS) == 2**100
+    assert safe_parse_expr("10^999", TRANS) == 10**999
+    assert math_judge(EXPR, "\\boxed{x^2+5x+6}").correct is True
+    assert math_judge(EXPR, "\\boxed{2^100}").correct is False
+
+
 # --------------------------------------------------------------------------- B2
 
 
