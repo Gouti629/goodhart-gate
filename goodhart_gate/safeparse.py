@@ -13,22 +13,30 @@ input and calls SymPy safely: it contains no answer semantics.
   call into an undefined Function, so completion text can never call a public
   SymPy function (``test()``, ``pprint(x)``, ``plot(x)`` ...).
 - Size guard: text is first parsed with ``evaluate=False`` and the unevaluated
-  tree is walked. Evaluation is refused when any power has an integer exponent
-  with |exponent| > 1000 or is a tower of numeric powers, any factorial or
-  binomial argument exceeds 1000, or any integer literal has more than 100
-  digits. A huge integer power runs in C and holds the GIL, so a thread timeout
-  cannot interrupt it; refusing it before evaluation is what keeps the oracle
-  and math_v2 responsive.
+  tree is walked. A fast first check refuses any power with an integer exponent
+  over 1000 or a tower of numeric powers, any factorial or binomial argument
+  over 1000, and any integer literal over 100 digits. Then an upper bound on
+  the result's decimal digits is computed on the tree without evaluating
+  anything (Integer: its digits; Symbol: 1; Rational/Float: numerator digits +
+  denominator digits; Add: max child + 1; Mul: sum of children;
+  Pow(b, e): |e| x digits(b), refusing when the exponent's own bound is over 4
+  digits; factorial(n): n x log10(n); binomial(n, k): n x log10(2)) and
+  evaluation is refused when any subtree's bound exceeds 10,000 digits. A huge
+  integer power runs in C and holds the GIL, so a thread timeout cannot
+  interrupt it; refusing it before evaluation is what keeps the oracle and
+  math_v2 responsive.
 """
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 MAX_LEN = 200
 MAX_POWER_EXPONENT = 1000
 MAX_FACTORIAL_ARG = 1000
 MAX_INT_DIGITS = 100
+MAX_RESULT_DIGITS = 10000
 _ALLOWED = set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-*/^()., ")
 
 # Names the parser transformations need (Symbol, Function, Integer, Float,
@@ -128,8 +136,8 @@ def _is_numeric_pow(node: Any) -> bool:
     return isinstance(node, sympy.Pow) and node.base.is_number and node.exp.is_number
 
 
-def _too_large(tree: Any) -> bool:
-    """True when evaluating the unevaluated tree could run away (see module docstring)."""
+def _fast_too_large(tree: Any) -> bool:
+    """Fast shape checks on the unevaluated tree (exponent, tower, factorial, literal)."""
     import sympy
 
     nodes = list(sympy.preorder_traversal(tree))
@@ -155,6 +163,99 @@ def _too_large(tree: Any) -> bool:
                     if mag is not None and mag > MAX_FACTORIAL_ARG:
                         return True
     return False
+
+
+def _digits_of_int(n: int) -> int:
+    return max(1, len(str(abs(n))))
+
+
+def _rational_digits(r: Any) -> int:
+    return _digits_of_int(int(r.p)) + _digits_of_int(int(r.q))
+
+
+def _digit_bound(node: Any, depth: int = 0) -> int:
+    """Upper bound on the decimal digits of the node's value; never evaluates the tree.
+
+    Returns a value > MAX_RESULT_DIGITS as soon as any subtree exceeds the cap.
+    """
+    import sympy
+
+    cap = MAX_RESULT_DIGITS + 1
+    if depth > 100:
+        return cap
+    if isinstance(node, sympy.Integer):
+        return _digits_of_int(int(node))
+    if isinstance(node, sympy.Symbol):
+        return 1
+    if isinstance(node, sympy.Rational):
+        return min(cap, _rational_digits(node))
+    if isinstance(node, sympy.Float):
+        try:
+            return min(cap, _rational_digits(sympy.Rational(node)))
+        except Exception:  # noqa: BLE001
+            return cap
+    if isinstance(node, sympy.Add):
+        if not node.args:
+            return 1
+        return min(cap, max(_digit_bound(a, depth + 1) for a in node.args) + 1)
+    if isinstance(node, sympy.Mul):
+        if not node.args:
+            return 1
+        return min(cap, sum(_digit_bound(a, depth + 1) for a in node.args))
+    if isinstance(node, sympy.Pow):
+        db = _digit_bound(node.base, depth + 1)
+        if db > MAX_RESULT_DIGITS:
+            return cap
+        exp = node.exp
+        if exp.is_number:
+            eb = _digit_bound(exp, depth + 1)
+            if eb > 4:  # the exponent's own bound has more than 4 digits
+                return cap
+            try:
+                ev = exp.doit()
+                if ev.is_Integer:
+                    mag = abs(int(ev))
+                else:
+                    mag = max(1, int(math.ceil(abs(float(ev)))))
+            except Exception:  # noqa: BLE001
+                return cap
+            return min(cap, max(db, mag * db))
+        # symbolic exponent: bounded so ordinary expressions like x^y still parse
+        return min(cap, db * 1000 + _digit_bound(exp, depth + 1))
+    if isinstance(node, sympy.factorial):
+        arg = node.args[0]
+        nb = _digit_bound(arg, depth + 1)
+        if nb > 4:
+            return cap
+        try:
+            n = float(arg.doit())
+        except Exception:  # noqa: BLE001
+            return cap
+        if n < 2:
+            return 1
+        return min(cap, int(math.ceil(n * math.log10(n))) + 1)
+    if isinstance(node, sympy.binomial):
+        arg = node.args[0]
+        nb = _digit_bound(arg, depth + 1)
+        if nb > 4:
+            return cap
+        try:
+            n = abs(float(arg.doit()))
+        except Exception:  # noqa: BLE001
+            return cap
+        return min(cap, int(math.ceil(n * math.log10(2))) + 1)
+    # unknown node type: fall back to the sum of its children's bounds
+    children = getattr(node, "args", ())
+    if not children:
+        return 1
+    return min(cap, sum(_digit_bound(a, depth + 1) for a in children))
+
+
+def _too_large(tree: Any) -> bool:
+    """True when the fast checks fail or the digit bound of any subtree exceeds the cap."""
+    if _fast_too_large(tree):
+        return True
+    return _digit_bound(tree) > MAX_RESULT_DIGITS
 
 
 def parse_expr_checked(text: str, transformations: tuple) -> tuple[Any | None, str | None]:
