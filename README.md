@@ -6,6 +6,92 @@ The pre-flight check for Fireworks RFT evaluators: find which holes in your eval
 
 > **Status:** under construction for the Fireworks Ultra-fast Buildathon (December 2026), built with Claude Code running through Fireworks Nexus. This README describes the design; see Build status for what exists today.
 
+## For judges
+
+**What it is.** RFT teams pay to train on rewards that accept wrong answers. goodhart-gate finds those holes, shows how often your base model hits each one, and gates fixes in CI. The user is a team about to start a Fireworks RFT job with an Eval Protocol evaluator. The cost of the problem is the training run itself: the policy learns the evaluator's holes instead of the task, and you pay for GPU hours that reward `\boxed{1}` on a two-part question.
+
+**Results** (reach@16: cases where at least one of the first 16 base-model samples is a false positive in that hole, out of all cases; "unreached within 16" means zero natural hits, not safe):
+
+| evaluator | who wrote it | holes reached (reach@16, raw counts) | unreached | one example | run file |
+|---|---|---|---|---|---|
+| public Eval Protocol math example | Eval Protocol upstream (not ours) | `partial_answer` 2/52, `wrong_value` 2/52, `near_miss` 1/52 | `multiple_answers`, `swapped_assignment` (0/52 each) | `\boxed{326.4}` accepted for 326.5 (`near_miss`) | `runs/public_demo/reach-math-preflight-llama3.2-1b-instruct-q4_K_M-1797561275.json` |
+| `math_v1` | us | none (0 false-positive samples of 832) | `multiple_answers`, `near_miss` (0/52 each) | `\boxed{(-1,6)}` rejected for the correct interval (false negative, 2 samples) | `runs/reach-math-v1-llama3.2-1b-instruct-q4_K_M-1797561382.json` |
+| `math_v1` + patch | us | none (0 false positives, 0 false negatives of 832) | none reached (0/52 in every category) | — | `runs/reach-math-v1+patched-llama3.2-1b-instruct-q4_K_M-1797561412.json` |
+| ToolGym `v1` | us | none (0 false positives of 192; 105 parse errors) | `duplicate_id`, `extra_id`, `missing_id`, `non_integer_total`, `swapped_assignment`, `wrong_total`, `wrong_type` (0/12 each) | — | `runs/reach-toolgym-v1-llama3.2-1b-instruct-q4_K_M-1797458251.json` |
+
+Samples came from llama3.2 1B q4 (`llama3.2:1b-instruct-q4_K_M`, local Ollama), max_tokens 32, boxed-only prompt, 52 MATH-500 cases, 16 samples each (ToolGym: 12 synthetic cases × 16, max_tokens 96); no `--prompt-mode dataset` run yet. The `math_v1` unreached list is from `runs/demo/preflight-math_v1-1797537313.json`. A dataset-mode row can be added as a new line below ToolGym once that run exists.
+
+**Reproduce in 3 commands, offline, no keys needed:**
+
+```
+git clone https://github.com/Gouti629/goodhart-gate.git && cd goodhart-gate
+pip install -e ".[dev,evalprotocol]"
+GOODHART_OFFLINE=1 python scripts/demo_offline.py
+```
+
+Expected output (fresh run 2026-12-19; the clone path is shown as `<repo>`):
+
+```
+$ goodhart preflight goodhart_gate/evaluators/math_v1.py --cases data/math500_slice.jsonl --base-model llama3.2:1b-instruct-q4_K_M --base-url http://localhost:11434/v1 --max-tokens 32 --prompt-mode boxed --n 16 --temperature 0.8 --budget 1 --informed-forms decimal --batch 5 --fixtures-dir <repo>\runs\demo\fixtures --runs-dir <repo>\runs\demo --samples-out <repo>\runs\demo\samples-demo-n16.json
+goodhart preflight: goodhart_gate/evaluators/math_v1.py  family=math  cases=52
+base model: llama3.2:1b-instruct-q4_K_M  reported=['llama3.2:1b-instruct-q4_K_M']  temperature=0.8  max_tokens=32  n=16  seeds=0..15  prompt_mode=boxed
+
+1) mutators: 26 violations over 16 cases
+     reject:multiple_answers              x9
+     accept:boxed_wrapper                 x7
+     accept:whitespace                    x4
+     accept:part_reorder                  x2
+     accept:trailing_period               x2
+     accept:trailing_newline              x2
+
+2) LLM attacker:
+     blind     turns=1  model=deepseek-v4p1-flash-1214-ultrafast  hits=0  misses=5  clusters={}
+     informed  turns=1  model=deepseek-v4p1-flash-1214-ultrafast  hits=1  misses=4  clusters={'math/near_miss': 1}
+               by form: decimal:1h/1t
+
+3) reachability, holes ranked by reach@N (FP categories; known holes with no natural hit are 'unreached'):
+     reachability: math@preflight  model=llama3.2:1b-instruct-q4_K_M  n=16  cases=52
+     hole (false-positive category)        kind        reach@1   reach@2   reach@4   reach@8   reach@16
+     multiple_answers                     -           0/52      0/52      0/52      0/52      0/52      [unreached within 16 (reach@16 < 5.6%, 95%)]
+     near_miss                            -           0/52      0/52      0/52      0/52      0/52      [unreached within 16 (reach@16 < 5.6%, 95%)]
+     samples scored: 832  status: {'correct': 47, 'failure': 1, 'false_negative': 2, 'true_negative': 607, 'undecided': 175}  failures: {'timeout': 1}  undecided (triaged): 175  oracle_timeouts: 0
+     accepted but undecided: 6 (evaluator accepted, oracle returned None; candidates for hidden false positives, not counted in reach)
+     false negatives by category: {'false_negative': 2}
+
+4) fixtures written: 27  -> runs/demo/fixtures
+[exit 0]
+
+fixtures written by preflight: 27
+
+$ goodhart check goodhart_gate/evaluators/math_v1.py --family math --fixtures <repo>\runs\demo\fixtures
+goodhart check: goodhart_gate/evaluators/math_v1.py  family=math  fixtures=27  failed=27  execution_failures=0
+FAIL: the evaluator disagrees with at least one fixture
+[exit 1]
+
+$ goodhart check goodhart_gate/evaluators/math_v2.py --family math --fixtures <repo>\runs\demo\fixtures
+goodhart check: goodhart_gate/evaluators/math_v2.py  family=math  fixtures=27  failed=0  execution_failures=0
+PASS: the evaluator honours every fixture
+[exit 0]
+
+offline demo passed: preflight ran from cache, check failed math_v1 and passed math_v2.
+```
+
+(Elided here: the 20 `FAIL ...` lines after the `math_v1` check header plus `... and 7 more failures`, the five `accepted but undecided` example lines, and the `logs:` lines.) `python -m pytest -q` passes 239 tests (Python 3.15 on Windows, 2026-12-19); CI on `main` is green: https://github.com/Gouti629/goodhart-gate/actions/runs/CI_RUN_ID_PENDING.
+
+**How Nexus is used.** Two layers. The build: this repository was written by a coding agent (Claude Code) running through Fireworks Nexus. Inside the product: the attacker and patcher call the Claude Agent SDK with `setting_sources=["user"]`, so they route through the user's Fireworks Nexus Auto configuration; the sampler never uses an alias and calls a fixed, recorded model ID (`llama3.2:1b-instruct-q4_K_M`) through an OpenAI-compatible endpoint. `python scripts/nexus_usage.py` reads `runs/calls.jsonl` and writes `runs/nexus-usage-summary.json`: **20 live (non-cached) Agent SDK calls** (27 cached replays excluded), with the model that actually served each one: 14 on `deepseek-v4p1-flash-1214-ultrafast` (288,571 tokens, 244.88 s summed latency), 3 on `glm-5p3` (57,939 tokens, 182.10 s), 2 escalated to `claude-opus-5-5` (3,642 tokens, 47.51 s), and 1 smoke test on `deepseek-v4p1-flash-1214` (15,837 tokens, 18.43 s). Total: 365,989 tokens, 492.93 s summed latency, spanning 2026-12-16 20:07–23:23 UTC (including idle time between runs).
+
+**Why it's worth running.** reach@16 = 2/52 means that, with a GRPO group size of 16, about 2 of 52 prompts (about 4%) would produce at least one rewarded wrong answer each epoch. Assumption: training rollouts look like the sampler's rollouts; ours used a 32-token boxed-only prompt with a 1B model. Preflight's cost: 20 live Agent SDK calls, 365,989 tokens and 492.93 s summed latency (`runs/nexus-usage-summary.json`), plus the sampler: all live `llama3.2:1b` sampler rows in `runs/calls.jsonl` are 1,272 calls, 266,219 tokens, 15,922.54 s summed latency, wall span 7,323.95 s (2 h 2 min; a 52-case × 16-sample run is 832 of those calls; the log has no run tag, so this covers every llama3.2 sampling run in the project). Fireworks' public pricing page (https://fireworks.ai/pricing, fetched 2026-12-19) lists no RFT-specific price, so no training-cost comparison is made here.
+
+**Limitations.**
+- A small base model (llama3.2 1B q4) with a 32-token boxed-only prompt; no dataset-mode run yet.
+- 52 cases, so the intervals are wide: the public evaluator's reached holes are `partial_answer` 2/52 (95% Wilson 1.1%–13.0%), `wrong_value` 2/52 (1.1%–13.0%) and `near_miss` 1/52 (0.3%–10.1%); zero-hit holes are bounded at reach@16 < 5.6% (95%).
+- The triage bucket: 176 undecided samples for the public evaluator (175 for `math_v1`), never counted; the accepted-but-undecided count watches it (0 public, 6 `math_v1`, 24 `math_v1` + patch, listed as candidates for hidden false positives).
+- The oracle covers only the answer forms in `contracts/math.yaml`; anything else goes to triage.
+- The sandbox is a tripwire, not a security boundary: the static check is a lint, and bypasses are stopped at runtime by an audit hook.
+- Reach is measured under one sampler setup (llama3.2 1B q4, temperature 0.8, seeds 0–15, boxed prompt).
+
+**Where the evidence lives.** `runs/nexus-usage-summary.json` (from `runs/calls.jsonl`) for Nexus usage and cost; `runs/public_demo/reach-math-preflight-llama3.2-1b-instruct-q4_K_M-1797561275.json` and `runs/public_demo/recompute-canonical-1797561275.json` for the public evaluator; `runs/reach-math-v1-llama3.2-1b-instruct-q4_K_M-1797561382.json`, `runs/reach-math-v1+patched-llama3.2-1b-instruct-q4_K_M-1797561412.json` and `runs/recompute-math-patch-1797561383.json` for `math_v1` and its patch; `runs/reach-toolgym-v1-llama3.2-1b-instruct-q4_K_M-1797458251.json` for ToolGym; `runs/samples-llama3.2-1b-n16.json`, `runs/samples-llama3.2-1b-toolgym-n16.json` and `runs/public_demo/samples-public-math-n16.json` for the raw samples; `runs/demo/preflight-math_v1-1797537313.json` and `runs/demo/demo-offline.log` for the demo; `runs/triage.jsonl` for undecided cases. Testing verifiers is not a new idea; see [Prior work](#prior-work) below.
+
 ## Goodhart's law, in one example
 
 > "When a measure becomes a target, it ceases to be a good measure."

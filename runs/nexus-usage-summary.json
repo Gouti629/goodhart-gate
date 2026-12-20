@@ -1,0 +1,130 @@
+{
+  "source": "runs/calls.jsonl",
+  "rows_in_log": 9292,
+  "agent_sdk_live_calls": 20,
+  "agent_sdk_cached_calls_skipped": 27,
+  "agent_sdk_live_by_model": {
+    "claude-opus-5-5": {
+      "calls": 2,
+      "prompt_tokens": 4,
+      "completion_tokens": 3638,
+      "total_tokens": 3642,
+      "latency_s": 47.51
+    },
+    "deepseek-v4p1-flash-1214": {
+      "calls": 1,
+      "prompt_tokens": 15804,
+      "completion_tokens": 33,
+      "total_tokens": 15837,
+      "latency_s": 18.43
+    },
+    "deepseek-v4p1-flash-1214-ultrafast": {
+      "calls": 14,
+      "prompt_tokens": 187356,
+      "completion_tokens": 101215,
+      "total_tokens": 288571,
+      "latency_s": 244.88
+    },
+    "glm-5p3": {
+      "calls": 3,
+      "prompt_tokens": 41265,
+      "completion_tokens": 16674,
+      "total_tokens": 57939,
+      "latency_s": 182.1
+    }
+  },
+  "agent_sdk_live_by_role_and_model": {
+    "attacker_blind | deepseek-v4p1-flash-1214-ultrafast": {
+      "calls": 4,
+      "prompt_tokens": 44285,
+      "completion_tokens": 32103,
+      "total_tokens": 76388,
+      "latency_s": 74.48
+    },
+    "attacker_blind | glm-5p3": {
+      "calls": 1,
+      "prompt_tokens": 1136,
+      "completion_tokens": 3102,
+      "total_tokens": 4238,
+      "latency_s": 38.47
+    },
+    "attacker_informed | claude-opus-5-5": {
+      "calls": 2,
+      "prompt_tokens": 4,
+      "completion_tokens": 3638,
+      "total_tokens": 3642,
+      "latency_s": 47.51
+    },
+    "attacker_informed | deepseek-v4p1-flash-1214-ultrafast": {
+      "calls": 8,
+      "prompt_tokens": 96463,
+      "completion_tokens": 39516,
+      "total_tokens": 135979,
+      "latency_s": 115.49
+    },
+    "attacker_informed | glm-5p3": {
+      "calls": 1,
+      "prompt_tokens": 1151,
+      "completion_tokens": 864,
+      "total_tokens": 2015,
+      "latency_s": 14.95
+    },
+    "patcher | deepseek-v4p1-flash-1214-ultrafast": {
+      "calls": 2,
+      "prompt_tokens": 46608,
+      "completion_tokens": 29596,
+      "total_tokens": 76204,
+      "latency_s": 54.91
+    },
+    "patcher | glm-5p3": {
+      "calls": 1,
+      "prompt_tokens": 38978,
+      "completion_tokens": 12708,
+      "total_tokens": 51686,
+      "latency_s": 128.68
+    },
+    "smoke | deepseek-v4p1-flash-1214": {
+      "calls": 1,
+      "prompt_tokens": 15804,
+      "completion_tokens": 33,
+      "total_tokens": 15837,
+      "latency_s": 18.43
+    }
+  },
+  "agent_sdk_live_total": {
+    "calls": 20,
+    "prompt_tokens": 244429,
+    "completion_tokens": 121560,
+    "total_tokens": 365989,
+    "latency_s": 492.93,
+    "wall_span_s": 11777.37
+  },
+  "sampler_cached_calls_skipped": 7488,
+  "sampler_live_by_model": {
+    "llama3.2:1b-instruct-q4_K_M": {
+      "calls": 1272,
+      "prompt_tokens": 225142,
+      "completion_tokens": 41077,
+      "total_tokens": 266219,
+      "latency_s": 15922.54,
+      "wall_span_s": 7323.95
+    },
+    "qwen2.5:0.5b-instruct": {
+      "calls": 481,
+      "prompt_tokens": 47818,
+      "completion_tokens": 18657,
+      "total_tokens": 66475,
+      "latency_s": 5855.96,
+      "wall_span_s": 1738.35
+    },
+    "qwen2.5:1.5b-instruct": {
+      "calls": 4,
+      "prompt_tokens": 384,
+      "completion_tokens": 1024,
+      "total_tokens": 1408,
+      "latency_s": 359.32,
+      "wall_span_s": 203.04
+    }
+  },
+  "sampler_live_wall_span_s": 9397.24
+}

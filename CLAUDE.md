@@ -80,4 +80,4 @@ M5: product surface.
 
 Stretch: mutation testing of the evaluator code.
 
-Deadline: submit by Sun Dec 20, 11:59 PM PT. If behind, cut in this order: stretch, then the patcher, then CI polish. Never cut reachability; it is the headline. If no base-model endpoint is available, use a small fixed local model and label it clearly.
+Deadline: submit by Sun Dec 20, 8:59 PM PT (Mon Dec 21, 04:59 UTC). If behind, cut in this order: stretch, then the patcher, then CI polish. Never cut reachability; it is the headline. If no base-model endpoint is available, use a small fixed local model and label it clearly.
